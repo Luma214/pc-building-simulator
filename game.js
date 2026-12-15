@@ -78,7 +78,7 @@ function newPC(nm, own){ const pc = {id:S.n++, nm, own, case:null, mobo:null, cp
 const pcById = id => S.pcs.find(p=>p.id==id);
 const myPc = () => pcById(S.myPc);
 const myDisk = () => { const p = myPc(); return p && osDisk(p); };
-const osDisk = pc => pc.disk.find(d=>d.os && !d.b);
+const osDisk = pc => { const b = pc.disk.find(d=>d.u===pc.bootU && d.os && !d.b); return b || pc.disk.find(d=>d.os && !d.b); };
 const ramGb = pc => pc.ram.reduce((a,p)=>a+dd(p).gb,0);
 const ramMods = pc => pc.ram.reduce((a,p)=>a+dd(p).mods,0);
 const need = pc => (pc.cpu?dd(pc.cpu).tdp:0) + (pc.gpu?dd(pc.gpu).tdp:0) + 70;
@@ -87,7 +87,7 @@ const pcValue = pc => allParts(pc).reduce((a,p)=>a + (p.b?0:price(dd(p))), 0);
 function igScore(pc){ const c = pc.cpu && dd(pc.cpu); if (c && c.ig) return 20 + Math.max(0,c.y-2010)*14; if (pc.mobo && dd(pc.mobo).ig) return 15; return 0; }
 function cpuScore(pc){ if(!pc.cpu) return 0; const c = dd(pc.cpu); let s = c.sc;
   if (!pc.cool || dd(pc.cool).w < c.tdp) s *= 0.72; if (pc.dust > 60) s *= 0.85; const d = osDisk(pc); if (d && d.vir) s *= Math.max(0.5, 1 - d.vir*0.04);
-  const r = ramGb(pc); if (r < 4) s *= 0.75; if (pc.own==='me') s *= ({usp:0.85,vyv:1,vyk:1.06})[S.pw||'vyv']; return Math.round(s); }
+  const r = ramGb(pc); if (r < 4) s *= 0.75; if (pc.own==='me') s *= ({usp:0.85,vyv:1,vyk:1.06})[S.pw||'vyv']; if (pc.xmp && pc.ram.length && dd(pc.ram[0]).mhz >= 1600) s *= 1.05; return Math.round(s); }
 const gpuScore = pc => { if (!(pc.gpu && !pc.gpu.b)) return igScore(pc); const d = osDisk(pc); return Math.round(dd(pc.gpu).sc * (d && d.drv !== pc.gpu.i ? 0.55 : 1)); };
 const points = pc => Math.round(gpuScore(pc)*8 + cpuScore(pc)*5 + Math.min(ramGb(pc),32)*12);
 const hasVideo = pc => pc.gpu ? !pc.gpu.b : (pc.cpu && dd(pc.cpu).ig) || (pc.mobo && dd(pc.mobo).ig);
@@ -398,15 +398,34 @@ function vScreen(pc, mine){
   if (mine && pc.onBench) return h+'<div class="hint">Tvoj počítač je rozobratý na stole v dielni. Dokonči upgrade a zapni ho. Kým nefunguje, máš k dispozícii núdzový mobil.</div><button class="p" data-a="bench" data-x="'+pc.id+'">Ísť k nemu</button>'+mobile();
   const r = mine ? boot(pc) : (U.scr||boot(pc));
   if (mine && r.st!=='desk') return '<div class="hint">Tvoj počítač nefunguje: '+esc(r.msg||'')+'</div><button class="p" data-a="mybench">Dať ho na stôl a opraviť</button>'+mobile();
+  if (!mine && U.bios) return h + '<div class="mon"><div class="scr">'+biosH(pc)+'</div></div>';
+  if (!mine && U.anim==='post') return h + '<div class="mon"><div class="scr post">'+esc(r.L && r.L.length ? r.L.join('\n') : 'Inicializácia…')+'\n\n<span class="blink">█</span>'+(r.L && r.L.length ? '\n\nStlač DEL pre BIOS' : '')+'</div></div>'+(r.L && r.L.length ? '<div class="row" style="justify-content:center;margin-top:10px"><button data-a="bios">Vstúpiť do BIOSu (DEL)</button></div>' : '');
+  if (!mine && U.anim==='logo') return h + '<div class="mon"><div class="scr inst"><div class="logo"><i></i><i></i><i></i><i></i></div><b>'+esc(osDisk(pc).os)+'</b><p class="spin">Spúšťa sa…</p></div></div>';
   h += '<div class="mon"><div class="scr '+({desk:'desk',noos:'bios',bios:'bios',hot:'post',err:'post'}[r.st])+'">';
   if (r.st==='err') h += esc(r.msg + postCode(r));
   else if (r.st==='hot') h += esc((r.L||[]).join('\n')+'\n\n'+r.msg);
-  else if (r.st==='bios') h += '<b>MegaBIOS Setup</b><br><br>'+(r.L||[]).map(esc).join('<br>')+'<br><br>'+esc(r.msg+postCode(r));
+  else if (r.st==='bios') h += '<b>MegaBIOS Setup</b><br><br>'+(r.L||[]).map(esc).join('<br>')+'<br><br>'+esc(r.msg+postCode(r))+'<br><br><button data-a="bios">Otvoriť BIOS</button>';
   else if (r.st==='noos') h += U.inst ? instH(pc) : '<b>MegaBIOS Setup</b><br><br>'+(r.L||[]).map(esc).join('<br>')+'<br><br>'+esc(r.msg)+'<br><br><button data-a="instos">Spustiť inštaláciu '+osName()+' z USB</button>';
   else h += deskH(pc, mine);
   return h + '</div></div>';
 }
-function instH(pc){ return '<div class="inst" style="position:absolute;inset:0"><b>Inštalácia '+osName()+'</b><div class="prog" style="width:80%"><i style="width:100%"></i></div><p>Hotovo! Systém je nainštalovaný.</p><button data-a="instok">Reštartovať</button></div>'; }
+function instH(pc){ return '<div class="inst" style="position:absolute;inset:0"><b>Inštalácia '+osName()+'</b>'+(U.instDone
+   ? '<div class="prog" style="width:80%"><i style="width:100%"></i></div><p>Hotovo! Inštalácia trvala '+U.instT+' minút herného času.</p><button data-a="instok">Reštartovať</button>'
+   : '<div class="prog" style="width:80%"><i class="fill"></i></div><p class="steps">Kopírujú sa súbory…</p><p style="opacity:.7;font-size:12px">Počítač sa môže niekoľkokrát reštartovať.</p>')+'</div>'; }
+function bootSec(pc){ const d = osDisk(pc); const spd = d ? dd(d).spd : 1; return Math.round(10 + 40/Math.sqrt(spd) + 400/Math.max(40,cpuScore(pc))); }
+function animBoot(pc, r){ clearTimeout(U.at); U.at = setTimeout(()=>{ if (U.anim!=='post') return; if (r.st==='desk'){ U.anim = 'logo'; render(); const d = osDisk(pc); U.at = setTimeout(()=>{ U.anim = 0; render(); toast('Štart systému trval '+bootSec(pc)+' s'); }, 600 + 2600/Math.sqrt(dd(d).spd)); } else { U.anim = 0; render(); } }, 1800); }
+function temps(pc){ if (!pc.cpu || !pc.cool) return null; const c = dd(pc.cpu), w = dd(pc.cool).w; return {cpu:Math.round(30 + c.tdp/w*38 + (pc.paste?0:35) + pc.dust*0.25), fan:Math.round(Math.min(100, 30 + c.tdp/w*45 + pc.dust*0.3))}; }
+function biosH(pc){
+  const tabs = [['main','Hlavné'],['mon','Monitor'],['oc','Pamäť'],['boot','Štart'],['exit','Ukončiť']];
+  let h = '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">'+tabs.map(t=>'<button style="min-height:30px;padding:3px 8px;border-radius:0;'+(U.bios===t[0]?'background:#d8dcff;color:#0018a8':'background:#0018a8;color:#d8dcff;border:1px solid #d8dcff')+'" data-a="btab" data-x="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+  const c = dd(pc.cpu), T = temps(pc);
+  if (U.bios==='main') h += 'Dátum: '+dstr()+'<br>Procesor: '+esc(c.n)+' ('+c.c+' jadier, '+c.ghz+' GHz)<br>Doska: '+esc(dd(pc.mobo).n)+'<br>Pamäť: '+ramGb(pc)+' GB '+dd(pc.mobo).ram+' @ '+(pc.xmp?dd(pc.ram[0]).mhz:Math.min(dd(pc.ram[0]).mhz, {DDR:400,DDR2:667,DDR3:1333,DDR4:2133,DDR5:4800}[dd(pc.ram[0]).type]))+' MHz<br>Grafika: '+(pc.gpu?esc(dd(pc.gpu).n):'integrovaná')+'<br>Disky: '+pc.disk.map(d=>d.b?'chyba':esc(dd(d).n)).join(', ');
+  if (U.bios==='mon') h += T ? 'Teplota CPU: <b>'+T.cpu+' °C</b>'+(T.cpu>85?' – PRÍLIŠ VYSOKÁ!':'')+'<br>Ventilátor CPU: '+T.fan+' %<br>Chladič: '+esc(dd(pc.cool).n)+' (do '+dd(pc.cool).w+' W)<br>TDP procesora: '+c.tdp+' W<br>Pasta: '+(pc.paste?'áno':'NIE')+'<br>Prach: '+pc.dust+' %<br>Napätie zdroja 12V: '+(need(pc)>dd(pc.psu).w?'11.4 V (preťažený)':'12.08 V') : 'Bez údajov.';
+  if (U.bios==='oc') h += 'XMP profil pamäte: <b>'+(pc.xmp?'ZAPNUTÝ':'vypnutý')+'</b><br><br>XMP spustí RAM na plnej rýchlosti ('+dd(pc.ram[0]).mhz+' MHz). Rýchlejšia RAM pridá výkon procesoru (od 1600 MHz).<br><br><button data-a="xmp">'+(pc.xmp?'Vypnúť XMP':'Zapnúť XMP')+'</button>';
+  if (U.bios==='boot') h += 'Poradie spúšťania:<br><br>'+pc.disk.map((d,i)=>(osDisk(pc)===d?'▶ ':'&nbsp;&nbsp; ')+(i+1)+'. '+(d.b?'chyba disku':esc(dd(d).n)+(d.os?' ['+d.os+']':' [prázdny]'))+(d.os&&!d.b&&osDisk(pc)!==d?' <button data-a="bootu" data-x="'+d.u+'">Spúšťať z neho</button>':'')).join('<br>')+'<br><br>USB kľúč: '+(S.tools.usb?'pripojený':'—');
+  if (U.bios==='exit') h += '<button data-a="bexit">Uložiť zmeny a reštartovať</button>';
+  return '<div class="bios" style="position:absolute;inset:0;overflow:auto"><b>MegaBIOS Setup Utility</b><br><br>'+h+'</div>';
+}
 function deskH(pc, mine){
   const apps = mine ? [['shop','E-shop','#ff7a1a'],['mail','Pošta'+(unreadMail()?' ('+unreadMail()+')':''),'#3a8dff'],['chat','Správy'+(unreadChat()?' ('+unreadChat()+')':''),'#3ccf8e'],['bazar','Bazár','#c9a227'],['parnik','Parník','#1b2838'],['set','Nastavenia','#6b7a90'],['bench','Benchmark','#9b59b6'],['av','Antivírus','#e74c3c'],['bank','Banka','#16a085'],['inst','Inštalátor','#27ae60'],['office','Kancelária','#2e86de'],['tub','VideoTub','#e53935'],['crypto','Krypto','#f39c12'],['firma','Firma','#34495e']]
     : [['set','Nastavenia','#6b7a90'],['bench','Benchmark','#9b59b6'],['av','Antivírus','#e74c3c'],['inst','Inštalátor','#27ae60']];
@@ -676,7 +695,7 @@ const A = {
   tmore(){ sheet('<h3>'+esc(TUT[S.tut].t)+'</h3>'+TUT[S.tut].x+'<button data-a="close">Rozumiem</button>'); },
   guide(){ sheet(GUIDE); },
   close: closeSheet,
-  bench(id){ S.tf.bench = 1; U.pc = +id; U.v = 'bench'; U.scr = null; U.inst = 0; U.seeBroken = 0; render(); scrollTo(0,0); },
+  bench(id){ S.tf.bench = 1; clearTimeout(U.at); U.anim = 0; U.bios = 0; U.pc = +id; U.v = 'bench'; U.scr = null; U.inst = 0; U.seeBroken = 0; render(); scrollTo(0,0); },
   mybench(){ const p = myPc(); p.onBench = 1; U.pc = p.id; U.v='bench'; render(); },
   newpc(){ const p = newPC('Zostava #'+(S.pcs.filter(x=>x.own==='stock').length+1),'stock'); A.bench(p.id); },
   slot(k){ S.tf.slot = 1; slotSheet(k); },
@@ -686,9 +705,14 @@ const A = {
   paste(){ const pc = pcById(U.pc); if (!pc.cpu) return toast('Najprv vlož procesor.'); if (pc.cool) return toast('Pastu nanášaš na procesor, keď je chladič dole.'); if (!S.tools.pasta) return toast('Nemáš teplovodivú pastu.'); if (!act(5)) return; useTool('pasta'); pc.paste = 1; toast('Pasta nanesená. Teraz vlož chladič.'); render(); },
   power(){ const pc = pcById(U.pc); if (!act(2)) return; S.tf.power = 1; const r = boot(pc); U.seeBroken = S.tools.postkarta && r.part ? r.part : 0;
     if (pc.own==='me' && r.st==='desk'){ pc.onBench = 0; U.v='moj'; toast('Tvoj PC funguje a je späť na stole!'); return render(); }
-    U.scr = r; U.v = 'screen'; U.app = null; render(); scrollTo(0,0); },
-  instos(){ const pc = pcById(U.pc)||myPc(); if (!S.tools.usb) return toast('Potrebuješ Inštalačný USB kľúč (E-shop → Náradie).'); const d = pc.disk.find(x=>!x.b); const t = Math.round(30 + 70/Math.sqrt(dd(d).spd)); if (!act(t)) return; d.os = osName(); d.vir = 0; d.games = {}; d.apps = {}; d.drv = null; U.inst = 1; toast('Inštalácia trvala '+t+' minút.'); render(); },
-  instok(){ U.inst = 0; U.scr = boot(pcById(U.pc)); render(); },
+    U.scr = r; U.v = 'screen'; U.app = null; U.bios = 0; U.anim = 'post'; render(); scrollTo(0,0); animBoot(pc, r); },
+  bios(){ U.anim = 0; U.bios = 'main'; clearTimeout(U.at); render(); },
+  btab(x){ U.bios = x; render(); },
+  xmp(){ const pc = pcById(U.pc); pc.xmp = !pc.xmp; render(); },
+  bootu(x){ pcById(U.pc).bootU = +x; render(); },
+  bexit(){ const pc = pcById(U.pc); U.bios = 0; U.scr = boot(pc); U.anim = 'post'; render(); animBoot(pc, U.scr); },
+  instos(){ const pc = pcById(U.pc)||myPc(); if (!S.tools.usb) return toast('Potrebuješ Inštalačný USB kľúč (E-shop → Náradie).'); const d = pc.disk.find(x=>!x.b); const t = Math.round(30 + 70/Math.sqrt(dd(d).spd)); if (!act(t)) return; d.os = osName(); d.vir = 0; d.games = {}; d.apps = {}; d.drv = null; U.inst = 1; U.instT = t; U.instDone = 0; render(); clearTimeout(U.at); U.at = setTimeout(()=>{ U.instDone = 1; render(); }, 4500); },
+  instok(){ U.inst = 0; const pc = pcById(U.pc); U.scr = boot(pc); U.anim = 'post'; render(); animBoot(pc, U.scr); },
   app(x){ if (x==='mail') S.tf.mail = 1; if (x==='shop') S.tf.shop = 1; U.app = x || null; U.mailOpen = null; U.chat = null; U.bres = null; render(); },
   mob(x){ if (x==='mail') S.tf.mail = 1; U.mob = U.mob===x ? null : x; U.mailOpen=null; U.chat=null; render(); },
   avscan(){ const pc = curPc(); const d = osDisk(pc); if (!act(15+Math.round(20/dd(d).spd))) return; U.scanned = pc.id; render(); },

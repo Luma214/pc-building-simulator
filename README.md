@@ -29,6 +29,11 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Bazár – ponuky od ľudí: lacné použité PC a diely (niektoré pokazené, zaprášené alebo s vírusmi) na opravu a predaj so ziskom
 - Prehľad obsadeného miesta na disku podľa programov a hier
 
+## Verzia 4
+- Animované zapnutie: POST obrazovka, logo systému a štart, ktorého dĺžka závisí od disku (HDD pomalý, SSD a NVMe rýchle) a procesora
+- Priebeh inštalácie systému s krokmi
+- BIOS: informácie o PC, teploty CPU a ventilátor, napätie zdroja, XMP profil RAM (viac výkonu), poradie spúšťania diskov
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
