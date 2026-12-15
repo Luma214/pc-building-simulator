@@ -13,6 +13,15 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Databáza reálnych komponentov 2002–2025 (procesory, grafiky, dosky, RAM, zdroje, disky, chladiče, skrinky, monitory), ktoré prichádzajú do obchodu podľa dátumu vydania a časom zlacňujú
 - Výuka krok za krokom a príručka
 
+## Verzia 2
+- Školské zákazky v Správach: prezentácie a weby pre študentov, robíš ich v programe Kancelária a študent hodnotí výsledok (môže chcieť úpravy)
+- VideoTub: natáčanie videí z opráv (webkamera, mikrofón), odberatelia, speňaženie od 100 odberateľov, streamovanie (internet 50 Mbps+, PC s 2 500+ bodmi)
+- KryptoBurza: fiktívne meny BitMinca a EterKoin (od 2015) s denne meniacou sa cenou
+- Moja firma: kamenná predajňa (rep. 10) a e-shop (rep. 6), zamestnanci (predavač, správca e-shopu, účtovník), mzdy a pokuty
+- Výkonový profil PC (úsporný / vyvážený / maximálny)
+- 60 monitorov
+- Ovládač: šípky/páčka = pohyb, A = potvrdiť, B = späť, LB/RB = prepínanie kariet
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad

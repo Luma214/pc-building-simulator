@@ -301,6 +301,17 @@ const MON = [
 ['AOC Q27G4X','27"','2560×1440',180,2024,230],
 ['Samsung Odyssey OLED G6','27"','2560×1440',360,2025,800],
 ['MSI MAG 272QP QD-OLED','27"','2560×1440',500,2025,700],
+['Lenovo L24e-30','24"','1920×1080',75,2020,120],
+['HP 22w','22"','1920×1080',60,2016,110],
+['Samsung Odyssey G9','49"','5120×1440',240,2020,1500],
+['LG UltraGear 24GN600','24"','1920×1080',144,2020,190],
+['Iiyama G-Master G2470HSU','24"','1920×1080',165,2020,160],
+['ViewSonic VX2458','24"','1920×1080',144,2017,200],
+['BenQ EW2480','24"','1920×1080',60,2019,160],
+['Acer Predator XB271HU','27"','2560×1440',165,2016,750],
+['Dell Alienware AW3423DW','34"','3440×1440',175,2022,1200],
+['Philips 242V8A','24"','1920×1080',75,2019,130],
+['ASUS VS228H','22"','1920×1080',60,2012,130],
 ['LG W2361V','23"','1920×1080',60,2010,180],
 ['Asus VE247H','24"','1920×1080',60,2011,180],
 ['BenQ XL2411T','24"','1920×1080',144,2013,300],
@@ -333,7 +344,9 @@ const TOOLS = [
 ['vzduch','Stlačený vzduch',10,'Vyčistenie PC od prachu. Na 5 použití.',5],
 ['usb','Inštalačný USB kľúč WinOS',12,'Potrebný na inštaláciu systému.',0],
 ['tester','Tester zdrojov',20,'Okamžite ukáže, či je zdroj pokazený.',0],
-['postkarta','POST karta',25,'Pri zapnutí ukáže presný kód chyby – ktorý diel je pokazený.',0]
+['postkarta','POST karta',25,'Pri zapnutí ukáže presný kód chyby – ktorý diel je pokazený.',0],
+['kamera','Webkamera HD',60,'Na natáčanie videí a streamovanie.',0],
+['mikrofon','USB mikrofón',50,'Lepší zvuk – videá a streamy majú vyššiu kvalitu.',0]
 ];
 // Hry v obchode Parník: [id, názov, GB, nárok CPU, nárok GPU, rok, cena]
 const GAMES = [
