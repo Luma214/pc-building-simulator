@@ -41,6 +41,10 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Štart menu na ploche
 - Predajňa s predavačom predáva tvoje zostavy rýchlejšie
 
+## Verzia 6
+- Dielňa ako miestnosť: dvere (zákazníci), pracovný stôl, tvoj stôl s PC, police so skladom, posteľ; mení sa podľa dennej doby
+- Krajšia skrinka: ventilátory na grafike, chladiči a zdroji, jednotlivé moduly RAM
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
