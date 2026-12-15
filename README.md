@@ -45,6 +45,12 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Dielňa ako miestnosť: dvere (zákazníci), pracovný stôl, tvoj stôl s PC, police so skladom, posteľ; mení sa podľa dennej doby
 - Krajšia skrinka: ventilátory na grafike, chladiči a zdroji, jednotlivé moduly RAM
 
+## Verzia 7
+- Nastavenia hry: nová hra, zvuk, záloha a obnovenie hry cez kód
+- Zvuky: pípanie pri štarte (OK aj chybové kódy RAM a grafiky), pokladnička pri platbe, zvonček pri doručení
+- Zamestnanec Technik: každé ráno vybaví až 2 jednoduché zákazky
+- Náhodný výpadok prúdu môže zničiť zdroj – ochráni prepäťová ochrana (nové náradie)
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad

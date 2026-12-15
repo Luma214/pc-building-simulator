@@ -68,7 +68,7 @@ function tick(min){
   for (const o of S.orders) if (!o.done && o.d === S.day && o.mn <= S.min) deliver(o);
   S.orders = S.orders.filter(o=>!o.done);
 }
-function deliver(o){ o.done = 1; for (const it of o.items){ if (it.t) addTool(it.t); else if (it.k==='mon') S.inv.push(mk('mon',it.i)); else S.inv.push(mk(it.k,it.i)); } note('Kuriér priniesol balík ('+o.items.length+' ks).'); }
+function deliver(o){ o.done = 1; beep(SND.bell); for (const it of o.items){ if (it.t) addTool(it.t); else if (it.k==='mon') S.inv.push(mk('mon',it.i)); else S.inv.push(mk(it.k,it.i)); } note('Kuriér priniesol balík ('+o.items.length+' ks).'); }
 function addTool(id){ const t = TL[id]; S.tools[id] = (S.tools[id]||0) + (t.uses||1); }
 function useTool(id){ if (!S.tools[id]) return false; if (TL[id].uses){ S.tools[id]--; if(!S.tools[id]) delete S.tools[id]; } return true; }
 
@@ -243,7 +243,7 @@ function handOver(jid){
   const j = S.jobs.find(x=>x.id==jid), pc = pcById(j.pc); const err = checkJob(j, pc);
   if (err) return sheet('<h3>Zákazník by nebol spokojný</h3><p>'+esc(err)+'</p><button data-a="close">Rozumiem</button>');
   const pay = j.type==='build'||j.type==='upg' ? j.budget + Math.round(j.fee) : j.fee + j.parts;
-  S.money += pay; S.stats.earned += pay; S.stats.done++; setTimeout(ach,0); S.rep += 2; S.cust[j.cust].ok++;
+  S.money += pay; S.stats.earned += pay; S.stats.done++; setTimeout(ach,0); beep(SND.cash); S.rep += 2; S.cust[j.cust].ok++;
   S.pcs = S.pcs.filter(p=>p!==pc); S.jobs = S.jobs.filter(x=>x!==j); if (U.pc==pc.id) U.pc = null; U.v='dielna';
   sheet('<h3>Zákazník je spokojný!</h3><p>'+esc(j.cust)+' zaplatil <b>'+eur(pay)+'</b>.</p><p class="mute">Reputácia +2. Spokojní zákazníci sa ti ozvú znova cez Správy.</p><button class="p" data-a="close">Super</button>'); save(); render();
 }
@@ -312,7 +312,7 @@ function vDielna(){
   const here = S.pcs.filter(p=>p.own!=='me' || U.myOpen);
   let h = '';
   h += roomH();
-  h += '<div class="hero"><h2>Tvoja dielňa</h2><p class="mute">Opravuj, skladaj a predávaj počítače. Večer choď spať – objednávky prídu ráno.</p><div class="row"><button data-a="newpc">Nová zostava na predaj</button><button data-a="mybench">Upgradovať môj PC</button><button data-a="guide">Príručka</button>'+(S.tutOff||S.tut>=TUT.length?'<button data-a="tuton">Výuka</button>':'')+'</div></div>';
+  h += '<div class="hero"><h2>Tvoja dielňa</h2><p class="mute">Opravuj, skladaj a predávaj počítače. Večer choď spať – objednávky prídu ráno.</p><div class="row"><button data-a="newpc">Nová zostava na predaj</button><button data-a="mybench">Upgradovať môj PC</button><button data-a="guide">Príručka</button><button data-a="gset">Nastavenia hry</button>'+(S.tutOff||S.tut>=TUT.length?'<button data-a="tuton">Výuka</button>':'')+'</div></div>';
   h += '<h3>Počítače v dielni</h3>';
   const list = S.pcs.filter(p=>p.own!=='me' || p.onBench);
   h += list.length ? '<div class="grid">'+list.map(pcCard).join('')+'</div>' : '<p class="mute">Zatiaľ tu nič nie je. Prijmi zákazku v Pošte alebo Správach.</p>';
@@ -576,7 +576,7 @@ function cryptoDay(){ const c = cr(); if (!c.p.eter && date().getFullYear()>=201
   for (const k in c.p){ if (!c.p[k]) continue; const crash = Math.random()<0.01 ? 0.6 : 1; c.p[k] *= Math.exp(0.0025 + (Math.random()*2-1)*0.09) * crash; c.hist[k].push(c.p[k]); c.hist[k] = c.hist[k].slice(-60); } }
 // firma
 function biz(){ S.biz = S.biz || {shop:0, esh:0, emp:{}}; return S.biz; }
-const EMP = {predavac:['Predavač',1100,'Predáva v kamennej predajni. Bez neho je predajňa zatvorená.'], spravca:['Správca e-shopu',900,'Spracúva objednávky e-shopu. Bez neho e-shop zarába polovicu.'], uctovnik:['Účtovník',450,'Rieši dane a papiere. Bez neho hrozí pokuta od daňového úradu.']};
+const EMP = {technik:['Technik',1200,'Každé ráno za teba vybaví až 2 jednoduché zákazky (vírusy, systém, programy, prach).'], predavac:['Predavač',1100,'Predáva v kamennej predajni. Bez neho je predajňa zatvorená.'], spravca:['Správca e-shopu',900,'Spracúva objednávky e-shopu. Bez neho e-shop zarába polovicu.'], uctovnik:['Účtovník',450,'Rieši dane a papiere. Bez neho hrozí pokuta od daňového úradu.']};
 function firmaH(){
   const b = biz(); let h = '<p class="mute">Ako rastie reputácia, môžeš rozšíriť dielňu na firmu. Mzdy a nájmy sa platia 1. v mesiaci.</p>';
   h += '<div class="card"><b>Kamenná predajňa</b><p class="mute">Predaj PC a dielov okoloidúcim. Otvorenie 3 000 €, nájom 350 €/mes. Potrebná reputácia 10.</p>'+(b.shop?'<span class="tag ok">otvorená</span>':'<button '+(S.rep>=10?'':'disabled')+' data-a="open" data-x="shop">Otvoriť predajňu</button>')+'</div>';
@@ -587,6 +587,10 @@ function firmaH(){
 }
 function nightly(L, newMonth){
   const b = biz(), y = yt(); cryptoDay();
+  if (b.emp.technik){ let n = 0; for (const j of [...S.jobs]){ if (n>=2) break; const pc = pcById(j.pc); if (!pc || !['virus','os','apps','dust'].includes(j.type)) continue;
+      const d = pc.disk.find(x=>!x.b); if (j.type==='os' || !d.os){ d.os = osName(); d.apps = {}; d.drv = pc.gpu?pc.gpu.i:null; } d.vir = 0; if (j.type==='apps') { d.apps = d.apps||{}; for (const a of j.need||[]) if (a==='drv') d.drv = pc.gpu.i; else d.apps[a]=1; } pc.dust = 0; pc.paste = 1;
+      const pay = j.fee + j.parts; S.money += pay; S.stats.earned += pay; S.stats.done++; S.rep += 1; S.cust[j.cust].ok++; S.pcs = S.pcs.filter(x=>x!==pc); S.jobs = S.jobs.filter(x=>x!==j); n++; L.push('Technik vybavil zákazku pre '+j.cust+' (+'+eur(pay)+').'); } }
+  if (Math.random() < 0.03){ const inShop = S.pcs.filter(p=>p.psu && !p.psu.b && p.own!=='me'); if (S.tools.prepat) L.push('V noci bol výpadok prúdu, ale prepäťová ochrana všetko ustála.'); else if (inShop.length){ const v = pick(inShop); v.psu.b = 1; L.push('V noci bol výpadok prúdu! V počítači '+v.nm+' odišiel zdroj. Kúp si prepäťovú ochranu.'); } }
   // videá
   let vv = 0; for (const v of y.vids){ const ag = S.day - v.d; const n = v.q * (40 + y.subs*0.25) * Math.max(0.03, 1/(1+ag*0.6)) * (0.6+Math.random()*0.8); v.v += n; vv += n; }
   if (vv){ y.views += vv; y.subs += vv*0.012; if (y.subs >= 100){ const inc = Math.round(vv/1000*2.5); if (inc){ S.money += inc; y.earned += inc; L.push('VideoTub: '+Math.floor(vv)+' zhliadnutí, zárobok '+eur(inc)+'.'); } } else if (vv>5) L.push('VideoTub: '+Math.floor(vv)+' zhliadnutí (speňaženie od 100 odberateľov).'); }
@@ -637,6 +641,19 @@ function bzBuy(id){
   else { S.inv.push(b.part); toast('Kúpené – diel je v sklade.'); }
   render();
 }
+
+// ---------- zvuky ----------
+let AC;
+function beep(seq){ if (S.mute) return; try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); let t = AC.currentTime+0.02;
+  for (const [f,d,g] of seq){ const o = AC.createOscillator(), v = AC.createGain(); o.type = 'square'; o.frequency.value = f; v.gain.value = 0.05; o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t+d); t += d + (g||0.08); } }catch(e){} }
+const SND = {ok:[[1000,0.12]], ram:[[700,0.5,0.15],[700,0.5,0.15],[700,0.5]], gpu:[[700,0.5,0.1],[1000,0.1],[1000,0.1],[1000,0.1]], err:[[300,0.3]], cash:[[1318,0.06,0.02],[1568,0.12]], bell:[[880,0.1,0.03],[1175,0.15]]};
+function bootSound(r){ if (r.st==='err'){ if (r.part==='ram' || /RAM|pamäť/.test(r.msg)) beep(SND.ram); else if (/pípnutia|Pípne/.test(r.msg)) beep(SND.gpu); return; } if (r.L) beep(SND.ok); }
+
+// ---------- nastavenia hry ----------
+function settingsH(){ let code = ''; try{ code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }catch(e){}
+  return '<h3>Nastavenia hry</h3><div class="row"><button data-a="mute">'+(S.mute?'Zapnúť zvuk':'Vypnúť zvuk')+'</button><button class="r" data-a="newgame">Nová hra</button></div>'
+   +'<h3 style="margin-top:12px">Záloha hry</h3><p class="mute">Skopíruj si tento kód (napríklad do poznámok). Ak by si o hru prišiel, vložíš ho nižšie a obnovíš ju.</p><textarea id="savecode" readonly style="width:100%;height:70px;font-size:11px;background:#0c0f14;color:#9aa6b8;border:1px solid var(--line);border-radius:8px">'+code+'</textarea><button data-a="copysave">Kopírovať kód</button>'
+   +'<h3 style="margin-top:12px">Obnoviť hru zo zálohy</h3><textarea id="loadcode" style="width:100%;height:60px;font-size:16px;background:#0c0f14;color:#eef2f7;border:1px solid var(--line);border-radius:8px" placeholder="Sem vlož kód zálohy"></textarea><button data-a="loadsave">Obnoviť</button><br><br><button data-a="close">Zavrieť</button>'; }
 
 // ---------- miestnosť ----------
 function roomH(){
@@ -743,7 +760,7 @@ const A = {
   paste(){ const pc = pcById(U.pc); if (!pc.cpu) return toast('Najprv vlož procesor.'); if (pc.cool) return toast('Pastu nanášaš na procesor, keď je chladič dole.'); if (!S.tools.pasta) return toast('Nemáš teplovodivú pastu.'); if (!act(5)) return; useTool('pasta'); pc.paste = 1; toast('Pasta nanesená. Teraz vlož chladič.'); render(); },
   power(){ const pc = pcById(U.pc); if (!act(2)) return; S.tf.power = 1; const r = boot(pc); U.seeBroken = S.tools.postkarta && r.part ? r.part : 0;
     if (pc.own==='me' && r.st==='desk'){ pc.onBench = 0; U.v='moj'; toast('Tvoj PC funguje a je späť na stole!'); return render(); }
-    U.scr = r; U.v = 'screen'; U.app = null; U.bios = 0; U.anim = 'post'; render(); scrollTo(0,0); animBoot(pc, r); },
+    U.scr = r; U.v = 'screen'; U.app = null; U.bios = 0; U.anim = 'post'; render(); scrollTo(0,0); bootSound(r); animBoot(pc, r); },
   bios(){ U.anim = 0; U.bios = 'main'; clearTimeout(U.at); render(); },
   btab(x){ U.bios = x; render(); },
   oc(x){ pcById(U.pc).oc = +x; render(); },
@@ -754,6 +771,12 @@ const A = {
   instok(){ U.inst = 0; const pc = pcById(U.pc); U.scr = boot(pc); U.anim = 'post'; render(); animBoot(pc, U.scr); },
   door(){ const n = S.offers.filter(o=>!o.state && o.exp>=S.day).length; if (n) { U.v='moj'; U.app = 'mail'; toast('Nové ponuky nájdeš v Pošte a Správach.'); } else toast(S.jobs.some(j=>j.wait)?'Zákazník príde zajtra ráno.':'Pred dverami nikto nie je.'); render(); },
   gobench(){ const b = S.pcs.filter(p=>p.own!=='me' || p.onBench); if (b.length===1) return A.bench(b[0].id); toast(b.length?'Vyber počítač zo zoznamu nižšie.':'Na stole nič nie je. Prijmi zákazku alebo začni novú zostavu.'); },
+  gset(){ sheet(settingsH()); },
+  mute(){ S.mute = !S.mute; save(); sheet(settingsH()); },
+  newgame(){ sheet('<h3>Začať novú hru?</h3><p>Súčasná hra sa vymaže. Ak si ju chceš nechať, najprv si skopíruj zálohu.</p><div class="row"><button class="r" data-a="newgame2">Áno, nová hra</button><button data-a="gset">Späť</button></div>'); },
+  newgame2(){ fresh(); U.v='dielna'; U.pc=null; closeSheet(); render(); toast('Nová hra začala.'); },
+  copysave(){ const t = $('#savecode'); try{ navigator.clipboard.writeText(t.value).then(()=>toast('Kód skopírovaný.'), ()=>{ t.select(); toast('Označ a skopíruj kód ručne.'); }); }catch(e){ t.select(); } },
+  loadsave(){ try{ const j = JSON.parse(decodeURIComponent(escape(atob($('#loadcode').value.trim())))); if (!j.pcs || j.day==null) throw 0; S = j; U.v='dielna'; U.pc=null; closeSheet(); render(); toast('Hra obnovená.'); }catch(e){ toast('Kód zálohy je neplatný.'); } },
   start(){ U.start = !U.start; render(); },
   shutdown(){ U.start = 0; U.app = null; if (U.v==='moj'){ toast('Svoj PC nechávaš zapnutý – je to tvoja kancelária.'); return render(); } A.bench(U.pc); },
   app(x){ U.start = 0; if (x==='mail') S.tf.mail = 1; if (x==='shop') S.tf.shop = 1; U.app = x || null; U.mailOpen = null; U.chat = null; U.bres = null; render(); },
