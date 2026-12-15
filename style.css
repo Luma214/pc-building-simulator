@@ -164,3 +164,62 @@ button:disabled{opacity:.4}button:focus-visible{outline:2px solid var(--acc);out
 @media (orientation:landscape) and (max-height:540px){.tmini{display:none}.hint{padding:6px 10px;font-size:13px;margin-bottom:8px}}
 .biosbtn{position:absolute;right:12px;bottom:12px;background:#0018a8;color:#d8dcff;border:1px solid #d8dcff;border-radius:6px;font-family:ui-monospace,Menlo,monospace;z-index:2}
 .slot.under em{opacity:0}.tkr span:last-child{white-space:nowrap}
+
+/* financie, spánok */
+#top button.m{background:none;color:var(--ok);font-family:'Chakra Petch',Inter,sans-serif;font-size:17px;font-weight:700;padding:4px 8px;min-height:36px;border:1px solid #2a5a40}
+#top button.m.neg{color:var(--bad);border-color:#5a2a30}
+.finbig{font-family:'Chakra Petch',Inter,sans-serif;font-size:34px;color:var(--ok);margin:4px 0 10px}
+.skipg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0}
+.skipg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px}
+.skipg button span{font-size:12px;font-weight:400;opacity:.75}
+/* prehliadač */
+.win .bd:has(.brw){padding:0}
+.brw{position:sticky;top:0;z-index:2;display:flex;gap:6px;align-items:center;background:#e9edf3;padding:6px 8px;border-bottom:1px solid #d5dbe3}
+.win .bd .brw button{background:#fff;color:#16202e;min-height:36px;min-width:40px;padding:4px 10px;margin:0;border:1px solid #d5dbe3}
+.url{flex:1;background:#fff;border:1px solid #d5dbe3;border-radius:18px;padding:7px 12px;font-size:13px;color:#3c4858;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home{padding:24px 14px;text-align:center}
+.hlogo{font-family:'Chakra Petch',Inter,sans-serif;font-size:40px;font-weight:700;background:linear-gradient(90deg,#1a73e8,#e53935,#f9a825,#1e8e3e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sbox{margin:12px auto 22px;max-width:520px;border:1px solid #d5dbe3;border-radius:24px;padding:12px 16px;color:#8a94a3;background:#fff;text-align:left;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;text-align:left}
+.win .bd .tile{background:#fff;color:#16202e;border:1px solid #dde2e9;border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:0}
+.win .bd .tile:hover{border-color:#1a73e8}
+.tile span{font-size:12px;font-weight:400;color:#5c6878}
+.sitebd{padding:12px}
+/* e-shop */
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}.shead b{font-family:'Chakra Petch',Inter,sans-serif;font-size:22px;color:#ff6a00}.shead span{font-size:12px;color:#5c6878}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:thin}
+.win .bd .cats button{flex:none;background:#fff;color:#16202e;border:1px solid #d5dbe3;border-radius:18px;min-height:34px;padding:4px 12px;font-size:13px}
+.win .bd .cats button.on{background:#16202e;color:#fff;border-color:#16202e}
+.filt{display:flex;gap:8px;overflow-x:auto;margin-bottom:6px;padding-bottom:4px}.filt label{flex:none}
+.filt label{display:flex;flex-direction:column;font-size:11px;color:#5c6878;gap:2px}
+.filt select{font:inherit;font-size:16px;padding:6px 8px;border:1px solid #c9d0da;border-radius:8px;background:#fff;color:#16202e;min-height:38px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:10px}
+.pcard{background:#fff;border:1px solid #dde2e9;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.pcard b{font-size:13px;line-height:1.25}.pcard p{margin:0;font-size:12px}
+.pimg{width:100%;height:70px;background:linear-gradient(#f3f5f8,#e6eaf0);border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips span{font-size:11px;background:#eef1f5;color:#3c4858;border-radius:6px;padding:2px 6px}
+.pfoot{margin-top:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pr{font-weight:800;font-size:15px;flex:1}.up{color:#d63031}
+.win .bd .pfoot button{min-height:34px;padding:5px 10px;font-size:13px}
+.win .bd button.ghost{background:#eef1f5;color:#16202e}
+.win .bd .cartbar{position:sticky;bottom:0;width:100%;background:#16202e;color:#fff;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin:6px 0;box-shadow:0 -6px 20px #0003;min-height:48px}
+.cartbar .mute{color:#aab4c3!important;font-size:12px}
+
+/* animácie */
+button{transition:transform .09s ease,filter .15s ease,background-color .15s ease}
+button:active:not(:disabled){transform:scale(.95);filter:brightness(1.15)}
+#app.fade{animation:fadein .25s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.win{animation:winin .2s ease-out}@keyframes winin{from{opacity:0;transform:scale(.96)}}
+#sheet .in{animation:sheetup .25s cubic-bezier(.2,.8,.2,1)}@keyframes sheetup{from{transform:translateY(40px);opacity:.2}}
+.taskov .tk{animation:winin .2s ease-out}
+.slot.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{transform:scale(.6);opacity:.2}100%{transform:scale(1);opacity:1}}
+.ico:active .ic{transform:scale(.9)}.ic{transition:transform .1s}
+.rs{transition:filter .2s,transform .15s}.rs:active{transform:scale(.97)}
+.pcard{transition:transform .15s,box-shadow .15s}.pcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0002}
+/* montáž */
+.asmg{display:grid;gap:8px;margin:10px 0}
+.asmb{text-align:left;background:var(--card2);border:1px solid var(--line);padding:12px 14px}
+.asmok{color:var(--ok);font-size:14px;padding:4px 0;animation:fadein .25s}
+.shake{animation:shake .35s}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

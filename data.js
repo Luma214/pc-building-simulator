@@ -82,7 +82,59 @@ const CPU = [
 ['Core Ultra 5 245K','Intel','LGA1851',2024,10,14,14,4.2,125,560,330,1],
 ['Core Ultra 7 265K','Intel','LGA1851',2024,10,20,20,3.9,125,600,400,1],
 ['Ryzen 7 9800X3D','AMD','AM5',2024,11,8,16,4.7,120,720,480,1],
-['Ryzen 9 9950X3D','AMD','AM5',2025,3,16,32,4.3,170,760,700,1]
+['Ryzen 9 9950X3D','AMD','AM5',2025,3,16,32,4.3,170,760,700,1],
+['Core i3-9100F','Intel','LGA1151-2',2019,5,4,4,3.6,65,230,75,0],
+['Core i5-9600K','Intel','LGA1151-2',2018,10,6,6,3.7,95,300,260,1],
+['Core i7-9700K','Intel','LGA1151-2',2018,10,8,8,3.6,95,340,400,1],
+['Core i5-10600K','Intel','LGA1200',2020,5,6,12,4.1,125,360,280,1],
+['Core i7-10700K','Intel','LGA1200',2020,5,8,16,3.8,125,390,380,1],
+['Core i5-11600K','Intel','LGA1200',2021,3,6,12,3.9,125,400,270,1],
+['Core i9-11900K','Intel','LGA1200',2021,3,8,16,3.5,125,430,540,1],
+['Core i5-12600K','Intel','LGA1700',2021,11,10,16,3.7,125,480,300,1],
+['Core i9-12900K','Intel','LGA1700',2021,11,16,24,3.2,125,540,600,1],
+['Core i3-12100F','Intel','LGA1700',2022,1,4,8,3.3,58,370,110,0],
+['Core i7-13700K','Intel','LGA1700',2022,10,16,24,3.4,125,600,450,1],
+['Core i9-13900K','Intel','LGA1700',2022,10,24,32,3.0,125,640,600,1],
+['Core i3-13100F','Intel','LGA1700',2023,1,4,8,3.4,58,390,120,0],
+['Core i7-14700K','Intel','LGA1700',2023,10,20,28,3.4,125,620,420,1],
+['Core i9-14900K','Intel','LGA1700',2023,10,24,32,3.2,125,660,600,1],
+['Core Ultra 9 285K','Intel','LGA1851',2024,10,24,24,3.7,125,660,630,1],
+['Ryzen 7 2700X','AMD','AM4',2018,4,8,16,3.7,105,285,330,0],
+['Ryzen 5 3600X','AMD','AM4',2019,7,6,12,3.8,95,340,250,0],
+['Ryzen 7 3700X','AMD','AM4',2019,7,8,16,3.6,65,360,330,0],
+['Ryzen 9 5900X','AMD','AM4',2020,11,12,24,3.7,105,450,550,0],
+['Ryzen 9 5950X','AMD','AM4',2020,11,16,32,3.4,105,460,800,0],
+['Ryzen 5 5600G','AMD','AM4',2021,4,6,12,3.9,65,360,260,1],
+['Ryzen 5 4600G','AMD','AM4',2022,4,6,12,3.7,65,320,150,1],
+['Ryzen 5 5500','AMD','AM4',2022,4,6,12,3.6,65,340,160,0],
+['Ryzen 7 5700X','AMD','AM4',2022,4,8,16,3.4,65,420,300,0],
+['Ryzen 7 7700X','AMD','AM5',2022,9,8,16,4.5,105,560,420,1],
+['Ryzen 9 7950X','AMD','AM5',2022,9,16,32,4.5,170,600,700,1],
+['Ryzen 5 7500F','AMD','AM5',2023,7,6,12,3.7,65,500,180,0],
+['Ryzen 5 8600G','AMD','AM5',2024,1,6,12,4.3,65,480,230,1],
+['Ryzen 7 9700X','AMD','AM5',2024,8,8,16,3.8,65,600,360,1],
+['Xeon X5650','Intel','LGA1366',2010,3,6,12,2.66,95,120,950,0],
+['Xeon E3-1230 v2','Intel','LGA1155',2012,5,4,8,3.3,69,175,230,0],
+['Xeon E3-1231 v3','Intel','LGA1150',2014,5,4,8,3.4,80,195,240,0],
+['Xeon E5-2650 v2','Intel','LGA2011',2013,9,8,16,2.6,95,165,1170,0],
+['Xeon E5-2670 v3','Intel','LGA2011-3',2014,9,12,24,2.3,120,200,1590,0],
+['Xeon E5-2680 v4','Intel','LGA2011-3',2016,3,14,28,2.4,120,230,1750,0],
+['Core i7-5820K','Intel','LGA2011-3',2014,8,6,12,3.3,140,230,390,0],
+['Pentium Gold G6400','Intel','LGA1200',2020,4,2,4,4.0,58,190,70,1],
+['Celeron G5905','Intel','LGA1200',2020,10,2,2,3.5,58,140,45,1],
+['Core i5-9400','Intel','LGA1151-2',2019,1,6,6,2.9,65,280,180,1],
+['Core i5-10400','Intel','LGA1200',2020,4,6,12,2.9,65,330,180,1],
+['Core i5-13400F','Intel','LGA1700',2023,1,10,16,2.5,65,480,220,0],
+['Core i5-14400F','Intel','LGA1700',2024,1,10,16,2.5,65,500,210,0],
+['Ryzen 3 3200G','AMD','AM4',2019,7,4,4,3.6,65,220,100,1],
+['Ryzen 5 3400G','AMD','AM4',2019,7,4,8,3.7,65,240,150,1],
+['Ryzen 5 1600 AF','AMD','AM4',2019,10,6,12,3.2,65,260,85,0],
+['Ryzen 9 7950X3D','AMD','AM5',2023,2,16,32,4.2,120,660,700,1],
+['Ryzen 9 7900X3D','AMD','AM5',2023,2,12,24,4.4,120,630,600,1],
+['Ryzen 5 5600X3D','AMD','AM4',2023,7,6,12,3.3,105,490,230,0],
+['Ryzen 7 5700X3D','AMD','AM4',2024,1,8,16,3.0,105,500,250,0],
+['Ryzen 9 9900X3D','AMD','AM5',2025,3,12,24,4.4,120,740,600,1],
+['Ryzen 5 9600X3D','AMD','AM5',2025,9,6,12,4.1,105,690,330,1]
 ];
 // GPU: [názov, značka, rok, mesiac, VRAM GB, TDP W, skóre, cena]
 const GPU = [
@@ -159,7 +211,40 @@ const GPU = [
 ['GeForce RTX 5090','NVIDIA',2025,1,32,575,3300,2400],
 ['GeForce RTX 5070','NVIDIA',2025,3,12,250,1550,650],
 ['Radeon RX 9070 XT','AMD',2025,3,16,304,1750,690],
-['GeForce RTX 5060','NVIDIA',2025,5,8,145,960,320]
+['GeForce RTX 5060','NVIDIA',2025,5,8,145,960,320],
+['GeForce GTX 1070 Ti','NVIDIA',2017,11,8,180,580,450],
+['GeForce GTX 1660','NVIDIA',2019,3,6,120,450,220],
+['GeForce GTX 1660 Ti','NVIDIA',2019,2,6,120,500,280],
+['GeForce RTX 2060 Super','NVIDIA',2019,7,8,175,720,400],
+['GeForce RTX 2070','NVIDIA',2018,10,8,175,730,500],
+['GeForce RTX 2080','NVIDIA',2018,9,8,215,860,700],
+['GeForce RTX 2080 Super','NVIDIA',2019,7,8,250,900,700],
+['Radeon RX 5500 XT','AMD',2019,12,8,130,430,200],
+['Radeon RX 5600 XT','AMD',2020,1,6,150,640,280],
+['GeForce RTX 3090','NVIDIA',2020,9,24,350,1550,1500],
+['Radeon RX 6800','AMD',2020,11,16,250,1250,580],
+['Radeon RX 6900 XT','AMD',2020,12,16,300,1450,1000],
+['GeForce RTX 3070 Ti','NVIDIA',2021,6,8,290,1120,600],
+['GeForce RTX 3080 Ti','NVIDIA',2021,6,12,350,1500,1200],
+['Radeon RX 6650 XT','AMD',2022,5,8,180,800,400],
+['Radeon RX 6750 XT','AMD',2022,5,12,250,1050,550],
+['Intel Arc A750','Intel',2022,10,8,225,780,300],
+['Intel Arc A770','Intel',2022,10,16,225,840,350],
+['GeForce RTX 4080','NVIDIA',2022,11,16,320,2050,1300],
+['Radeon RX 7900 XT','AMD',2022,12,20,315,1800,900],
+['Radeon RX 7900 XTX','AMD',2022,12,24,355,2050,1000],
+['GeForce RTX 4070 Ti','NVIDIA',2023,1,12,285,1650,900],
+['GeForce RTX 4060 Ti 16GB','NVIDIA',2023,7,16,165,970,500],
+['Radeon RX 7700 XT','AMD',2023,9,12,245,1200,450],
+['Radeon RX 7600 XT','AMD',2024,1,16,190,800,330],
+['GeForce RTX 4070 Ti Super','NVIDIA',2024,1,16,285,1800,900],
+['GeForce RTX 4080 Super','NVIDIA',2024,1,16,320,2100,1100],
+['Intel Arc B580','Intel',2024,12,12,190,900,290],
+['GeForce RTX 5080','NVIDIA',2025,1,16,360,2300,1200],
+['GeForce RTX 5070 Ti','NVIDIA',2025,2,16,300,1950,880],
+['Radeon RX 9070','AMD',2025,3,16,220,1600,600],
+['GeForce RTX 5060 Ti','NVIDIA',2025,4,16,180,1100,450],
+['Radeon RX 9060 XT','AMD',2025,6,16,160,1050,380]
 ];
 // Základné dosky: [názov, pätica, typ RAM, formát, rok, mesiac, cena, grafický výstup na doske]
 const MOBO = [
@@ -198,7 +283,23 @@ const MOBO = [
 ['Gigabyte B650 Gaming X','AM5','DDR5','ATX',2022,10,180,0],
 ['ASUS Z790-P','LGA1700','DDR5','ATX',2022,10,230,0],
 ['ASUS Z890-P','LGA1851','DDR5','ATX',2024,10,250,0],
-['MSI PRO B840M','AM5','DDR5','mATX',2025,1,130,0]
+['MSI PRO B840M','AM5','DDR5','mATX',2025,1,130,0],
+['MSI B450M PRO-VDH','AM4','DDR4','mATX',2018,7,75,0],
+['ASUS TUF X570-Plus','AM4','DDR4','ATX',2019,7,190,0],
+['Gigabyte B550M DS3H','AM4','DDR4','mATX',2020,6,100,0],
+['ASRock A520M-HDV','AM4','DDR4','mATX',2020,8,65,0],
+['ASUS Prime B460M-A','LGA1200','DDR4','mATX',2020,5,90,0],
+['MSI B560M Pro','LGA1200','DDR4','mATX',2021,3,100,0],
+['ASUS Z690-P','LGA1700','DDR5','ATX',2021,11,220,0],
+['MSI PRO H610M-E DDR4','LGA1700','DDR4','mATX',2022,1,90,0],
+['MSI B760 Gaming Plus WiFi','LGA1700','DDR5','ATX',2023,1,190,0],
+['ASUS ROG X670E-F','AM5','DDR5','ATX',2022,9,450,0],
+['MSI B650M Mortar','AM5','DDR5','mATX',2022,10,200,0],
+['Gigabyte B850 Aorus Elite','AM5','DDR5','ATX',2025,1,260,0],
+['Huananzhi X79 Deluxe','LGA2011','DDR3','ATX',2016,6,90,0],
+['Machinist X99 RS9','LGA2011-3','DDR4','mATX',2018,6,80,0],
+['ASUS X99-A','LGA2011-3','DDR4','ATX',2014,8,250,0],
+['MSI B85M-E45','LGA1150','DDR3','mATX',2013,6,80,0]
 ];
 // RAM sady: [názov, typ, GB spolu, MHz, rok, mesiac, cena, počet modulov]
 const RAM = [
@@ -217,7 +318,12 @@ const RAM = [
 ['G.Skill Ripjaws V 32GB (2x16) DDR4 3600','DDR4',32,3600,2019,6,150,2],
 ['Kingston Fury 16GB (2x8) DDR5 5600','DDR5',16,5600,2022,10,110,2],
 ['G.Skill Flare X5 32GB (2x16) DDR5 6000','DDR5',32,6000,2023,3,130,2],
-['Corsair Vengeance 64GB (2x32) DDR5 6000','DDR5',64,6000,2024,3,230,2]
+['Corsair Vengeance 64GB (2x32) DDR5 6000','DDR5',64,6000,2024,3,230,2],
+['Kingston Fury 8GB DDR4 3200','DDR4',8,3200,2019,1,35,1],
+['Corsair Vengeance LPX 32GB (2x16) DDR4 3200','DDR4',32,3200,2019,1,110,2],
+['Corsair Vengeance 16GB (2x8) DDR4 3600','DDR4',16,3600,2019,6,85,2],
+['Kingston Fury Beast 32GB (2x16) DDR5 5600','DDR5',32,5600,2023,1,120,2],
+['G.Skill Trident Z5 48GB (2x24) DDR5 6400','DDR5',48,6400,2023,6,190,2]
 ];
 // Zdroje: [názov, W, rok, cena, kvalita A/B/C]
 const PSU = [
@@ -231,7 +337,12 @@ const PSU = [
 ['Corsair RM850x',850,2016,140,'A'],
 ['be quiet! Pure Power 11 600W',600,2018,75,'B'],
 ['Seasonic Focus GX-750',750,2018,120,'A'],
-['be quiet! Dark Power 13 1000W',1000,2023,250,'A']
+['be quiet! Dark Power 13 1000W',1000,2023,250,'A'],
+['Seasonic Focus GX-850',850,2019,140,'A'],
+['Corsair CV550',550,2020,55,'C'],
+['MSI MAG A650BN',650,2021,60,'B'],
+['Corsair RM1000x',1000,2021,190,'A'],
+['be quiet! Pure Power 12 M 750W',750,2023,110,'A']
 ];
 // Úložiská: [názov, typ, GB, rýchlosť (HDD=1), rok, mesiac, cena]
 const DISK = [
@@ -249,7 +360,13 @@ const DISK = [
 ['WD Black SN750 1TB','NVMe',1000,14,2019,1,180],
 ['Samsung 980 Pro 1TB','NVMe',1000,20,2020,9,230],
 ['Kingston NV2 2TB','NVMe',2000,16,2022,9,150],
-['Samsung 990 Pro 2TB','NVMe',2000,22,2023,1,220]
+['Samsung 990 Pro 2TB','NVMe',2000,22,2023,1,220],
+['Seagate IronWolf 4TB','HDD',4000,1,2016,1,120],
+['Kingston A400 480GB','SSD',480,4,2017,6,60],
+['Samsung 970 EVO Plus 1TB','NVMe',1000,16,2019,1,200],
+['Crucial P3 1TB','NVMe',1000,14,2022,6,70],
+['WD Blue SN580 2TB','NVMe',2000,16,2023,6,120],
+['Samsung 990 Pro 4TB','NVMe',4000,22,2023,10,350]
 ];
 // Chladiče CPU: [názov, uchladí W, rok, cena]
 const COOL = [
@@ -260,7 +377,11 @@ const COOL = [
 ['Noctua NH-U12S',165,2013,60],
 ['Noctua NH-D15',220,2014,90],
 ['Arctic Liquid Freezer II 240',250,2020,85],
-['Arctic Liquid Freezer III 360',300,2023,110]
+['Arctic Liquid Freezer III 360',300,2023,110],
+['be quiet! Pure Rock 2',150,2020,40],
+['NZXT Kraken 280',280,2021,150],
+['DeepCool AK400',220,2022,35],
+['Thermalright Peerless Assassin 120',245,2022,40]
 ];
 // Skrinky: [názov, max. formát dosky, rok, cena]
 const CASE = [
@@ -270,7 +391,13 @@ const CASE = [
 ['Fractal Design Define R4','ATX',2012,100],
 ['Zalman T3','mATX',2016,30],
 ['NZXT H510','ATX',2019,75],
-['Lian Li Lancool 216','ATX',2023,95]
+['Lian Li Lancool 216','ATX',2023,95],
+['Corsair 200R','ATX',2012,55],
+['Corsair 4000D Airflow','ATX',2020,95],
+['Phanteks P300A','ATX',2020,60],
+['Montech X3 Mesh','ATX',2021,65],
+['Fractal Pop Air','ATX',2022,80],
+['DeepCool CC560','ATX',2022,60]
 ];
 // Monitory: [názov, palce, rozlíšenie, Hz, rok, cena]
 const MON = [

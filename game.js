@@ -47,10 +47,10 @@ const DAYS = ['Ne','Po','Ut','St','Št','Pi','So'];
 const tstr = () => String(Math.floor(S.min/60)).padStart(2,'0')+':'+String(S.min%60).padStart(2,'0');
 const released = d => d.y*12 + (d.m||1) - 1 <= ym();
 const age = d => (ym() - (d.y*12 + (d.m||1) - 1)) / 12;
-const inShop = d => released(d) && age(d) < 8;
+const inShop = d => released(d) && age(d) < (/^Xeon/.test(d.n||'') ? 13 : 8);
 const MKT = [{k:['gpu'],a:2017*12+5,b:2018*12+5,f:1.5,n:'Kryptohorúčka: ťažiari skupujú grafiky, ceny letia hore.'},{k:['gpu'],a:2020*12+10,b:2022*12+2,f:1.8,n:'Nedostatok čipov: grafiky sú vypredané a predražené.'},{k:['ram','disk'],a:2025*12+9,b:2026*12+11,f:1.7,n:'Pamäte zdražejú: AI dátové centrá skupujú RAM a SSD.'}];
 const mktF = k => { const v = ym(); const e = MKT.find(m=>m.k.includes(k) && v>=m.a && v<=m.b); return e ? e.f : 1; };
-const price = d => Math.max(5, Math.round(d.pr * Math.max(0.28, 1 - 0.12*age(d)) * mktF(d.k)));
+const price = d => Math.max(5, Math.round(d.pr * (/^Xeon/.test(d.n||'') ? Math.max(0.02, 1 - 0.3*age(d)) : Math.max(0.28, 1 - 0.12*age(d))) * mktF(d.k)));
 const buyPrice = d => Math.round(price(d) * (1 - S.disc));
 const osName = () => { const v = ym(); return v >= 2021*12+9 ? 'WinOS 11' : v >= 2015*12+6 ? 'WinOS 10' : 'WinOS 7'; };
 function act(min, why){
@@ -132,6 +132,32 @@ function remove(pc, slot, u){
   if (slot==='ram'||slot==='disk') pc[slot] = pc[slot].filter(x=>x!==p); else pc[slot] = null;
   if (slot==='cool') pc.paste = 0;
   S.inv.push(p); closeSheet(); toast('Vybraté: '+dd(p).n+(slot==='cool'?' (stará pasta je preč)':'')); render();
+}
+
+// ---------- montáž po krokoch ----------
+const ASM_IN = {cpu:['Zdvihni páčku pätice','Vlož procesor – trojuholník do rohu','Sklop a zaisti páčku'], cool:['Polož chladič na procesor','Dotiahni skrutky krížom','Zapoj ventilátor do CPU_FAN'], ram:['Otvor západky slotu','Zarovnaj výrez a zasuň modul','Zatlač, kým nezacvakne'], gpu:['Vyber záslepky zo skrinky','Zasuň kartu do PCIe slotu','Priskrutkuj kartu','Zapoj napájanie PCIe'], psu:['Vlož zdroj ventilátorom dole','Priskrutkuj zdroj','Zapoj 24-pin a CPU 8-pin'], mobo:['Naskrutkuj distančné stĺpiky','Polož dosku na stĺpiky','Priskrutkuj dosku','Zapoj predný panel a USB'], disk:['Vlož disk do šachty / M.2','Priskrutkuj ho','Zapoj dátový a napájací kábel'], case:['Polož skrinku na stôl','Odskrutkuj bočnicu']};
+const ASM_OUT = {cpu:['Zdvihni páčku pätice','Opatrne vyber procesor'], cool:['Odpoj ventilátor','Povoľ skrutky','Zlož chladič a utri pastu'], ram:['Otvor západky','Vytiahni modul'], gpu:['Odpoj napájanie','Odskrutkuj kartu','Stlač poistku a vytiahni kartu'], psu:['Odpoj káble zo zdroja','Odskrutkuj zdroj','Vyber zdroj'], mobo:['Odpoj predný panel a káble','Odskrutkuj dosku','Vyber dosku'], disk:['Odpoj káble','Odskrutkuj a vyber disk'], case:['Odlož prázdnu skrinku']};
+function asmStart(mode, k, u){
+  const pc = pcById(U.pc);
+  if (mode==='in'){ const p = S.inv.find(x=>x.u==u); if (!p) return; const c = compat(pc,p); if (c) return toast(c); k = p.k; }
+  else { if (k==='mobo' && (pc.cpu||pc.ram.length||pc.gpu)) return toast('Najprv vyber procesor, RAM a grafiku z dosky.'); if (k==='cpu' && pc.cool) return toast('Najprv dole chladič.'); if (k==='case' && allParts(pc).length>1) return toast('Najprv vyber všetky diely zo skrinky.'); }
+  const min = Math.round(SLOT_MIN[k]*toolF()); if (S.min + min > 23*60) return toast('Je neskoro. Choď spať a pokračuj ráno.');
+  const steps = (mode==='in'?ASM_IN:ASM_OUT)[k];
+  if (S.fast || steps.length < 2){ return mode==='in' ? install(pc, u) : remove(pc, k, u); }
+  U.asm = {mode, k, u, steps, done:0, order: steps.map((_,i)=>i).sort(()=>Math.random()-0.5), err:0};
+  asmRender();
+}
+function asmRender(){ const a = U.asm, p = a.mode==='in' ? S.inv.find(x=>x.u==a.u) : null; const nm = p ? dd(p).n : KN[a.k];
+  sheet('<h3>'+(a.mode==='in'?'Montáž: ':'Demontáž: ')+esc(nm)+'</h3><p class="mute">Ťukaj kroky v správnom poradí. Chyba ťa zdrží.</p>'
+   +'<div class="asmdone">'+a.steps.slice(0,a.done).map((t,i)=>'<div class="asmok">✓ '+(i+1)+'. '+esc(t)+'</div>').join('')+'</div>'
+   +'<div class="asmg">'+a.order.filter(i=>i>=a.done).map(i=>'<button class="asmb" data-a="asmstep" data-x="'+i+'">'+esc(a.steps[i])+'</button>').join('')+'</div>'
+   +'<div class="bar"><i style="width:'+(a.done/a.steps.length*100)+'%"></i></div><button data-a="asmcancel">Zrušiť</button>'); }
+function asmStep(i, el){
+  const a = U.asm; if (!a) return;
+  if (+i !== a.done){ a.err++; S.min += 2; if (el){ el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'), 400); } toast('Najprv: '+a.steps[a.done]+' (+2 min)'); beep(SND.err); return; }
+  a.done++; beep([[1200,0.04]]);
+  if (a.done >= a.steps.length){ const pc = pcById(U.pc); U.asm = null; closeSheet(); U.pop = a.k; if (a.mode==='in') install(pc, a.u); else remove(pc, a.k, a.u); return; }
+  asmRender();
 }
 
 // ---------- spustenie PC ----------
@@ -251,10 +277,9 @@ function giveUp(jid){ const j = S.jobs.find(x=>x.id==jid); const pc = pcById(j.p
   S.rep -= 2; S.cust[j.cust].bad++; S.pcs = S.pcs.filter(p=>p!==pc); S.jobs = S.jobs.filter(x=>x!==j); U.pc=null; U.v='dielna'; closeSheet(); toast('Zákazník si odniesol PC. Reputácia −2. Diely, ktoré si mu vložil, sú preč.'); render(); }
 
 // ---------- spánok / nový deň ----------
-function sleep(){
+function dayStep(L, last){
   const oldM = date().getMonth();
   tick(600); S.day++; S.min = 8*60;
-  const L = [];
   for (const o of S.orders) if (!o.done) deliver(o); S.orders = [];
   for (const j of S.jobs) if (j.wait && j.arr<=S.day){ S.pcs.push(j.wait); delete j.wait; L.push(j.cust+' priniesol počítač.'); }
   for (const j of [...S.jobs]) if (j.due < S.day){ const pc = pcById(j.pc); S.pcs = S.pcs.filter(p=>p!==pc); S.jobs = S.jobs.filter(x=>x!==j); S.rep -= 3; S.cust[j.cust].bad++; L.push(j.cust+' si odniesol nedokončený počítač (termín vypršal). Reputácia −3.'); }
@@ -267,13 +292,47 @@ function sleep(){
   ach();
   if (S.discAsk && S.discAsk<=S.day){ S.discAsk = 0; const ok = S.rep >= 6; if (ok) S.disc = S.spent>=5000 ? 0.15 : 0.08;
     mail('Komponenty.sk – obchod', ok?'Zľava pre vašu dielňu':'Re: Žiadosť o zľavu', ok ? 'Dobrý deň, vďaka za doterajšie nákupy. Ako servisu vám dávame stálu zľavu '+Math.round(S.disc*100)+' % na všetky diely.' : 'Dobrý deň, zatiaľ zľavu dať nevieme. Získajte lepšiu reputáciu (aspoň 6) a skúste to znova.'); }
-  const n = 1 + (S.rep>=5?1:0) + (Math.random()<0.4?1:0) + (S.rep>=15?1:0); for (let i=0;i<n;i++) genOffer();
+  const n = last ? 1 + (S.rep>=5?1:0) + (Math.random()<0.4?1:0) + (S.rep>=15?1:0) : 0; for (let i=0;i<n;i++) genOffer();
   const y = date().getFullYear(); const nw = DB.cpu.concat(DB.gpu).filter(x=>x.y*12+x.m-1===ym() && date(S.day-1).getMonth()!==date().getMonth());
   if (nw.length) mail('Komponenty.sk – novinky','Nové v ponuke: '+nw.map(x=>x.n).join(', '),'Do obchodu práve prišli nové komponenty:\n\n'+nw.map(x=>'• '+x.n+' – '+eur(x.pr)).join('\n'));
-  U.v='dielna'; U.pc=null; save();
-  sheet('<h3>'+DAYS[date().getDay()]+' '+dstr()+', 8:00</h3>'+(L.length?'<ul>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="mute">Pokojná noc.</p>')+'<p>Nové správy: '+n+'. Pozri Poštu a Správy.</p><button class="p" data-a="close">Do práce</button>');
+  return n;
+}
+function sleep(days=1){
+  const m0 = S.money, L = []; let n = 0;
+  for (let i=0;i<days;i++) n = dayStep(L, i===days-1);
+  U.v='dielna'; U.pc=null; U.app=null; save();
+  const dm = S.money - m0, more = L.length > 14 ? L.length - 14 : 0;
+  sheet('<h3>'+DAYS[date().getDay()]+' '+dstr()+', 8:00</h3>'+(days>1?'<p>Preskočil si <b>'+days+' dní</b>. Peniaze: <b style="color:'+(dm<0?'var(--bad)':'var(--ok)')+'">'+(dm>=0?'+':'')+eur(dm)+'</b></p>':'')
+    +(L.length?'<ul>'+L.slice(-14).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(more?'<p class="mute">…a ďalších '+more+' udalostí.</p>':''):'<p class="mute">Pokojná noc.</p>')+'<p>Nové ponuky: '+n+'. Pozri Poštu a Správy.</p><button class="p" data-a="close">Do práce</button>');
   render();
 }
+function sleepH(){ const busy = S.jobs.length;
+  return '<h3>Spať / preskočiť čas</h3><p class="mute">Je '+tstr()+'. Ráno prídu objednávky. Pri dlhšom preskočení sa odpočíta nájom, internet aj mzdy.'+(busy?' <b style="color:var(--bad)">Pozor: máš '+busy+' rozrobené zákazky – ak im vyprší termín, zákazníci odídu.</b>':'')+'</p>'
+   +'<div class="skipg">'+[[1,'Do rána'],[3,'3 dni'],[7,'Týždeň'],[30,'Mesiac'],[90,'3 mesiace'],[365,'Rok']].map(([d,t])=>'<button class="'+(d===1?'p':'')+'" data-a="sleep" data-x="'+d+'"><b>'+t+'</b><span>'+(d===1?'':'odhad nákladov '+eur(costPerDay()*d))+'</span></button>').join('')+'</div><button data-a="close">Zrušiť</button>'; }
+function costPerDay(){ const b = S.biz||{}; let c = 200 + NET[S.net][1] + (b.shop?350:0) + (b.esh?30:0); for (const k in (b.emp||{})) if (b.emp[k]) c += EMP[k][1]; return Math.round(c/30); }
+function finH(){ const b = S.biz||{}; let firm = (b.shop?350:0) + (b.esh?30:0); for (const k in (b.emp||{})) if (b.emp[k]) firm += EMP[k][1];
+  return '<h3>Financie a čas</h3><div class="finbig">'+eur(S.money)+'</div><dl class="stat"><dt>Nájom dielne</dt><dd>200 € / mesiac</dd><dt>Internet</dt><dd>'+NET[S.net][1]+' € / mesiac</dd>'+(firm?'<dt>Firma a mzdy</dt><dd>'+eur(firm)+' / mesiac</dd>':'')+'<dt>Zarobené celkom</dt><dd>'+eur(S.stats.earned)+'</dd><dt>Hotové zákazky</dt><dd>'+S.stats.done+'</dd></dl>'
+   +'<h3 style="margin-top:14px">Preskočiť čas</h3><button class="p" data-a="sleepmenu">Vybrať, koľko dní preskočiť</button>'
+   +'<h3 style="margin-top:14px">Nová hra od iného roku</h3><p class="mute">Začni znova s dobovým počítačom a komponentmi zo zvoleného roku. Súčasná hra sa prepíše (zálohu nájdeš v Nastaveniach hry).</p><div class="skipg">'+[2010,2014,2018,2022,2026].map(y=>'<button data-a="newyear" data-x="'+y+'"><b>'+y+'</b><span>'+({2010:'Core i5-750, GTX 460',2014:'i7-4790K, GTX 970',2018:'Ryzen 5 2600, GTX 1070',2022:'i5-12400F, RTX 3060',2026:'Ryzen 7 9800X3D, RTX 5070'})[y]+'</span></button>').join('')+'</div><button data-a="close">Zavrieť</button>'; }
+function eraPC(pc){
+  const cheap = (k,f) => relList(k,f).sort((a,b)=>price(a)-price(b))[0];
+  const c = cheap('cpu', d=>d.ig && age(d)<5) || cheap('cpu', d=>d.ig);
+  const mb = cheap('mobo', d=>d.sock===c.sock) || DB.mobo.find(d=>d.sock===c.sock);
+  pc.case = mk('case', cheap('case', d=>mb.form==='mATX'||d.form==='ATX').i); pc.mobo = mk('mobo', mb.i); pc.cpu = mk('cpu', c.i);
+  pc.cool = mk('cool', cheap('cool', d=>d.w>=c.tdp).i); pc.paste = 1;
+  pc.ram = [mk('ram', cheap('ram', d=>d.type===mb.ram && d.mods<=mb.slots && d.gb>=4).i)];
+  pc.psu = mk('psu', cheap('psu', d=>d.w>=need(pc)).i);
+  const d = mk('disk', cheap('disk', d=>(d.type!=='NVMe'||mb.m2) && d.gb>=240 && age(d)<6).i); d.os = osName(); d.apps = {prehliadac:1}; pc.disk = [d];
+  S.mon = mk('mon', cheap('mon', d=>age(d)<7).i);
+}
+function newYear(y){
+  fresh(); if (y > 2010){ S.day = Math.round((new Date(y,0,4) - START)/86400000); S.money = 700; S.inv = []; S.offers = []; S.mail = []; S.chats = {};
+    const me = myPc(); eraPC(me); cryptoAt(y);
+    mail('Strýko Fero','Vitaj v dielni!','Ahoj Michal,\n\npíše sa rok '+y+'. Nechal som ti dielňu, starší kancelársky počítač a 700 € do začiatku. Náradie si kúp sám.\n\nZákazky chodia do Pošty a Správ, diely objednávaš v e-shope (otvoríš ho v Prehliadači). Nájom je 200 € mesačne.\n\nDržím palce!\nFero');
+    genOffer('virus', true); }
+  U.v='dielna'; U.pc=null; U.app=null; closeSheet(); save(); render(); toast('Nová hra od roku '+y+'.');
+}
+function cryptoAt(y){ const c = cr(); c.p.bit = 0.06 * Math.pow(2.2, y-2010); if (y>=2015) c.p.eter = 1.2 * Math.pow(1.9, y-2015); }
 
 // ---------- UI pomocné ----------
 function sheet(h){ const s = $('#sheet'); s.innerHTML = '<div class="in">'+h+'</div>'; s.hidden = false; s.style.display = 'flex'; }
@@ -284,7 +343,7 @@ const unreadMail = () => S.mail.filter(m=>!m.read).length;
 const unreadChat = () => Object.values(S.chats).filter(c=>!c.read).length;
 
 function top(){
-  $('#top').innerHTML = '<b>'+DAYS[date().getDay()]+' '+dstr()+'</b><span class="chip">'+tstr()+'</span><span class="sp"></span><span class="chip">Rep. '+S.rep+'</span><b class="m'+(S.money<0?' neg':'')+'">'+eur(S.money)+'</b>';
+  $('#top').innerHTML = '<b>'+DAYS[date().getDay()]+' '+dstr()+'</b><span class="chip">'+tstr()+'</span><span class="sp"></span><span class="chip">Rep. '+S.rep+'</span><button class="m'+(S.money<0?' neg':'')+'" data-a="fin">'+eur(S.money)+' ▾</button>';
   const T = [['dielna','Dielňa'],['moj','Môj PC'],['sklad','Sklad'],['zakazky','Zákazky'],['spanok','Spať']];
   const badge = {moj: unreadMail()+unreadChat(), zakazky: S.jobs.length};
   $('#tabs').innerHTML = T.map(([v,n])=>'<button class="'+(U.v===v||(v==='dielna'&&U.v==='bench')?'on':'')+'" data-a="tab" data-x="'+v+'"><i>'+({dielna:'⚒',moj:'▣',sklad:'▤',zakazky:'☰',spanok:'☾'}[v])+'</i>'+n+(badge[v]?'<span class="dot">'+badge[v]+'</span>':'')+'</button>').join('');
@@ -300,6 +359,7 @@ function render(){
   if (S.tut < TUT.length && !S.tutOff && U.v!=='moj' && U.v!=='screen') a.insertAdjacentHTML('afterbegin', tutH());
   if (S.tut < TUT.length && !S.tutOff && (U.v==='moj'||U.v==='screen')) a.insertAdjacentHTML('afterbegin', '<div class="tmini" data-a="tmore"><b>Výuka:</b> '+esc(TUT[S.tut].d)+'</div>');
   if (U.task) a.insertAdjacentHTML('beforeend', taskH());
+  if (typeof window!=='undefined' && U.lastV !== U.v+U.app+U.site){ a.classList.remove('fade'); void a.offsetWidth; a.classList.add('fade'); U.lastV = U.v+U.app+U.site; }
   fitMon();
   save();
 }
@@ -328,9 +388,10 @@ function slotH(pc, k, cls, st, label){
   const f = Array.isArray(p) ? p.length : !!p; const bk = U.seeBroken===k && (Array.isArray(p) ? p.some(x=>x.b) : p && p.b);
   const deco = !f ? '' : k==='ram' ? '<div class="sticks">'+Array.from({length:dd(pc.mobo).slots},(_,i)=>'<i class="'+(i<ramMods(pc)?'in':'')+'"></i>').join('')+'</div>' : (k==='gpu' ? '<i class="fan" style="left:18%"></i><i class="fan" style="left:58%"></i>' : k==='psu' ? '<i class="fan" style="left:8%"></i>' : k==='cool' ? '<i class="fan big"></i>' : '');
   const txt = deco + (!f ? label : Array.isArray(p) ? (k==='ram' ? '<em>'+ramGb(pc)+' GB '+dd(p[0]).type+'</em>' : p.map(x=>dd(x).type+' '+dd(x).gb+'GB').join('<br>')) : '<em>'+esc(dd(p).n)+'</em>');
-  return '<div class="slot '+cls+(f?' f':'')+(bk?' bk':'')+'" style="'+st+'" data-a="slot" data-x="'+k+'">'+txt+'</div>';
+  const pop = U.pop===k ? ' pop' : '';
+  return '<div class="slot '+cls+(f?' f':'')+(bk?' bk':'')+pop+'" style="'+st+'" data-a="slot" data-x="'+k+'">'+txt+'</div>';
 }
-function vBench(){
+function vBench(){ setTimeout(()=>{ U.pop = null; }, 0);
   const pc = pcById(U.pc); if (!pc){ U.v='dielna'; return vDielna(); }
   const j = S.jobs.find(x=>x.pc==pc.id);
   let h = '<div class="row" style="justify-content:space-between"><h2>'+esc(pc.nm)+'</h2><button data-a="tab" data-x="dielna">Späť</button></div>';
@@ -436,13 +497,13 @@ function biosH(pc){
   if (U.bios==='exit') h += '<button data-a="bexit">Uložiť zmeny a reštartovať</button>';
   return '<div class="bios" style="position:absolute;inset:0;overflow:auto"><b>MegaBIOS Setup Utility</b><br><br>'+h+'</div>';
 }
-const ICO = {shop:'<path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>', mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>', bazar:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>', parnik:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/>', set:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', bench:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>', av:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>', bank:'<path d="M3 9l9-5 9 5M5 9v8M10 9v8M14 9v8M19 9v8M3 20h18"/>', inst:'<path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v4h16v-4"/>', office:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/>', tub:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>', crypto:'<circle cx="12" cy="12" r="9"/><path d="M10 7v10M13 7v10M9 8h4.5a2.2 2.2 0 0 1 0 4.4H9h5a2.3 2.3 0 0 1 0 4.6H9"/>', firma:'<path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5M8 9h2M14 9h2M8 13h2M14 13h2"/>'};
-const DA = [['shop','E-shop','#ff7a1a'],['mail','Pošta','#2f7df6'],['chat','Správy','#22b573'],['parnik','Parník','#2a475e'],['bazar','Bazár','#c9a227'],['office','Kancelária','#2e86de'],['tub','VideoTub','#e53935'],['crypto','Krypto','#f39c12'],['firma','Firma','#4a5d78'],['bank','Banka','#16a085'],['inst','Inštalátor','#27ae60'],['bench','Benchmark','#8e44ad'],['av','Antivírus','#d63031'],['set','Nastavenia','#5f6f86']];
-const TITLE = {shop:'E-shop Komponenty.sk',mail:'Pošta',chat:'Správy',bazar:'Bazár',parnik:'Parník – herný obchod',set:'Nastavenia',bench:'3D Mark Lite',av:'Antivírus',bank:'Banka',office:'Kancelária',inst:'Inštalátor programov',tub:'VideoTub – tvoj kanál',crypto:'KryptoBurza',firma:'Moja firma'};
+const ICO = {shop:'<path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>', mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>', bazar:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>', parnik:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/>', set:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', bench:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>', av:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>', bank:'<path d="M3 9l9-5 9 5M5 9v8M10 9v8M14 9v8M19 9v8M3 20h18"/>', inst:'<path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v4h16v-4"/>', office:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/>', tub:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>', crypto:'<circle cx="12" cy="12" r="9"/><path d="M10 7v10M13 7v10M9 8h4.5a2.2 2.2 0 0 1 0 4.4H9h5a2.3 2.3 0 0 1 0 4.6H9"/>', firma:'<path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5M8 9h2M14 9h2M8 13h2M14 13h2"/>', web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>', apps:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'};
+const DA = [['web','Prehliadač','#1a73e8'],['apps','Aplikácie','#6c5ce7'],['shop','E-shop','#ff7a1a'],['mail','Pošta','#2f7df6'],['chat','Správy','#22b573'],['parnik','Parník','#2a475e'],['bazar','Bazár','#c9a227'],['office','Kancelária','#2e86de'],['tub','VideoTub','#e53935'],['crypto','Krypto','#f39c12'],['firma','Firma','#4a5d78'],['bank','Banka','#16a085'],['inst','Inštalátor','#27ae60'],['bench','Benchmark','#8e44ad'],['av','Antivírus','#d63031'],['set','Nastavenia','#5f6f86']];
+const TITLE = {web:'Prehliadač',apps:'Aplikácie',shop:'E-shop Komponenty.sk',mail:'Pošta',chat:'Správy',bazar:'Bazár',parnik:'Parník – herný obchod',set:'Nastavenia',bench:'3D Mark Lite',av:'Antivírus',bank:'Banka',office:'Kancelária',inst:'Inštalátor programov',tub:'VideoTub – tvoj kanál',crypto:'KryptoBurza',firma:'Moja firma'};
 const ico = (k, small) => { const a = DA.find(x=>x[0]===k)||['','','#555']; return '<i class="ic'+(small?' s':'')+'" style="background:'+a[2]+'"><svg viewBox="0 0 24 24">'+(ICO[k]||'')+'</svg></i>'; };
 const LOGO = '<span class="logo4"><i></i><i></i><i></i><i></i></span>';
 function deskH(pc, mine){
-  const apps = mine ? DA : DA.filter(a=>['set','bench','av','inst'].includes(a[0]));
+  const apps = DA.filter(a=>(mine ? ['web','mail','chat','parnik','office','apps','set'] : ['av','bench','inst','set']).includes(a[0]));
   const badge = mine ? {mail:unreadMail(), chat:unreadChat()} : {};
   let h = '<div class="icons">'+apps.map(a=>'<button class="ico" data-a="app" data-x="'+a[0]+'">'+ico(a[0])+(badge[a[0]]?'<b class="ib">'+badge[a[0]]+'</b>':'')+'<span>'+a[1]+'</span></button>').join('')+'</div>';
   if (U.app) h += '<div class="win"><div class="tb">'+ico(U.app,1)+'<span>'+esc(TITLE[U.app])+'</span><button class="x" data-a="app" data-x="" aria-label="Zavrieť">✕</button></div><div class="bd">'+appH(U.app, pc, mine)+'</div></div>';
@@ -454,6 +515,8 @@ function deskH(pc, mine){
 function mobile(){ return '<h3 style="margin-top:14px">Mobil</h3><div class="card"><div class="row"><button data-a="mob" data-x="mail">Pošta'+(unreadMail()?' ('+unreadMail()+')':'')+'</button><button data-a="mob" data-x="chat">Správy'+(unreadChat()?' ('+unreadChat()+')':'')+'</button><button data-a="mob" data-x="shop">E-shop</button></div></div>'+(U.mob?'<div class="card" style="background:#f3f5f8;color:#16202e">'+appH(U.mob, null, true)+'</div>':''); }
 
 function appH(app, pc, mine){
+  if (app==='web') return webH(pc, mine);
+  if (app==='apps') return appsH(pc, mine);
   if (app==='set') return setH(pc, mine);
   if (app==='bench') return benchH(pc, mine);
   if (app==='av'){ const d = osDisk(pc); const sc = U.scanned===pc.id;
@@ -493,16 +556,32 @@ function benchH(pc, mine){
 }
 const CATS = [['cpu','Procesory'],['gpu','Grafiky'],['mobo','Dosky'],['ram','RAM'],['psu','Zdroje'],['disk','Disky'],['cool','Chladiče'],['case','Skrinky'],['mon','Monitory'],['tool','Náradie']];
 function shopH(){
-  let h = '<div class="row">'+CATS.map(c=>'<button style="'+(U.cat===c[0]?'':'background:#9aa6b8')+';min-height:32px;padding:4px 9px" data-a="cat" data-x="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>';
-  if (S.disc) h += '<p class="mute">Tvoja servisná zľava: '+Math.round(S.disc*100)+' %</p>';
-  if (U.cat==='tool') h += '<div class="list">'+Object.values(TL).map(t=>'<div class="it"><div><b>'+esc(t.n)+'</b>'+(S.tools[t.id]&&!t.uses?' <span class="tag ok">máš</span>':'')+'<br><span class="mute">'+esc(t.d)+'</span></div><button data-a="add" data-x="tool" data-y="'+t.id+'">'+eur(t.pr)+'</button></div>').join('')+'</div>';
-  else { const items = DB[U.cat].filter(inShop).sort((a,b)=>(b.y*12+b.m)-(a.y*12+a.m));
-    h += '<div class="list">'+items.map(d=>'<div class="it"><div><b>'+esc(d.n)+'</b><br><span class="mute">'+shortSpec(d)+'</span></div><button style="background:#6b7a90" data-a="info" data-x="'+d.k+'" data-y="'+d.i+'">i</button><button data-a="add" data-x="'+d.k+'" data-y="'+d.i+'">'+eur(buyPrice(d))+'</button></div>').join('')+'</div>'; }
+  U.sort = U.sort || 'new'; U.brand = U.brand || 'all';
+  let h = '<div class="shead"><b>Komponenty.sk</b><span>'+(S.disc?'servisná zľava '+Math.round(S.disc*100)+' %':'doprava zadarmo do rána')+'</span></div>';
+  h += '<div class="cats">'+CATS.map(c=>'<button class="'+(U.cat===c[0]?'on':'')+'" data-a="cat" data-x="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>';
+  if (U.cat==='tool') h += '<div class="pgrid">'+Object.values(TL).map(t=>'<div class="pcard">'+toolImg()+'<b>'+esc(t.n)+'</b><p class="mute">'+esc(t.d)+'</p><div class="pfoot"><span class="pr">'+eur(t.pr)+'</span>'+(S.tools[t.id]&&!t.uses?'<span class="tag ok">máš</span>':'<button data-a="add" data-x="tool" data-y="'+t.id+'">Do košíka</button>')+'</div></div>').join('')+'</div>';
+  else {
+    let items = DB[U.cat].filter(inShop);
+    const brands = [...new Set(items.map(d=>d.br).filter(Boolean))], socks = [...new Set(items.map(d=>d.sock).filter(Boolean))], types = [...new Set(items.map(d=>d.type).filter(Boolean))];
+    if (U.brand!=='all') items = items.filter(d=>d.br===U.brand);
+    if (U.sock && items.some(d=>d.sock)) items = items.filter(d=>!d.sock || d.sock===U.sock);
+    if (U.rt && items.some(d=>d.type||d.ram)) items = items.filter(d=>(d.type||d.ram)===U.rt);
+    if (U.maxp) items = items.filter(d=>buyPrice(d)<=U.maxp);
+    const perf = d => d.sc || d.w || d.gb || d.hz || d.spd || 0;
+    items.sort({new:(a,b)=>(b.y*12+(b.m||1))-(a.y*12+(a.m||1)), pa:(a,b)=>buyPrice(a)-buyPrice(b), pd:(a,b)=>buyPrice(b)-buyPrice(a), perf:(a,b)=>perf(b)-perf(a)}[U.sort]);
+    h += '<div class="filt"><label>Zoradiť<select data-ch="sort">'+[['new','Najnovšie'],['pa','Cena ↑'],['pd','Cena ↓'],['perf',U.cat==='cpu'||U.cat==='gpu'?'Výkon':'Parametre']].map(o=>'<option value="'+o[0]+'"'+(U.sort===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'
+      +(brands.length>1?'<label>Značka<select data-ch="brand"><option value="all">Všetky</option>'+brands.map(b=>'<option'+(U.brand===b?' selected':'')+'>'+b+'</option>').join('')+'</select></label>':'')
+      +(socks.length>1?'<label>Pätica<select data-ch="sock"><option value="">Všetky</option>'+socks.map(b=>'<option'+(U.sock===b?' selected':'')+'>'+b+'</option>').join('')+'</select></label>':'')
+      +((U.cat==='ram'||U.cat==='mobo')?'<label>Typ RAM<select data-ch="rt"><option value="">Všetky</option>'+[...new Set(items.concat(DB[U.cat].filter(inShop)).map(d=>d.type||d.ram))].map(b=>'<option'+(U.rt===b?' selected':'')+'>'+b+'</option>').join('')+'</select></label>':'')
+      +'<label>Do ceny<select data-ch="maxp"><option value="0">Bez limitu</option>'+[50,100,150,200,300,500,800,1200].map(v=>'<option value="'+v+'"'+(U.maxp===v?' selected':'')+'>'+v+' €</option>').join('')+'</select></label></div>';
+    h += '<p class="mute">'+items.length+' produktov</p><div class="pgrid">'+items.map(d=>'<div class="pcard">'+prodImg(d)+'<b>'+esc(d.n)+'</b><div class="chips">'+specChips(d)+'</div><div class="pfoot"><span class="pr">'+eur(buyPrice(d))+(mktF(d.k)>1?' <small class="up">↑</small>':'')+'</span><button class="ghost" data-a="info" data-x="'+d.k+'" data-y="'+d.i+'">Detail</button><button data-a="add" data-x="'+d.k+'" data-y="'+d.i+'">Kúpiť</button></div></div>').join('')+'</div>';
+  }
   const tot = U.cart.reduce((a,c)=>a+c.p,0);
-  h += '<div class="card" style="margin-top:10px"><b>Košík ('+U.cart.length+')</b>: '+U.cart.map(c=>esc(c.n)).join(', ')+'<p>Spolu <b>'+eur(tot)+'</b></p><div class="row"><button '+(U.cart.length?'':'disabled')+' data-a="order" data-x="0">Objednať (ráno, zadarmo)</button><button '+(U.cart.length?'':'disabled')+' data-a="order" data-x="1">Expres o 2 h (+15 €)</button><button style="background:#9aa6b8" data-a="cartclear">Vyprázdniť</button></div></div>';
-  if (!S.disc || (S.disc<0.15 && S.spent>=5000)) h += S.spent>=1500 ? (S.discAsk?'<p class="mute">Čakáš na odpoveď o zľave.</p>':'<button data-a="askdisc">Napísať obchodu o servisnú zľavu</button>') : '<p class="mute">Keď u nich minieš 1 500 €, môžeš požiadať o servisnú zľavu (minuté: '+eur(S.spent)+').</p>';
+  if (U.cart.length) h += '<button class="cartbar" data-a="cart"><span>Košík · '+U.cart.length+' ks</span><b>'+eur(tot)+' ▸</b></button>';
+  if (!S.disc || (S.disc<0.15 && S.spent>=5000)) h += S.spent>=1500 ? (S.discAsk?'<p class="mute">Čakáš na odpoveď o zľave.</p>':'<button data-a="askdisc">Požiadať o servisnú zľavu</button>') : '<p class="mute">Po nákupe za 1 500 € môžeš požiadať o servisnú zľavu (zatiaľ '+eur(S.spent)+').</p>';
   return h;
 }
+function specChips(d){ const c = ({cpu:[d.sock,d.c+' jadier',d.ghz+' GHz','výkon '+d.sc], gpu:[d.vram+' GB',d.tdp+' W','výkon '+d.sc], mobo:[d.sock,d.ram,d.form], ram:[d.type,d.gb+' GB',d.mhz+' MHz'], psu:[d.w+' W','kvalita '+d.q], disk:[d.type,d.gb>=1000?(d.gb/1000)+' TB':d.gb+' GB'], cool:['do '+d.w+' W'], case:[d.form], mon:[d.inch,d.res,d.hz+' Hz']})[d.k]||[]; return c.concat([String(d.y)]).map(x=>'<span>'+esc(x)+'</span>').join(''); }
 function shortSpec(d){ return ({cpu:d.sock+' · '+d.c+'j/'+d.t+'v · výkon '+d.sc, gpu:d.vram+' GB · '+d.tdp+' W · výkon '+d.sc, mobo:d.sock+' · '+d.ram+' · '+d.form, ram:d.type+' · '+d.mhz+' MHz', psu:d.w+' W', disk:d.type+' · '+d.gb+' GB', cool:'do '+d.w+' W', case:d.form, mon:d.inch+' · '+d.res+' · '+d.hz+' Hz'})[d.k]+' · '+d.y; }
 function mailH(){
   if (U.mailOpen){ const m = S.mail.find(x=>x.id==U.mailOpen); m.read = 1; const o = m.offer && offerById(m.offer);
@@ -661,6 +740,32 @@ function bzBuy(id){
 
 function fitMon(){ if (typeof window==='undefined') return; const m = document.querySelector('.mon'); if (!m) return; const tb = document.getElementById('tabs').getBoundingClientRect().height; const top = m.getBoundingClientRect().top + window.scrollY - window.scrollY; const h = Math.floor(window.innerHeight - top - tb - 10); m.style.height = Math.max(230, Math.min(900, h)) + 'px'; }
 if (typeof window!=='undefined'){ window.addEventListener('resize', ()=>{ fitMon(); }); window.addEventListener('orientationchange', ()=>setTimeout(fitMon,300)); }
+// ---------- prehliadač a aplikácie ----------
+const SITES = [['shop','Komponenty.sk','www.komponenty.sk','Diely a náradie pre servis'],['bazar','Bazár.sk','www.bazar.sk','Kúp a predaj použité'],['tub','VideoTub','www.videotub.sk','Tvoj kanál, videá a stream'],['crypto','KryptoBurza','www.kryptoburza.sk','BitMinca a EterKoin'],['bank','Banka24','www.banka24.sk','Internetbanking'],['firma','Moja firma','portal.mojafirma.sk','Predajňa, e-shop, zamestnanci']];
+function webH(pc, mine){
+  const st = SITES.find(x=>x[0]===U.site);
+  let h = '<div class="brw"><button data-a="site" data-x="" aria-label="Domov">⌂</button><div class="url">🔒 '+(st?st[2]:'hladac.sk')+'</div></div>';
+  if (!st) return h + '<div class="home"><div class="hlogo">Hľadač</div><div class="sbox">Hľadaj na webe alebo zadaj adresu</div><div class="tiles">'+SITES.map(x=>'<button class="tile" data-a="site" data-x="'+x[0]+'">'+ico(x[0])+'<b>'+x[1]+'</b><span>'+x[3]+'</span></button>').join('')+'</div></div>';
+  return h + '<div class="sitebd">'+appH(st[0], pc, mine)+'</div>';
+}
+function appsH(pc, mine){ const ap = ['office','inst','bench','av','set']; return '<p class="mute">Programy nainštalované v tomto počítači.</p><div class="tiles">'+ap.map(k=>'<button class="tile" data-a="app" data-x="'+k+'">'+ico(k)+'<b>'+DA.find(a=>a[0]===k)[1]+'</b></button>').join('')+'</div>'; }
+// obrázky produktov
+const BRC = {Intel:'#0071c5',AMD:'#e2401b',NVIDIA:'#76b900'};
+function prodImg(d){
+  const c = BRC[d.br] || '#7d8aa0', k = d.k; let g = '';
+  if (k==='cpu') g = '<rect x="22" y="8" width="44" height="44" rx="3" fill="#c9ced6"/><rect x="30" y="16" width="28" height="28" rx="2" fill="'+c+'"/><text x="44" y="34" font-size="8" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="700">'+(d.br==='AMD'?'AMD':'intel')+'</text>';
+  else if (k==='gpu') g = '<rect x="4" y="14" width="80" height="32" rx="4" fill="#23272f"/><rect x="4" y="14" width="80" height="4" fill="'+c+'"/><circle cx="26" cy="31" r="11" fill="#111" stroke="#555"/><circle cx="58" cy="31" r="11" fill="#111" stroke="#555"/><circle cx="26" cy="31" r="3" fill="'+c+'"/><circle cx="58" cy="31" r="3" fill="'+c+'"/><rect x="10" y="46" width="44" height="4" fill="#d4a32a"/>';
+  else if (k==='ram') g = '<rect x="6" y="20" width="76" height="20" rx="2" fill="'+({DDR:'#2e7d32',DDR2:'#1565c0',DDR3:'#1d3a7a',DDR4:'#222',DDR5:'#3a3f4a'}[d.type])+'"/>'+[0,1,2,3,4,5].map(i=>'<rect x="'+(11+i*12)+'" y="24" width="9" height="10" fill="#111"/>').join('')+'<rect x="6" y="40" width="76" height="4" fill="#d4a32a"/>';
+  else if (k==='mobo') g = '<rect x="10" y="4" width="68" height="52" rx="2" fill="#1b3a2a"/><rect x="22" y="12" width="16" height="16" fill="#c9ced6"/><rect x="46" y="10" width="4" height="22" fill="#2a5ad0"/><rect x="54" y="10" width="4" height="22" fill="#2a5ad0"/><rect x="16" y="38" width="50" height="4" fill="#444"/><rect x="16" y="46" width="50" height="3" fill="#444"/>';
+  else if (k==='psu') g = '<rect x="14" y="10" width="60" height="40" rx="3" fill="#2b2b2b"/><circle cx="44" cy="30" r="14" fill="#111" stroke="#666"/><path d="M34 30h20M44 20v20" stroke="#555"/>';
+  else if (k==='disk') g = d.type==='HDD' ? '<rect x="18" y="8" width="52" height="44" rx="3" fill="#9aa3ad"/><circle cx="44" cy="30" r="14" fill="#c8ced6" stroke="#6b7480"/><circle cx="44" cy="30" r="3" fill="#6b7480"/>' : d.type==='SSD' ? '<rect x="16" y="12" width="56" height="36" rx="3" fill="#2d2f36"/><rect x="24" y="20" width="40" height="14" rx="2" fill="#1a73e8"/>' : '<rect x="6" y="24" width="76" height="14" rx="2" fill="#111"/><rect x="14" y="27" width="20" height="8" fill="#444"/><rect x="40" y="27" width="16" height="8" fill="#444"/><rect x="6" y="24" width="6" height="14" fill="#d4a32a"/>';
+  else if (k==='cool') g = d.n.includes('Liquid')||d.n.includes('Kraken') ? '<rect x="8" y="10" width="72" height="20" rx="2" fill="#222"/><circle cx="26" cy="20" r="8" fill="#111" stroke="#666"/><circle cx="62" cy="20" r="8" fill="#111" stroke="#666"/><path d="M30 30q4 14 14 18" stroke="#333" stroke-width="3" fill="none"/><circle cx="48" cy="48" r="7" fill="#333"/>' : '<rect x="26" y="6" width="36" height="46" fill="#b8bec7"/>'+[0,1,2,3,4,5,6,7].map(i=>'<rect x="26" y="'+(8+i*5.5)+'" width="36" height="1.5" fill="#8a919b"/>').join('')+'<circle cx="44" cy="29" r="13" fill="#5b3b1d" opacity=".85"/>';
+  else if (k==='case') g = '<rect x="26" y="4" width="36" height="52" rx="3" fill="#1d2129" stroke="#444"/><rect x="30" y="8" width="28" height="40" fill="#0b0d11" stroke="#333"/><circle cx="44" cy="20" r="6" fill="none" stroke="#3a8dff"/><circle cx="44" cy="36" r="6" fill="none" stroke="#3a8dff"/>';
+  else if (k==='mon') g = '<rect x="8" y="6" width="72" height="40" rx="2" fill="#111"/><rect x="11" y="9" width="66" height="34" fill="'+(d.hz>=144?'#1b6fd6':'#3a6ea5')+'"/><rect x="40" y="46" width="8" height="6" fill="#333"/><rect x="30" y="52" width="28" height="3" fill="#333"/>';
+  return '<svg class="pimg" viewBox="0 0 88 60">'+g+'</svg>';
+}
+function toolImg(){ return '<svg class="pimg" viewBox="0 0 88 60"><path d="M30 46l20-20M52 18a8 8 0 1 0 6 6l-6-6z" stroke="#ff7a1a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'; }
+
 // ---------- priebeh akcií ----------
 function runTask(o){
   if (U.task) return;
@@ -683,7 +788,7 @@ function bootSound(r){ if (r.st==='err'){ if (r.part==='ram' || /RAM|pamäť/.te
 
 // ---------- nastavenia hry ----------
 function settingsH(){ let code = ''; try{ code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }catch(e){}
-  return '<h3>Nastavenia hry</h3><div class="row"><button data-a="mute">'+(S.mute?'Zapnúť zvuk':'Vypnúť zvuk')+'</button><button class="r" data-a="newgame">Nová hra</button></div>'
+  return '<h3>Nastavenia hry</h3><div class="row"><button data-a="mute">'+(S.mute?'Zapnúť zvuk':'Vypnúť zvuk')+'</button><button class="r" data-a="newgame">Nová hra</button><button data-a="fastasm">'+(S.fast?'Montáž po krokoch: vypnutá':'Montáž po krokoch: zapnutá')+'</button></div>'
    +'<h3 style="margin-top:12px">Záloha hry</h3><p class="mute">Skopíruj si tento kód (napríklad do poznámok). Ak by si o hru prišiel, vložíš ho nižšie a obnovíš ju.</p><textarea id="savecode" readonly style="width:100%;height:70px;font-size:11px;background:#0c0f14;color:#9aa6b8;border:1px solid var(--line);border-radius:8px">'+code+'</textarea><button data-a="copysave">Kopírovať kód</button>'
    +'<h3 style="margin-top:12px">Obnoviť hru zo zálohy</h3><textarea id="loadcode" style="width:100%;height:60px;font-size:16px;background:#0c0f14;color:#eef2f7;border:1px solid var(--line);border-radius:8px" placeholder="Sem vlož kód zálohy"></textarea><button data-a="loadsave">Obnoviť</button><br><br><button data-a="close">Zavrieť</button>'; }
 
@@ -738,15 +843,15 @@ typeof window!=='undefined' && window.addEventListener('gamepadconnected', ()=>t
 // ---------- výuka ----------
 const jobPc = () => { const j = S.jobs[0]; return j && pcById(j.pc); };
 const TUT = [
- {t:'Vitaj v dielni!', d:'Píše sa rok 2010. Máš malú opravovňu počítačov, 500 € a starý počítač. Výuka ťa krok za krokom prevedie prvou zákazkou.', x:'<p>V hre <b>opravuješ počítače</b> zákazníkom, <b>skladáš</b> nové a predávaš ich, objednávaš diely a náradie a postupne rastieš. Každý deň má čas: montáž, inštalácia aj testy niečo trvajú. Večer ideš spať a ráno prídu objednané diely aj nové zákazky.</p><p>Hore vidíš dátum, čas, <b>reputáciu</b> (dobrá práca = viac a lepších zákaziek) a peniaze. Každý mesiac platíš nájom 200 € a internet.</p>', man:1},
- {t:'Prečítaj si poštu', d:'Ťukni dole na „Môj PC“ a na ploche otvor Poštu. Čaká tam správa od strýka a prvá zákazka.', x:'<p>Na svojom počítači máš <b>Poštu</b> (zákazky od nových ľudí), <b>Správy</b> (píšu ti stáli zákazníci), <b>E-shop</b> (diely a náradie), <b>Bazár</b> (predaj zostáv), <b>Parník</b> (hry) a ďalšie programy.</p>', ok:()=>S.tf.mail},
+ {t:'Vitaj v dielni!', d:'Máš malú opravovňu počítačov, trochu peňazí a starší počítač. Výuka ťa krok za krokom prevedie prvou zákazkou.', x:'<p>V hre <b>opravuješ počítače</b> zákazníkom, <b>skladáš</b> nové a predávaš ich, objednávaš diely a náradie a postupne rastieš. Každý deň má čas: montáž, inštalácia aj testy niečo trvajú. Večer ideš spať a ráno prídu objednané diely aj nové zákazky.</p><p>Hore vidíš dátum, čas, <b>reputáciu</b> (dobrá práca = viac a lepších zákaziek) a peniaze. Každý mesiac platíš nájom 200 € a internet.</p>', man:1},
+ {t:'Prečítaj si poštu', d:'Ťukni dole na „Môj PC“ a na ploche otvor Poštu. Čaká tam správa od strýka a prvá zákazka.', x:'<p>Na svojom počítači máš <b>Poštu</b> (zákazky od nových ľudí), <b>Správy</b> (píšu ti stáli zákazníci), <b>Prehliadač</b> (e-shop s dielmi, bazár, VideoTub, krypto, banka, firma), <b>Parník</b> (hry) a v <b>Aplikáciách</b> antivírus, benchmark a inštalátor.</p>', ok:()=>S.tf.mail},
  {t:'Prijmi zákazku', d:'Otvor e-mail „Pomalý počítač“ a daj „Prijať“. Počítač ti zákazníčka hneď prinesie.', x:'<p>Pri každej ponuke vidíš <b>termín</b> a <b>odmenu</b>. Ak zákazku nestihneš, zákazník si PC odnesie a klesne ti reputácia. Odmietnuť ponuku môžeš kedykoľvek, nič sa nestane.</p>', ok:()=>S.jobs.length || S.stats.done},
  {t:'Polož PC na stôl', d:'Choď do „Dielne“ (alebo „Zákazky“) a pri počítači zákazníčky ťukni „Na stôl“.', x:'<p>Na stole vidíš počítač zboku, s otvorenou bočnicou. Tu vkladáš a vyberáš diely, čistíš prach, nanášaš pastu a zapínaš ho.</p>', ok:()=>S.tf.bench},
  {t:'Pozri sa do skrinky', d:'Ťukni na niektorý diel v skrinke, napríklad na procesor alebo RAM. Uvidíš jeho parametre.', x:'<dl class="stat"><dt>Základná doska</dt><dd>Veľká zelená doska, na ktorú sa všetko pripája. Má päticu pre procesor a typ RAM.</dd><dt>Procesor (CPU)</dt><dd>„Mozog“ PC. Musí sedieť do <b>pätice</b> dosky (napr. LGA775, AM3).</dd><dt>Chladič</dt><dd>Sedí na procesore. Pod ním musí byť <b>teplovodivá pasta</b>, inak sa PC prehreje.</dd><dt>RAM</dt><dd>Operačná pamäť. Typ (DDR2, DDR3, DDR4…) musí sedieť s doskou.</dd><dt>Grafika</dt><dd>Kreslí obraz a hry. Bez nej treba procesor alebo dosku s integrovanou grafikou.</dd><dt>Zdroj</dt><dd>Dáva prúd. Musí mať dosť wattov pre procesor a grafiku.</dd><dt>Disk</dt><dd>Je na ňom systém a hry. HDD je pomalý, SSD a NVMe rýchle.</dd></dl>', ok:()=>S.tf.slot},
  {t:'Zapni počítač', d:'Zavri okno s dielom a ťukni „Zapnúť“. Uvidíš štart a plochu systému.', x:'<p>Pri zapnutí PC najprv prejde <b>POST</b> – kontrolu dielov. Ak je niečo zle, pípa, nemá obraz alebo sa vypne. Podľa príznakov hľadáš chybu. <b>POST karta</b> (náradie) ti rovno ukáže, ktorý diel je pokazený.</p>', ok:()=>S.tf.power},
  {t:'Odstráň vírusy', d:'Na ploche zákazníčkinho PC otvor Antivírus, spusti kontrolu a potom odstráň vírusy.', x:'<p>Vírusy spomaľujú počítač. Ak si budeš hry sťahovať z warezu, môžeš ich chytiť aj ty a budú ťa stáť peniaze.</p>', ok:()=>S.tf.av || S.stats.done},
  {t:'Odovzdaj zákazníčke', d:'Ťukni „Späť k skrinke“ a potom „Odovzdať zákazníkovi“. Dostaneš zaplatené.', x:'<p>Pred odovzdaním hra skontroluje, či je všetko v poriadku. Ak nie, povie ti, čo ešte chýba.</p>', ok:()=>S.stats.done},
- {t:'Kúp si náradie', d:'Na svojom PC otvor E-shop → Náradie. Odporúčam lacný skrutkovač, pastu a antistatický náramok.', x:'<dl class="stat"><dt>Skrutkovač</dt><dd>Bez neho šrúbuješ mincou – všetko trvá 3× dlhšie.</dd><dt>Náramok</dt><dd>Chráni diely pred statickou elektrinou.</dd><dt>Pasta</dt><dd>Na procesor pod chladič.</dd><dt>Stlačený vzduch</dt><dd>Na čistenie prachu.</dd><dt>USB kľúč</dt><dd>Na inštaláciu systému.</dd><dt>POST karta, tester</dt><dd>Rýchla diagnostika pokazených dielov.</dd></dl><p>Objednávka príde ráno zadarmo, alebo expresom o 2 hodiny za 15 €.</p>', ok:()=>Object.keys(S.tools).length || S.orders.some(o=>o.items.some(i=>i.t))},
+ {t:'Kúp si náradie', d:'Na svojom PC otvor Prehliadač → Komponenty.sk → Náradie. Odporúčam lacný skrutkovač, pastu a antistatický náramok.', x:'<dl class="stat"><dt>Skrutkovač</dt><dd>Bez neho šrúbuješ mincou – všetko trvá 3× dlhšie.</dd><dt>Náramok</dt><dd>Chráni diely pred statickou elektrinou.</dd><dt>Pasta</dt><dd>Na procesor pod chladič.</dd><dt>Stlačený vzduch</dt><dd>Na čistenie prachu.</dd><dt>USB kľúč</dt><dd>Na inštaláciu systému.</dd><dt>POST karta, tester</dt><dd>Rýchla diagnostika pokazených dielov.</dd></dl><p>Objednávka príde ráno zadarmo, alebo expresom o 2 hodiny za 15 €.</p>', ok:()=>Object.keys(S.tools).length || S.orders.some(o=>o.items.some(i=>i.t))},
  {t:'Choď spať', d:'Ťukni dole „Spať“. Ráno dorazí tovar a nové zákazky.', x:'<p>V noci sa sťahujú hry, kuriér privezie tovar a zákazníci píšu. Pozor na termíny rozrobených zákaziek.</p>', ok:()=>S.day>=1},
  {t:'Postav si prvý počítač', d:'Nepovinné: v dielni daj „Nová zostava na predaj“, nakúp diely, poskladaj PC, nainštaluj systém a daj ho na Bazár.', x:'<p><b>Čo musí sedieť:</b></p><dl class="stat"><dt>Pätica</dt><dd>Procesor a doska rovnaká (napr. LGA1156).</dd><dt>RAM</dt><dd>Typ ako doska (DDR3…) a počet modulov ≤ sloty.</dd><dt>Formát</dt><dd>ATX doska nejde do mATX skrinky.</dd><dt>Zdroj</dt><dd>Watty ≥ procesor + grafika + ~70 W.</dd><dt>Chladič</dt><dd>Musí uchladiť TDP procesora, pod ním pasta.</dd><dt>Obraz</dt><dd>Grafika, alebo procesor či doska s integrovanou.</dd><dt>Systém</dt><dd>Disk + USB kľúč + inštalácia.</dd></dl><p>Postup: skrinka → doska → procesor → pasta → chladič → RAM → grafika → disk → zdroj → zapnúť → inštalovať systém.</p>', ok:()=>S.pcs.some(p=>p.own==='stock' && p.sale)}
 ];
@@ -761,8 +866,12 @@ const GUIDE = '<h3>Príručka</h3>'
 
 // ---------- akcie ----------
 const A = {
-  tab(v){ if (v==='spanok') return sheet('<h3>Ísť spať?</h3><p>Je '+tstr()+'. Ráno prídu objednávky a nové zákazky.</p><div class="row"><button class="p" data-a="sleep">Spať do rána</button><button data-a="close">Ešte nie</button></div>'); U.v = v; U.app = null; U.mob = null; render(); scrollTo(0,0); },
-  sleep(){ closeSheet(); sleep(); },
+  tab(v){ if (v==='spanok') return sheet(sleepH()); U.v = v; U.app = null; U.mob = null; render(); scrollTo(0,0); },
+  sleep(x){ closeSheet(); sleep(+x||1); },
+  sleepmenu(){ sheet(sleepH()); },
+  fin(){ sheet(finH()); },
+  newyear(y){ sheet('<h3>Nová hra od roku '+y+'?</h3><p>Súčasná hra sa prepíše. Ak si ju chceš nechať, najprv si skopíruj zálohu v Nastaveniach hry.</p><div class="row"><button class="r" data-a="newyear2" data-x="'+y+'">Začať od '+y+'</button><button data-a="fin">Späť</button></div>'); },
+  newyear2(y){ newYear(+y); },
   tnext(){ S.tut++; render(); },
   iapp(x){ instApp(x); },
   bzbuy(x){ bzBuy(x); },
@@ -787,8 +896,11 @@ const A = {
   mybench(){ const p = myPc(); p.onBench = 1; U.pc = p.id; U.v='bench'; render(); },
   newpc(){ const p = newPC('Zostava #'+(S.pcs.filter(x=>x.own==='stock').length+1),'stock'); A.bench(p.id); },
   slot(k){ S.tf.slot = 1; slotSheet(k); },
-  ins(_, u){ install(pcById(U.pc), +u); },
-  rm(k, u){ remove(pcById(U.pc), k, +u); },
+  ins(_, u){ asmStart('in', null, +u); },
+  rm(k, u){ asmStart('out', k, +u); },
+  asmstep(i){ asmStep(i, U.el); },
+  asmcancel(){ U.asm = null; closeSheet(); },
+  fastasm(){ S.fast = !S.fast; sheet(settingsH()); },
   clean(){ const pc = pcById(U.pc); if (!S.tools.vzduch) return toast('Potrebuješ stlačený vzduch (E-shop → Náradie).'); if (!pc.case) return; if (S.min+20 > 23*60) return toast('Je neskoro.'); useTool('vzduch'); runTask({title:'Čistenie od prachu', min:20, lines:['Vyfukujem prach z chladiča…','Čistím ventilátory grafiky…','Čistím zdroj…','Vysávam dno skrinky…'], done:()=>{ pc.dust = 0; toast('Vyčistené. Prach je preč.'); }}); },
   paste(){ const pc = pcById(U.pc); if (!pc.cpu) return toast('Najprv vlož procesor.'); if (pc.cool) return toast('Pastu nanášaš na procesor, keď je chladič dole.'); if (!S.tools.pasta) return toast('Nemáš teplovodivú pastu.'); if (!act(5)) return; useTool('pasta'); pc.paste = 1; toast('Pasta nanesená. Teraz vlož chladič.'); render(); },
   power(){ const pc = pcById(U.pc); if (!act(2)) return; S.tf.power = 1; const r = boot(pc); U.seeBroken = S.tools.postkarta && r.part ? r.part : 0;
@@ -812,7 +924,7 @@ const A = {
   loadsave(){ try{ const j = JSON.parse(decodeURIComponent(escape(atob($('#loadcode').value.trim())))); if (!j.pcs || j.day==null) throw 0; S = j; U.v='dielna'; U.pc=null; closeSheet(); render(); toast('Hra obnovená.'); }catch(e){ toast('Kód zálohy je neplatný.'); } },
   start(){ U.start = !U.start; render(); },
   shutdown(){ U.start = 0; U.app = null; if (U.v==='moj'){ toast('Svoj PC nechávaš zapnutý – je to tvoja kancelária.'); return render(); } A.bench(U.pc); },
-  app(x){ U.start = 0; if (x==='mail') S.tf.mail = 1; if (x==='shop') S.tf.shop = 1; U.app = x || null; U.mailOpen = null; U.chat = null; U.bres = null; render(); },
+  app(x){ U.start = 0; U.site = null; if (x==='mail') S.tf.mail = 1; if (x==='shop') S.tf.shop = 1; U.app = x || null; U.mailOpen = null; U.chat = null; U.bres = null; render(); },
   mob(x){ if (x==='mail') S.tf.mail = 1; U.mob = U.mob===x ? null : x; U.mailOpen=null; U.chat=null; render(); },
   avscan(){ const pc = curPc(); const d = osDisk(pc); const n = d.vir||0, tot = 120000 + R(0,90000);
     runTask({title:'Antivírus – úplná kontrola', min:15+Math.round(20/dd(d).spd), line:p=>FILES[Math.floor(p*40)%FILES.length]+'  ·  '+Math.floor(p*tot).toLocaleString('sk')+' súborov  ·  hrozby: '+Math.floor(p*n), done:()=>{ U.scanned = pc.id; if (n) beep(SND.err); }}); },
@@ -820,11 +932,19 @@ const A = {
     runTask({title:'Odstraňujem hrozby', min:10+n*4, line:p=>'Do karantény: '+THREATS[(Math.floor(p*n)*5+n)%THREATS.length]+'  ('+Math.min(n,Math.floor(p*n)+1)+'/'+n+')', done:()=>{ d.vir = 0; S.tf.av = 1; toast('Všetky hrozby odstránené.'); }}); },
   brun(){ const pc = curPc(); const T = temps(pc); const base = Math.max(5, Math.round(gpuScore(pc)/3)), ph = ['Grafický test 1 – Les','Grafický test 2 – Mesto','Test procesora – fyzika','Kombinovaný test'];
     runTask({title:'3D Mark Lite', min:10, line:p=>ph[Math.min(3,Math.floor(p*4))]+'  ·  '+Math.max(1,Math.round(base*(0.75+Math.random()*0.5)*(p>0.5&&p<0.75?0.8:1)))+' FPS', done:()=>{ U.bres = {pc:pc.id, off: need(pc) > dd(pc.psu).w, hot: T && T.cpu > 90, pts: points(pc)}; pc.bench = U.bres.pts; }}); },
-  cat(x){ U.cat = x; render(); },
+  cat(x){ U.cat = x; U.brand='all'; U.sock=''; U.rt=''; render(); },
+  site(x){ U.site = x || null; render(); },
   info(k, i){ const d = DB[k][i]; sheet('<h3>'+esc(d.n)+'</h3><p class="mute">'+(d.br||KN[k])+' · cena '+eur(buyPrice(d))+'</p>'+partInfo(d)+'<button data-a="close">Zavrieť</button>'); },
   add(k, i){ if (k==='tool'){ const t = TL[i]; U.cart.push({t:i, n:t.n, p:t.pr}); } else { const d = DB[k][i]; U.cart.push({k, i:+i, n:d.n, p:buyPrice(d)}); } toast('Pridané do košíka'); render(); },
   cartclear(){ U.cart = []; render(); },
-  order(ex){ const tot = U.cart.reduce((a,c)=>a+c.p,0) + (ex==='1'?15:0); if (tot > S.money) return toast('Nemáš dosť peňazí.');
+  cart(){ const tot = U.cart.reduce((a,c)=>a+c.p,0); if (!U.cart.length) return closeSheet();
+    sheet('<h3>Košík</h3><div class="list">'+U.cart.map((c,i)=>'<div class="it"><div>'+esc(c.n)+'<br><span class="mute">'+eur(c.p)+'</span></div><button data-a="cartrm" data-x="'+i+'">Odobrať</button></div>').join('')+'</div><p>Spolu <b>'+eur(tot)+'</b> · máš '+eur(S.money)+'</p><div class="skipg"><button class="p" data-a="order2" data-x="0"><b>Doručiť ráno</b><span>zadarmo</span></button><button data-a="order2" data-x="1"><b>Expres o 2 hodiny</b><span>+15 €</span></button><button data-a="order2" data-x="2"><b>Vyzdvihnúť hneď</b><span>+10 % ('+eur(Math.round(tot*1.1))+'), 45 min</span></button></div><div class="row"><button data-a="cartclear2">Vyprázdniť</button><button data-a="close">Späť do obchodu</button></div>'); },
+  cartrm(i){ U.cart.splice(+i,1); render(); A.cart(); },
+  cartclear2(){ U.cart = []; closeSheet(); render(); },
+  order2(x){ closeSheet(); A.order(x); },
+  order(ex){ if (ex==='2'){ const tot = Math.round(U.cart.reduce((a,c)=>a+c.p,0)*1.1); if (tot > S.money) return toast('Nemáš dosť peňazí.'); if (S.min+45 > 23*60) return toast('Predajňa je už zatvorená.'); const items = U.cart.map(c=>c.t?{t:c.t}:{k:c.k,i:c.i}); U.cart = [];
+      runTask({title:'Cesta do predajne Komponenty.sk', min:45, lines:['Cestujem do mesta…','Hľadám tovar v regáloch…','Platím pri pokladni…','Cesta späť do dielne…'], done:()=>{ S.money -= tot; S.spent += tot; deliver({items}); }}); return; }
+    const tot = U.cart.reduce((a,c)=>a+c.p,0) + (ex==='1'?15:0); if (tot > S.money) return toast('Nemáš dosť peňazí.');
     if (ex==='1' && S.min > 20*60) return toast('Expres už dnes nestihne prísť.');
     S.money -= tot; S.spent += tot; S.orders.push({items:U.cart.map(c=>c.t?{t:c.t}:{k:c.k,i:c.i}), d: ex==='1'?S.day:S.day+1, mn: ex==='1'?S.min+120:0}); U.cart = []; toast(ex==='1'?'Kuriér príde o 2 hodiny.':'Objednané – príde zajtra ráno.'); render(); },
   askdisc(){ S.discAsk = S.day+1; mail('Ja','Žiadosť o servisnú zľavu','Dobrý deň, mám malý servis počítačov a nakupujem u vás pravidelne. Dali by ste mi servisnú zľavu?'); S.mail[0].read=1; toast('E-mail odoslaný. Odpoveď príde zajtra.'); render(); },
@@ -854,8 +974,9 @@ function spaceOk(g){ const pc = myPc(), d = osDisk(pc); const used = usedGb(d) +
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   if (b.id==='sheet') return;
-  const f = A[b.dataset.a]; if (f) f(b.dataset.x, b.dataset.y);
+  U.el = b; const f = A[b.dataset.a]; if (f) f(b.dataset.x, b.dataset.y);
 });
+document.addEventListener('change', e => { const t = e.target.closest('[data-ch]'); if (!t) return; const k = t.dataset.ch; U[k] = k==='maxp' ? +t.value : t.value; render(); });
 $('#sheet').addEventListener('click', e => { if (e.target.id==='sheet') closeSheet(); });
 
 load(); render();

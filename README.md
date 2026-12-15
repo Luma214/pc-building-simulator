@@ -60,6 +60,17 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Tlačidlo BIOS priamo na obrazovke štartu
 - Opravy: vyskakovacie správy už neblokujú ťukanie
 
+## Verzia 9
+- Preskočenie času: spánok na 1, 3, 7, 30, 90 alebo 365 dní s výpočtom nákladov
+- Ťuknutím na peniaze: Financie a čas, nová hra od roku 2010, 2014, 2018, 2022 alebo 2026 s dobovým počítačom
+- Počítač ako skutočný: na ploche Prehliadač, Pošta, Správy, Parník, Kancelária, Aplikácie, Nastavenia
+- Prehliadač s webmi: Komponenty.sk, Bazár.sk, VideoTub, KryptoBurza, Banka24, Moja firma
+- Nový e-shop: karty produktov s obrázkami, zoradenie (najnovšie, cena, výkon), filtre (značka, pätica, typ RAM, max. cena), košík s výberom doručenia
+- Vyzdvihnutie tovaru hneď v predajni (+10 %, 45 minút)
+- Montáž a demontáž po krokoch v správnom poradí (dá sa vypnúť v Nastaveniach hry)
+- Animácie: tlačidlá, okná, prechody obrazoviek, vložený diel
+- 134 procesorov (aj Xeony na X79/X99, všetky X3D Ryzeny), 107 grafík, 52 dosiek a ďalšie diely
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
