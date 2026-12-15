@@ -351,6 +351,11 @@ const TOOLS = [
 ];
 // Hry v obchode Parník: [id, názov, GB, nárok CPU, nárok GPU, rok, cena]
 const GAMES = [
+['solit','Pasians Deluxe',0.2,10,5,2003,5],
+['strelec16','Strelec 1.6',1,30,15,2003,10],
+['mafia','Mafiánske mesto',6,70,45,2008,30],
+['rally','Rally šampión 2',8,80,60,2009,35],
+['fm10','Futbal Manažér 2010',3,90,20,2009,40],
 ['kocky','KockyCraft',2,60,30,2011,20],
 ['strelec','Strelec GO',15,140,120,2012,15],
 ['cesta','Cestný kráľ 2',8,160,90,2012,20],

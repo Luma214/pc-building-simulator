@@ -51,6 +51,15 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Zamestnanec Technik: každé ráno vybaví až 2 jednoduché zákazky
 - Náhodný výpadok prúdu môže zničiť zdroj – ochráni prepäťová ochrana (nové náradie)
 
+## Verzia 8 – nový vzhľad počítača
+- Obrazovka PC na celú výšku displeja, prispôsobí sa iPhonu na výšku aj na šírku, tabletu aj počítaču
+- Kreslené ikony aplikácií, panel úloh so Štartom, hodinami a indikátorom sťahovania, nové Štart menu
+- Okná na celú obrazovku v telefóne, na väčších displejoch ako okná v strede
+- Priebeh akcií, ktorý trvá: sťahovanie hier (GB a MB/s), antivírus prechádza súbory a nájde konkrétne hrozby, benchmark s testami a živými FPS, inštalácia programov, čistenie prachu, strih videa, stream, hranie, práca v Kancelárii
+- Staršie hry pre roky 2003–2010
+- Tlačidlo BIOS priamo na obrazovke štartu
+- Opravy: vyskakovacie správy už neblokujú ťukanie
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
