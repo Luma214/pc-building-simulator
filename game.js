@@ -88,7 +88,7 @@ function igScore(pc){ const c = pc.cpu && dd(pc.cpu); if (c && c.ig) return 20 +
 function cpuScore(pc){ if(!pc.cpu) return 0; const c = dd(pc.cpu); let s = c.sc;
   if (!pc.cool || dd(pc.cool).w < c.tdp) s *= 0.72; if (pc.dust > 60) s *= 0.85; const d = osDisk(pc); if (d && d.vir) s *= Math.max(0.5, 1 - d.vir*0.04);
   const r = ramGb(pc); if (r < 4) s *= 0.75; if (pc.own==='me') s *= ({usp:0.85,vyv:1,vyk:1.06})[S.pw||'vyv']; return Math.round(s); }
-const gpuScore = pc => pc.gpu && !pc.gpu.b ? dd(pc.gpu).sc : igScore(pc);
+const gpuScore = pc => { if (!(pc.gpu && !pc.gpu.b)) return igScore(pc); const d = osDisk(pc); return Math.round(dd(pc.gpu).sc * (d && d.drv !== pc.gpu.i ? 0.55 : 1)); };
 const points = pc => Math.round(gpuScore(pc)*8 + cpuScore(pc)*5 + Math.min(ramGb(pc),32)*12);
 const hasVideo = pc => pc.gpu ? !pc.gpu.b : (pc.cpu && dd(pc.cpu).ig) || (pc.mobo && dd(pc.mobo).ig);
 
@@ -172,13 +172,13 @@ function randomPC(own, maxAge=6){
   pc.ram = [mk('ram', r.i)];
   if (!(c.ig||mb.ig) || Math.random()<0.65){ const gs = relList('gpu', d=>Math.abs(d.y-c.y)<=2); pc.gpu = mk('gpu', pick(gs.length?gs:relList('gpu')).i); }
   const ps = relList('psu', d=>d.w >= need(pc)); pc.psu = mk('psu', (ps[0]||DB.psu[DB.psu.length-1]).i);
-  const ds = relList('disk', d=>d.type!=='NVMe' || mb.m2); const d = mk('disk', pick(ds).i); d.os = osName(); pc.disk = [d];
+  const ds = relList('disk', d=>d.type!=='NVMe' || mb.m2); const d = mk('disk', pick(ds).i); d.os = osName(); d.drv = pc.gpu ? pc.gpu.i : null; d.apps = {prehliadac:1}; pc.disk = [d];
   pc.dust = R(5,35); return pc;
 }
 const SYMPT = {psu:'Počítač sa vôbec nezapne, ani nebliká.',ram:'Pri zapnutí stále pípa a nič neukáže.',gpu:'Zapne sa, ventilátory idú, ale monitor je čierny.',disk:'Počítač píše, že nenašiel disk. Asi mi odišli aj fotky…'};
 function genOffer(type, first){
   const rep = S.rep;
-  if (!type){ const t = ['virus','virus','os','dust','broken','broken']; if (rep>=3) t.push('upg','upg'); if (rep>=6) t.push('build','build'); if (rep>=1) t.push('skola'); type = pick(t); }
+  if (!type){ const t = ['virus','virus','os','dust','broken','broken']; if (rep>=3) t.push('upg','upg'); if (rep>=6) t.push('build','build'); if (rep>=1) t.push('skola'); t.push('apps'); type = pick(t); }
   const known = Object.keys(S.cust).filter(n=>S.cust[n].ok>0);
   const back = !first && known.length && Math.random()<0.45;
   const cust = type==='skola' ? pick(STUD) : back ? pick(known) : pick(NAMES.filter(n=>!S.cust[n]) .concat(NAMES).slice(0,40));
@@ -189,6 +189,7 @@ function genOffer(type, first){
     txt = 'Ahoj, robím do školy '+(w.kind==='web'?'webovú stránku':'prezentáciu')+' o počítačoch. Potreboval by som, aby si mi ju spravil. Štýl '+w.st+', obsah '+w.len+', '+w.img+'. Dám ti '+o.fee+' €, platí?'; }
   if (type!=='build' && type!=='skola'){ pc = randomPC('cust'); pc.nm = 'PC – '+cust; S.pcs = S.pcs.filter(p=>p!==pc); }
   if (type==='virus'){ osDisk(pc).vir = R(4,12); o.fee = R(25,40); txt = 'Počítač je strašne pomalý, vyskakujú reklamy a antivírus som nikdy nemal. Vedeli by ste ho vyčistiť?'; }
+  if (type==='apps'){ const need = [...APPS].sort(()=>Math.random()-0.5).slice(0,R(2,3)).filter(a=>a.id!=='drv' || pc.gpu); o.need = need.map(a=>a.id); for (const a of need) delete pc.disk[0].apps[a.id]; if (pc.gpu) pc.disk[0].drv = null; o.fee = R(20,35)+need.length*5; txt = 'Kúpil som si počítač, ale nič v ňom nie je. Nainštalujte mi prosím: '+need.map(a=>a.n).join(', ')+'.'; }
   if (type==='os'){ pc.disk[0].os = null; o.fee = R(35,50); txt = 'Po aktualizácii sa mi systém už nespustí, píše, že nenašiel operačný systém. Treba preinštalovať.'; }
   if (type==='dust'){ pc.dust = R(80,95); pc.paste = 0; o.fee = R(30,45); txt = 'Počítač sa po chvíli sám vypína a strašne hučí. Asi sa prehrieva.'; }
   if (type==='broken'){ const opts = ['psu','ram','disk']; if (pc.gpu) opts.push('gpu'); const k = pick(opts); const p = k==='ram'?pc.ram[0]:k==='disk'?pc.disk[0]:pc[k]; p.b = 1; if (k==='disk') p.os = null;
@@ -201,7 +202,7 @@ function genOffer(type, first){
     o.budget = B; o.fee = R(30,60); o.tgt = Math.round(((g?g.sc:40)*8 + (c?c.sc:60)*5 + 8*12) * 0.8); txt = 'Chcel by som nový herný počítač na mieru do '+eur(B)+'. Nech má v benchmarku aspoň '+o.tgt+' bodov. Systém nainštalovaný, prosím.'; }
   if (type!=='skola') o.fee = Math.round(o.fee*bonus); o.txt = txt; o.pc = pc; o.due = R(2,4);
   S.offers.push(o);
-  if (o.via==='mail') mail(cust, {virus:'Pomalý počítač',os:'Nespustí sa systém',dust:'PC sa vypína',broken:'Pokazený počítač',upg:'Vylepšenie PC',build:'Nový počítač na mieru'}[type], txt, o.id);
+  if (o.via==='mail') mail(cust, {apps:'Inštalácia programov',skola:'Škola',virus:'Pomalý počítač',os:'Nespustí sa systém',dust:'PC sa vypína',broken:'Pokazený počítač',upg:'Vylepšenie PC',build:'Nový počítač na mieru'}[type], txt, o.id);
   else chat(cust, (type==='skola'?'':'Čau, to som zas ja! ')+txt, o.id);
 }
 function mail(from, subj, body, offer){ S.mail.unshift({id:S.n++, from, subj, body, offer, day:S.day, read:0}); }
@@ -212,7 +213,7 @@ function accept(id, when){
   o.state = 'acc'; const pc = o.type==='skola' ? {id:null} : o.pc || newPC('Zostava – '+o.cust,'cust');
   if (o.pc){ pc.own='cust'; if (when==='zajtra') o.arr = S.day+1; else S.pcs.push(pc); }
   if (o.type!=='skola') pc.nm = (o.type==='build'?'Zostava – ':'PC – ')+o.cust;
-  const job = {id:S.n++, type:o.type, cust:o.cust, pc:pc.id, want:o.want, tries:0, fee:o.fee, budget:o.budget||0, parts:o.parts||0, tgt:o.tgt||0, what:o.what, part:o.part, due:S.day+o.due+(when==='zajtra'?1:0), arr:o.arr, txt:o.txt};
+  const job = {id:S.n++, type:o.type, cust:o.cust, pc:pc.id, want:o.want, need:o.need, tries:0, fee:o.fee, budget:o.budget||0, parts:o.parts||0, tgt:o.tgt||0, what:o.what, part:o.part, due:S.day+o.due+(when==='zajtra'?1:0), arr:o.arr, txt:o.txt};
   if (o.arr) { job.wait = pc; }
   S.jobs.push(job); S.cust[o.cust] = S.cust[o.cust]||{ok:0,bad:0};
   if (o.via==='chat') S.chats[o.cust].m.push({me:1, t: o.type==='skola' ? 'Platí, spravím ti to. Ozvem sa.' : when==='zajtra' ? 'Jasné, prines ho zajtra ráno.' : 'Jasné, prines ho dnes, pozriem sa naň.'});
@@ -225,6 +226,8 @@ function checkJob(j, pc){
   if (allParts(pc).some(p=>p.b)) return 'V PC je stále pokazený diel.';
   if (r.st!=='desk') return 'PC sa nespustí do systému: '+r.msg;
   const d = osDisk(pc);
+  if (j.type==='apps'){ const miss = j.need.filter(a=>!(d.apps||{})[a] && !(a==='drv' && d.drv===(pc.gpu&&pc.gpu.i))); if (miss.length) return 'Chýba nainštalovať: '+miss.map(a=>APPS.find(x=>x.id===a).n).join(', ')+'.'; }
+  if (pc.gpu && d.drv !== pc.gpu.i && (j.type==='upg' || j.type==='build' || j.type==='broken')) return 'Grafika nemá nainštalované ovládače – zákazník by mal nízky výkon.';
   if (j.type==='virus' && d.vir) return 'Na disku sú stále vírusy ('+d.vir+').';
   if (j.type==='dust' && (pc.dust>30 || !pc.paste)) return 'PC je stále zaprášené alebo bez novej pasty.';
   if (need(pc) > dd(pc.psu).w) return 'Zdroj je slabý – pri záťaži by PC vypadlo (treba ~'+need(pc)+' W).';
@@ -256,7 +259,7 @@ function sleep(){
   for (const pc of S.pcs) if (pc.own==='stock' && pc.sale && Math.random()<0.45){ const p = pc.sale; S.money += p; S.stats.earned += p; S.pcs = S.pcs.filter(x=>x!==pc); L.push('Na Bazári si predal '+pc.nm+' za '+eur(p)+'.'); }
   const d = myDisk(); if (d && d.vir){ const loss = Math.min(40, d.vir*3); S.money -= loss; L.push('Vírus v tvojom PC ti spôsobil škodu '+eur(loss)+'. Spusti antivírus!'); }
   if (date().getMonth() !== oldM){ const c = 200 + NET[S.net][1]; S.money -= c; L.push('Nový mesiac: nájom dielne a internet '+eur(c)+'.'); mail('Správca budovy','Nájom za '+(date().getMonth()+1)+'. mesiac','Strhli sme vám nájom 200 € a internet '+NET[S.net][1]+' €.'); }
-  nightly(L, date().getMonth() !== oldM);
+  nightly(L, date().getMonth() !== oldM); genBz();
   if (S.discAsk && S.discAsk<=S.day){ S.discAsk = 0; const ok = S.rep >= 6; if (ok) S.disc = S.spent>=5000 ? 0.15 : 0.08;
     mail('Komponenty.sk – obchod', ok?'Zľava pre vašu dielňu':'Re: Žiadosť o zľavu', ok ? 'Dobrý deň, vďaka za doterajšie nákupy. Ako servisu vám dávame stálu zľavu '+Math.round(S.disc*100)+' % na všetky diely.' : 'Dobrý deň, zatiaľ zľavu dať nevieme. Získajte lepšiu reputáciu (aspoň 6) a skúste to znova.'); }
   const n = 1 + (S.rep>=5?1:0) + (Math.random()<0.4?1:0) + (S.rep>=15?1:0); for (let i=0;i<n;i++) genOffer();
@@ -343,6 +346,7 @@ const HINT = {
   dust:['Kúp stlačený vzduch a pastu','Vyčisti prach','vyber chladič, nanes pastu, vlož chladič','zapni a over','Odovzdaj'],
   broken:['Zapni PC a sleduj príznaky (POST karta ukáže presný diel)','objednaj nový diel','vymeň pokazený','zapni (pri novom disku nainštaluj systém)','Odovzdaj'],
   upg:['Pozri, čo PC má','objednaj diel podľa požiadavky a rozpočtu','vymeň ho (pozor na watty zdroja)','zapni a over','Odovzdaj'],
+  apps:['Zapni PC','otvor Inštalátor a nainštaluj, čo zákazník chce','Odovzdaj'],
   skola:['Na svojom PC otvor Kancelária','vyber štýl, obsah a obrázky presne podľa zadania','Odovzdaj'],
   build:['Objednaj skrinku, dosku, CPU, chladič, RAM, zdroj, disk, príp. grafiku','poskladaj (pasta pod chladič!)','nainštaluj systém z USB','spusti benchmark','Odovzdaj']
 };
@@ -404,10 +408,10 @@ function vScreen(pc, mine){
 }
 function instH(pc){ return '<div class="inst" style="position:absolute;inset:0"><b>Inštalácia '+osName()+'</b><div class="prog" style="width:80%"><i style="width:100%"></i></div><p>Hotovo! Systém je nainštalovaný.</p><button data-a="instok">Reštartovať</button></div>'; }
 function deskH(pc, mine){
-  const apps = mine ? [['shop','E-shop','#ff7a1a'],['mail','Pošta'+(unreadMail()?' ('+unreadMail()+')':''),'#3a8dff'],['chat','Správy'+(unreadChat()?' ('+unreadChat()+')':''),'#3ccf8e'],['bazar','Bazár','#c9a227'],['parnik','Parník','#1b2838'],['set','Nastavenia','#6b7a90'],['bench','Benchmark','#9b59b6'],['av','Antivírus','#e74c3c'],['bank','Banka','#16a085'],['office','Kancelária','#2e86de'],['tub','VideoTub','#e53935'],['crypto','Krypto','#f39c12'],['firma','Firma','#34495e']]
-    : [['set','Nastavenia','#6b7a90'],['bench','Benchmark','#9b59b6'],['av','Antivírus','#e74c3c']];
+  const apps = mine ? [['shop','E-shop','#ff7a1a'],['mail','Pošta'+(unreadMail()?' ('+unreadMail()+')':''),'#3a8dff'],['chat','Správy'+(unreadChat()?' ('+unreadChat()+')':''),'#3ccf8e'],['bazar','Bazár','#c9a227'],['parnik','Parník','#1b2838'],['set','Nastavenia','#6b7a90'],['bench','Benchmark','#9b59b6'],['av','Antivírus','#e74c3c'],['bank','Banka','#16a085'],['inst','Inštalátor','#27ae60'],['office','Kancelária','#2e86de'],['tub','VideoTub','#e53935'],['crypto','Krypto','#f39c12'],['firma','Firma','#34495e']]
+    : [['set','Nastavenia','#6b7a90'],['bench','Benchmark','#9b59b6'],['av','Antivírus','#e74c3c'],['inst','Inštalátor','#27ae60']];
   let h = '<div class="icons">'+apps.map(a=>'<button class="ico" data-a="app" data-x="'+a[0]+'"><i style="background:'+a[2]+'">'+a[1][0]+'</i>'+esc(a[1])+'</button>').join('')+'</div>';
-  if (U.app) h += '<div class="win"><div class="tb"><span>'+esc(({shop:'E-shop Komponenty.sk',mail:'Pošta',chat:'Správy',bazar:'Bazár',parnik:'Parník – herný obchod',set:'Nastavenia',bench:'Benchmark',av:'Antivírus',bank:'Banka',office:'Kancelária',tub:'VideoTub – tvoj kanál',crypto:'KryptoBurza',firma:'Moja firma'})[U.app])+'</span><button data-a="app" data-x="">✕</button></div><div class="bd">'+appH(U.app, pc, mine)+'</div></div>';
+  if (U.app) h += '<div class="win"><div class="tb"><span>'+esc(({shop:'E-shop Komponenty.sk',mail:'Pošta',chat:'Správy',bazar:'Bazár',parnik:'Parník – herný obchod',set:'Nastavenia',bench:'Benchmark',av:'Antivírus',bank:'Banka',office:'Kancelária',inst:'Inštalátor programov',tub:'VideoTub – tvoj kanál',crypto:'KryptoBurza',firma:'Moja firma'})[U.app])+'</span><button data-a="app" data-x="">✕</button></div><div class="bd">'+appH(U.app, pc, mine)+'</div></div>';
   return h + '<div class="task"><b>⊞</b><span>'+osDisk(pc).os+'</span><span style="flex:1"></span>'+tstr()+'</div>';
 }
 function mobile(){ return '<h3 style="margin-top:14px">Mobil</h3><div class="card"><div class="row"><button data-a="mob" data-x="mail">Pošta'+(unreadMail()?' ('+unreadMail()+')':'')+'</button><button data-a="mob" data-x="chat">Správy'+(unreadChat()?' ('+unreadChat()+')':'')+'</button><button data-a="mob" data-x="shop">E-shop</button></div></div>'+(U.mob?'<div class="card" style="background:#f3f5f8;color:#16202e">'+appH(U.mob, null, true)+'</div>':''); }
@@ -421,6 +425,7 @@ function appH(app, pc, mine){
   if (app==='chat') return chatH();
   if (app==='bazar') return bazarH();
   if (app==='parnik') return parnikH(pc);
+  if (app==='inst') return instAppH(pc);
   if (app==='office') return officeH();
   if (app==='tub') return tubH();
   if (app==='crypto') return cryptoH();
@@ -429,9 +434,9 @@ function appH(app, pc, mine){
   return '';
 }
 function setH(pc, mine){
-  const d = osDisk(pc), used = 20 + Object.keys(d.games||{}).reduce((a,id)=>a+GM.find(g=>g.id==id).gb,0), tot = pc.disk.filter(x=>!x.b).reduce((a,x)=>a+dd(x).gb,0);
+  const d = osDisk(pc), used = usedGb(d), tot = pc.disk.filter(x=>!x.b).reduce((a,x)=>a+dd(x).gb,0);
   let h = '<h3>Systém</h3><dl class="stat"><dt>Systém</dt><dd>'+d.os+'</dd><dt>Procesor</dt><dd>'+esc(dd(pc.cpu).n)+'</dd><dt>Grafika</dt><dd>'+(pc.gpu?esc(dd(pc.gpu).n):'integrovaná')+'</dd><dt>RAM</dt><dd>'+ramGb(pc)+' GB '+dd(pc.mobo).ram+'</dd><dt>Doska</dt><dd>'+esc(dd(pc.mobo).n)+'</dd><dt>Zdroj</dt><dd>'+esc(dd(pc.psu).n)+'</dd></dl>';
-  h += '<h3 style="margin-top:10px">Úložisko</h3><div class="bar"><i style="width:'+Math.min(100,used/tot*100)+'%"></i></div><p class="mute">Obsadené '+used+' GB z '+tot+' GB (systém 20 GB'+(Object.keys(d.games||{}).length?' + hry':'')+')</p>';
+  h += '<h3 style="margin-top:10px">Úložisko</h3><div class="bar"><i style="width:'+Math.min(100,used/tot*100)+'%"></i></div><p class="mute">Obsadené '+Math.round(used)+' GB z '+tot+' GB</p><p class="mute">Systém 20 GB'+Object.keys(d.apps||{}).map(a=>' · '+APPS.find(x=>x.id===a).n+' '+APPS.find(x=>x.id===a).gb+' GB').join('')+(d.drv!=null?' · ovládače grafiky 1 GB':'')+Object.keys(d.games||{}).map(g=>' · '+GM.find(x=>x.id===g).n+' '+GM.find(x=>x.id===g).gb+' GB').join('')+'</p>';
   if (mine){ const m = dd(S.mon); h += '<h3 style="margin-top:10px">Monitor</h3><p>'+esc(m.n)+' · '+m.res+'</p><p>Obnovovacia frekvencia: '+[60,75,144,165,170,180,240].filter(z=>z<=m.hz).map(z=>'<button '+(S.hz===z?'':'style="background:#9aa6b8"')+' data-a="hz" data-x="'+z+'">'+z+' Hz</button>').join(' ')+'</p>';
     h += '<h3 style="margin-top:10px">Výkon</h3><p>'+[['usp','Úsporný'],['vyv','Vyvážený'],['vyk','Maximálny výkon']].map(([k,n])=>'<button '+((S.pw||'vyv')===k?'':'style="background:#9aa6b8"')+' data-a="pw" data-x="'+k+'">'+n+'</button>').join(' ')+'</p><p class="mute">Maximálny výkon pridá pár percent v hrách a teste.</p>';
     h += '<h3 style="margin-top:10px">Internet</h3>'+NET.filter(n=>n[2]<=date().getFullYear()).map((n,i)=>'<p>'+n[0]+' Mbps – '+n[1]+' €/mes. '+(S.net===i?'<b>(máš)</b>':'<button data-a="net" data-x="'+i+'">Prejsť</button>')+'</p>').join(''); }
@@ -473,7 +478,7 @@ function chatH(){
 }
 function bazarH(){
   const st = S.pcs.filter(p=>p.own==='stock');
-  return '<h3>Bazár – tvoje inzeráty</h3><p class="mute">Poskladaj PC v dielni (Nová zostava), nainštaluj systém a daj ho na predaj. Kupec sa ozve väčšinou do pár dní.</p>'+(st.length ? '<div class="list">'+st.map(p=>'<div class="it"><div><b>'+esc(p.nm)+'</b><br><span class="mute">Hodnota dielov '+eur(pcValue(p))+(p.sale?' · inzerát za '+eur(p.sale):' · nie je v predaji')+'</span></div></div>').join('')+'</div>' : '<p>Nemáš žiadne zostavy.</p>');
+  return bzBuyH() + '<h3>Bazár – tvoje inzeráty</h3><p class="mute">Poskladaj PC v dielni (Nová zostava), nainštaluj systém a daj ho na predaj. Kupec sa ozve väčšinou do pár dní.</p>'+(st.length ? '<div class="list">'+st.map(p=>'<div class="it"><div><b>'+esc(p.nm)+'</b><br><span class="mute">Hodnota dielov '+eur(pcValue(p))+(p.sale?' · inzerát za '+eur(p.sale):' · nie je v predaji')+'</span></div></div>').join('')+'</div>' : '<p>Nemáš žiadne zostavy.</p>');
 }
 function parnikH(pc){
   const d = osDisk(pc), has = d.games||{};
@@ -566,6 +571,45 @@ function nightly(L, newMonth){
     if (!b.emp.uctovnik && Math.random()<0.25){ S.money -= 300; L.push('Daňový úrad ti dal pokutu 300 € – chýbajú papiere. Zamestnaj účtovníka.'); } }
 }
 
+// ---------- verzia 3: programy, ovládače, bazár ----------
+const APPS = [{id:'prehliadac',n:'Prehliadač Ohnivá líška',gb:0.4,t:5},{id:'office',n:'Kancelársky balík',gb:3,t:25},{id:'drv',n:'Ovládače grafiky',gb:1,t:10},{id:'strih',n:'Strih videa Pro',gb:4,t:20},{id:'avpro',n:'Antivírus Pro',gb:1,t:10},{id:'chat',n:'Chat a hovory',gb:0.5,t:5},{id:'hudba',n:'Hudobný prehrávač',gb:0.3,t:5}];
+function usedGb(d){ return 20 + Object.keys(d.games||{}).reduce((a,id)=>a+GM.find(x=>x.id==id).gb,0) + Object.keys(d.apps||{}).reduce((a,id)=>a+(APPS.find(x=>x.id===id)||{gb:0}).gb,0) + (d.drv!=null?1:0); }
+function instAppH(pc){
+  const d = osDisk(pc); d.apps = d.apps||{};
+  return '<p class="mute">Programy sa inštalujú na systémový disk. Rýchlosť závisí od disku.</p><div class="list">'+APPS.map(a=>{ const has = a.id==='drv' ? (pc.gpu && d.drv===pc.gpu.i) : d.apps[a.id];
+    const na = a.id==='drv' && !pc.gpu;
+    return '<div class="it"><div><b>'+a.n+'</b><br><span class="mute">'+a.gb+' GB'+(a.id==='drv'?(pc.gpu?' · pre '+esc(dd(pc.gpu).n)+(has?'':' – bez nich má grafika len ~55 % výkonu'):' · PC nemá samostatnú grafiku'):'')+(a.id==='avpro'?' · chráni pred vírusmi z warezu':'')+'</span></div>'+(has?'<span class="tag ok">nainštalované</span>':na?'':'<button data-a="iapp" data-x="'+a.id+'">Inštalovať</button>')+'</div>'; }).join('')+'</div>';
+}
+function instApp(id){
+  const pc = curPc(), d = osDisk(pc), a = APPS.find(x=>x.id===id); const tot = pc.disk.filter(x=>!x.b).reduce((s,x)=>s+dd(x).gb,0);
+  if (usedGb(d) + a.gb > tot) return toast('Na disku nie je miesto.');
+  const t = Math.max(3, Math.round(a.t * 4 / (3 + dd(d).spd))); if (!act(t)) return;
+  if (id==='drv') d.drv = pc.gpu.i; else { d.apps = d.apps||{}; d.apps[id] = 1; }
+  toast(a.n+' nainštalované ('+t+' min).'); render();
+}
+function genBz(){
+  S.bz = [];
+  for (let i=0;i<3;i++){
+    if (Math.random()<0.5){ const pc = randomPC('stock', 9); S.pcs = S.pcs.filter(x=>x!==pc); pc.dust = R(30,95); if (Math.random()<0.6){ const k = pick(['psu','ram','disk', pc.gpu?'gpu':'ram']); const p = k==='ram'?pc.ram[0]:k==='disk'?pc.disk[0]:pc[k]; p.b = 1; if (k==='disk') p.os = null; }
+      if (Math.random()<0.4) osDisk(pc) && (osDisk(pc).vir = R(3,10));
+      S.bz.push({id:S.n++, pc, nm:'Použitý PC – '+dd(pc.cpu).n+(pc.gpu?' + '+dd(pc.gpu).n:''), pr:Math.max(30, Math.round(pcValue(pc)*0.45)), note:pick(['Neviem, či funguje, ostal po dedovi.','Zapína sa, ale niečo s ním nie je v poriadku.','Predávam lacno, nemám čas sa s tým hrať.','Išiel, keď som ho naposledy zapínal.'])}); }
+    else { const k = pick(['cpu','gpu','gpu','ram','psu','mobo','disk']); const d = pick(DB[k].filter(x=>released(x) && age(x)<7)); const p = mk(k, d.i, Math.random()<0.35?1:0);
+      S.bz.push({id:S.n++, part:p, nm:d.n+' (použitý)', pr:Math.max(5, Math.round(price(d)*0.4)), note:pick(['Funkčný, vymenil som za lepší.','Netestované.','Fungoval do poslednej chvíle.','Predávam bez záruky.'])}); }
+  }
+}
+function bzBuyH(){
+  if (!S.bz) genBz();
+  return '<h3>Ponuky od ľudí</h3><p class="mute">Lacné použité PC a diely – niektoré sú pokazené. Opravíš, vyčistíš a predáš so ziskom. Nové ponuky každé ráno.</p>'
+    + (S.bz.length ? '<div class="list">'+S.bz.map(b=>'<div class="it"><div><b>'+esc(b.nm)+'</b><br><span class="mute">„'+esc(b.note)+'“</span></div><button data-a="bzbuy" data-x="'+b.id+'">'+eur(b.pr)+'</button></div>').join('')+'</div>' : '<p>Dnes už nič.</p>');
+}
+function bzBuy(id){
+  const b = S.bz.find(x=>x.id==id); if (!b) return; if (S.money < b.pr) return toast('Nemáš dosť peňazí.');
+  if (!act(30)) return; S.money -= b.pr; S.bz = S.bz.filter(x=>x!==b);
+  if (b.pc){ b.pc.own = 'stock'; b.pc.nm = 'Bazárový PC #'+(S.pcs.filter(x=>x.own==='stock').length+1); S.pcs.push(b.pc); toast('Kúpené – PC je v dielni.'); }
+  else { S.inv.push(b.part); toast('Kúpené – diel je v sklade.'); }
+  render();
+}
+
 // ---------- ovládač (gamepad) ----------
 let gpI = -1, gpPrev = {};
 function gpItems(){ const sh = $('#sheet'); const root = sh.hidden ? document : sh; return [...root.querySelectorAll('[data-a]')].filter(e=>e.offsetParent!==null && !e.disabled); }
@@ -614,6 +658,8 @@ const A = {
   tab(v){ if (v==='spanok') return sheet('<h3>Ísť spať?</h3><p>Je '+tstr()+'. Ráno prídu objednávky a nové zákazky.</p><div class="row"><button class="p" data-a="sleep">Spať do rána</button><button data-a="close">Ešte nie</button></div>'); U.v = v; U.app = null; U.mob = null; render(); scrollTo(0,0); },
   sleep(){ closeSheet(); sleep(); },
   tnext(){ S.tut++; render(); },
+  iapp(x){ instApp(x); },
+  bzbuy(x){ bzBuy(x); },
   ofj(x){ U.ofj = +x; U.of = {}; render(); },
   of(k, v){ U.of = U.of||{}; U.of[k] = v; render(); },
   ofsend(){ ofSend(); },
@@ -641,7 +687,7 @@ const A = {
   power(){ const pc = pcById(U.pc); if (!act(2)) return; S.tf.power = 1; const r = boot(pc); U.seeBroken = S.tools.postkarta && r.part ? r.part : 0;
     if (pc.own==='me' && r.st==='desk'){ pc.onBench = 0; U.v='moj'; toast('Tvoj PC funguje a je späť na stole!'); return render(); }
     U.scr = r; U.v = 'screen'; U.app = null; render(); scrollTo(0,0); },
-  instos(){ const pc = pcById(U.pc)||myPc(); if (!S.tools.usb) return toast('Potrebuješ Inštalačný USB kľúč (E-shop → Náradie).'); const d = pc.disk.find(x=>!x.b); const t = Math.round(30 + 70/Math.sqrt(dd(d).spd)); if (!act(t)) return; d.os = osName(); d.vir = 0; d.games = {}; U.inst = 1; toast('Inštalácia trvala '+t+' minút.'); render(); },
+  instos(){ const pc = pcById(U.pc)||myPc(); if (!S.tools.usb) return toast('Potrebuješ Inštalačný USB kľúč (E-shop → Náradie).'); const d = pc.disk.find(x=>!x.b); const t = Math.round(30 + 70/Math.sqrt(dd(d).spd)); if (!act(t)) return; d.os = osName(); d.vir = 0; d.games = {}; d.apps = {}; d.drv = null; U.inst = 1; toast('Inštalácia trvala '+t+' minút.'); render(); },
   instok(){ U.inst = 0; U.scr = boot(pcById(U.pc)); render(); },
   app(x){ if (x==='mail') S.tf.mail = 1; if (x==='shop') S.tf.shop = 1; U.app = x || null; U.mailOpen = null; U.chat = null; U.bres = null; render(); },
   mob(x){ if (x==='mail') S.tf.mail = 1; U.mob = U.mob===x ? null : x; U.mailOpen=null; U.chat=null; render(); },
@@ -670,12 +716,12 @@ const A = {
   hz(x){ S.hz = +x; render(); },
   net(i){ S.net = +i; toast('Internet zmenený. Platíš od ďalšieho mesiaca.'); render(); },
   buyg(id){ const g = GM.find(x=>x.id==id), d = myDisk(); if (S.money < g.pr) return toast('Nemáš dosť peňazí.'); if (!spaceOk(g)) return toast('Na disku nie je miesto.'); S.money -= g.pr; S.dl[id] = 0; render(); },
-  warez(id){ const g = GM.find(x=>x.id==id); if (!spaceOk(g)) return toast('Na disku nie je miesto.'); S.dl[id] = 0; if (Math.random()<0.45){ myDisk().vir = (myDisk().vir||0) + R(3,8); } toast('Sťahuješ z warezu… dúfaj, že bez vírusov.'); render(); },
+  warez(id){ const g = GM.find(x=>x.id==id); if (!spaceOk(g)) return toast('Na disku nie je miesto.'); S.dl[id] = 0; if (Math.random() < ((myDisk().apps||{}).avpro ? 0.08 : 0.45)){ myDisk().vir = (myDisk().vir||0) + R(3,8); } toast('Sťahuješ z warezu… dúfaj, že bez vírusov.'); render(); },
   play(id){ const g = GM.find(x=>x.id==id); const pc = myPc(); if (!act(60)) return; const f = fps(pc,g,true);
     sheet('<h3>'+g.n+'</h3><p>Hodinu si si zahral.</p><p>Priemer: <b>'+f+' FPS</b> '+(f<30?'– seká sa to, PC na túto hru nestačí.':f<60?'– hrateľné.':'– plynulé!')+'</p><button data-a="close">OK</button>'); render(); }
 };
 function curPc(){ return U.v==='moj' ? myPc() : pcById(U.pc); }
-function spaceOk(g){ const pc = myPc(), d = osDisk(pc); const used = 20 + Object.keys(d.games||{}).reduce((a,id)=>a+GM.find(x=>x.id==id).gb,0) + Object.keys(S.dl).reduce((a,id)=>a+GM.find(x=>x.id==id).gb,0); return used + g.gb <= pc.disk.filter(x=>!x.b).reduce((a,x)=>a+dd(x).gb,0); }
+function spaceOk(g){ const pc = myPc(), d = osDisk(pc); const used = usedGb(d) + Object.keys(S.dl).reduce((a,id)=>a+GM.find(x=>x.id==id).gb,0); return used + g.gb <= pc.disk.filter(x=>!x.b).reduce((a,x)=>a+dd(x).gb,0); }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;

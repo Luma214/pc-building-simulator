@@ -22,6 +22,13 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - 60 monitorov
 - Ovládač: šípky/páčka = pohyb, A = potvrdiť, B = späť, LB/RB = prepínanie kariet
 
+## Verzia 3
+- Inštalátor programov na každom PC (prehliadač, kancelársky balík, strih videa, Antivírus Pro, chat, hudba) – zaberajú miesto na disku
+- Ovládače grafiky: nová grafika bez ovládačov má len ~55 % výkonu, po preinštalovaní systému treba ovládače znova
+- Nová zákazka: inštalácia programov
+- Bazár – ponuky od ľudí: lacné použité PC a diely (niektoré pokazené, zaprášené alebo s vírusmi) na opravu a predaj so ziskom
+- Prehľad obsadeného miesta na disku podľa programov a hier
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
