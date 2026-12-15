@@ -71,6 +71,11 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Animácie: tlačidlá, okná, prechody obrazoviek, vložený diel
 - 134 procesorov (aj Xeony na X79/X99, všetky X3D Ryzeny), 107 grafík, 52 dosiek a ďalšie diely
 
+## Verzia 10
+- Oprava pokazených dielov spájkovačkou (zdroj, grafika, doska, disk, RAM, procesor – každý s inou šancou na úspech)
+- Predaj tovaru zo skladu cez vlastný e-shop s nastaviteľnou maržou; správca e-shopu zrýchľuje predaj
+- Živší chat: zákazník môže odpísať, že dnes nemôže a príde zajtra, reaguje na prijatie aj odmietnutie
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad

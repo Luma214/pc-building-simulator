@@ -474,7 +474,8 @@ const TOOLS = [
 ['postkarta','POST karta',25,'Pri zapnutí ukáže presný kód chyby – ktorý diel je pokazený.',0],
 ['kamera','Webkamera HD',60,'Na natáčanie videí a streamovanie.',0],
 ['mikrofon','USB mikrofón',50,'Lepší zvuk – videá a streamy majú vyššiu kvalitu.',0],
-['prepat','Prepäťová ochrana',35,'Chráni počítače v dielni pri výpadku a návale prúdu.',0]
+['prepat','Prepäťová ochrana',35,'Chráni počítače v dielni pri výpadku a návale prúdu.',0],
+['spajk','Spájkovačka a súčiastky',45,'Umožní skúsiť opraviť pokazený zdroj, grafiku alebo dosku namiesto výmeny.',0]
 ];
 // Hry v obchode Parník: [id, názov, GB, nárok CPU, nárok GPU, rok, cena]
 const GAMES = [

@@ -134,6 +134,19 @@ function remove(pc, slot, u){
   S.inv.push(p); closeSheet(); toast('Vybraté: '+dd(p).n+(slot==='cool'?' (stará pasta je preč)':'')); render();
 }
 
+// ---------- oprava dielov a vlastný e-shop ----------
+const REP = {psu:0.6, gpu:0.4, mobo:0.35, disk:0.15, ram:0.1, cpu:0.05};
+function repairPart(u){ const p = S.inv.find(x=>x.u==u); if (!p) return; if (!S.tools.spajk) return toast('Potrebuješ spájkovačku (E-shop → Náradie).');
+  const k = p.k, ch = REP[k];
+  runTask({title:'Oprava: '+dd(p).n, min:60, lines:({psu:['Otváram zdroj…','Hľadám nafúknuté kondenzátory…','Vymieňam kondenzátor…','Skúšam zdroj…'], gpu:['Rozoberám grafiku…','Mením teplovodivú pastu a pady…','Kontrolujem napájanie čipu…','Skúšam kartu…'], mobo:['Hľadám poškodenú stopu…','Kontrolujem kondenzátory pri pätici…','Spájkujem…','Skúšam dosku…']}[k]||['Rozoberám diel…','Hľadám chybu…','Skúšam opravu…','Testujem…']),
+    done:()=>{ if (Math.random() < ch){ p.b = 0; beep(SND.cash); sheet('<h3>Oprava sa podarila!</h3><p>'+esc(dd(p).n)+' opäť funguje. Hodnota '+eur(price(dd(p)))+'.</p><button data-a="close">Super</button>'); } else { beep(SND.err); sheet('<h3>Oprava sa nepodarila</h3><p>'+esc(dd(p).n)+' sa nedá zachrániť'+(k==='disk'?' (a dáta sú preč)':'')+'. Šanca na opravu tohto dielu je asi '+Math.round(ch*100)+' %.</p><button data-a="close">OK</button>'); } }}); }
+function listSheet(u){ const p = S.inv.find(x=>x.u==u); const base = price(dd(p));
+  sheet('<h3>Predaj v tvojom e-shope</h3><p><b>'+esc(dd(p).n)+'</b><br><span class="mute">Bežná cena v obchodoch: '+eur(base)+'</span></p><div class="skipg">'+[[0.9,'Pod cenou','predá sa rýchlo'],[1,'Bežná cena','normálne'],[1.15,'+15 %','pomalšie'],[1.3,'+30 %','len občas']].map(([f,t,n])=>'<button data-a="list2" data-x="'+u+'" data-y="'+Math.round(base*f)+'"><b>'+t+' – '+eur(base*f)+'</b><span>'+n+'</span></button>').join('')+'</div>'+(p.list?'<button class="r" data-a="list2" data-x="'+u+'" data-y="0">Stiahnuť z predaja</button> ':'')+'<button data-a="close">Zavrieť</button>'); }
+function eshopSales(L){ const b = S.biz||{}; if (!b.esh) return; let n = 0, sum = 0;
+  for (const p of [...S.inv]) if (p.list && !p.b){ const f = p.list / Math.max(1, price(dd(p))); const ch = Math.max(0.03, 0.55 - (f-0.9)*1.2) * (b.emp && b.emp.spravca ? 1.4 : 0.8);
+    if (Math.random() < ch){ S.money += p.list; S.stats.earned += p.list; sum += p.list; n++; S.inv = S.inv.filter(x=>x!==p); } }
+  if (n) L.push('Tvoj e-shop predal '+n+' ks tovaru za '+eur(sum)+'.'); }
+
 // ---------- montáž po krokoch ----------
 const ASM_IN = {cpu:['Zdvihni páčku pätice','Vlož procesor – trojuholník do rohu','Sklop a zaisti páčku'], cool:['Polož chladič na procesor','Dotiahni skrutky krížom','Zapoj ventilátor do CPU_FAN'], ram:['Otvor západky slotu','Zarovnaj výrez a zasuň modul','Zatlač, kým nezacvakne'], gpu:['Vyber záslepky zo skrinky','Zasuň kartu do PCIe slotu','Priskrutkuj kartu','Zapoj napájanie PCIe'], psu:['Vlož zdroj ventilátorom dole','Priskrutkuj zdroj','Zapoj 24-pin a CPU 8-pin'], mobo:['Naskrutkuj distančné stĺpiky','Polož dosku na stĺpiky','Priskrutkuj dosku','Zapoj predný panel a USB'], disk:['Vlož disk do šachty / M.2','Priskrutkuj ho','Zapoj dátový a napájací kábel'], case:['Polož skrinku na stôl','Odskrutkuj bočnicu']};
 const ASM_OUT = {cpu:['Zdvihni páčku pätice','Opatrne vyber procesor'], cool:['Odpoj ventilátor','Povoľ skrutky','Zlož chladič a utri pastu'], ram:['Otvor západky','Vytiahni modul'], gpu:['Odpoj napájanie','Odskrutkuj kartu','Stlač poistku a vytiahni kartu'], psu:['Odpoj káble zo zdroja','Odskrutkuj zdroj','Vyber zdroj'], mobo:['Odpoj predný panel a káble','Odskrutkuj dosku','Vyber dosku'], disk:['Odpoj káble','Odskrutkuj a vyber disk'], case:['Odlož prázdnu skrinku']};
@@ -240,15 +253,16 @@ const offerById = id => S.offers.find(o=>o.id==id);
 function accept(id, when){
   const o = offerById(id); if (!o || o.state) return;
   o.state = 'acc'; const pc = o.type==='skola' ? {id:null} : o.pc || newPC('Zostava – '+o.cust,'cust');
+  const busy = o.via==='chat' && when!=='zajtra' && o.type!=='skola' && o.type!=='build' && Math.random()<0.3; if (busy) when = 'zajtra';
   if (o.pc){ pc.own='cust'; if (when==='zajtra') o.arr = S.day+1; else S.pcs.push(pc); }
   if (o.type!=='skola') pc.nm = (o.type==='build'?'Zostava – ':'PC – ')+o.cust;
   const job = {id:S.n++, type:o.type, cust:o.cust, pc:pc.id, want:o.want, need:o.need, tries:0, fee:o.fee, budget:o.budget||0, parts:o.parts||0, tgt:o.tgt||0, what:o.what, part:o.part, due:S.day+o.due+(when==='zajtra'?1:0), arr:o.arr, txt:o.txt};
   if (o.arr) { job.wait = pc; }
   S.jobs.push(job); S.cust[o.cust] = S.cust[o.cust]||{ok:0,bad:0};
-  if (o.via==='chat') S.chats[o.cust].m.push({me:1, t: o.type==='skola' ? 'Platí, spravím ti to. Ozvem sa.' : when==='zajtra' ? 'Jasné, prines ho zajtra ráno.' : 'Jasné, prines ho dnes, pozriem sa naň.'});
-  toast(o.type==='skola' ? 'Prácu spravíš v programe Kancelária na svojom PC.' : o.arr ? 'Zákazník príde zajtra ráno.' : 'Zákazka prijatá – PC je v dielni.'); render();
+  if (o.via==='chat'){ S.chats[o.cust].m.push({me:1, t: o.type==='skola' ? 'Platí, spravím ti to. Ozvem sa.' : busy ? 'Jasné, prines ho dnes, pozriem sa naň.' : when==='zajtra' ? 'Jasné, prines ho zajtra ráno.' : 'Jasné, prines ho dnes, pozriem sa naň.'}); if (busy) S.chats[o.cust].m.push({me:0, t:'Dnes to nestihnem, som v robote do večera. Prinesiem ti ho zajtra ráno, dobre?'}); else if (o.type!=='skola') S.chats[o.cust].m.push({me:0, t: pick(['Super, ďakujem!','Paráda, idem za tebou.','Ďakujem, si zlatý.'])}); }
+  toast(o.type==='skola' ? 'Prácu spravíš v programe Kancelária na svojom PC.' : busy ? 'Zákazník dnes nemôže – príde zajtra ráno.' : o.arr ? 'Zákazník príde zajtra ráno.' : 'Zákazka prijatá – PC je v dielni.'); render();
 }
-function decline(id){ const o = offerById(id); if (!o) return; o.state='dec'; if (o.via==='chat') S.chats[o.cust].m.push({me:1,t:'Prepáč, teraz nestíham. Ozvi sa inokedy.'}); render(); }
+function decline(id){ const o = offerById(id); if (!o) return; o.state='dec'; if (o.via==='chat'){ S.chats[o.cust].m.push({me:1,t:'Prepáč, teraz nestíham. Ozvi sa inokedy.'}); S.chats[o.cust].m.push({me:0,t:pick(['Jasné, nevadí. Ozvem sa nabudúce.','Ok, skúsim to inde, ale nabudúce ti napíšem.','Rozumiem, žiadny stres.'])}); } render(); }
 function checkJob(j, pc){
   const r = boot(pc);
   if (j.type==='build' && pc.case==null) return 'PC nie je poskladané.';
@@ -287,7 +301,7 @@ function dayStep(L, last){
   for (const pc of S.pcs) if (pc.own==='stock' && pc.sale && Math.random()<(S.biz&&S.biz.shop&&S.biz.emp.predavac?0.75:0.45)){ const p = pc.sale; S.stats.sold = (S.stats.sold||0)+1; S.money += p; S.stats.earned += p; S.pcs = S.pcs.filter(x=>x!==pc); L.push('Na Bazári si predal '+pc.nm+' za '+eur(p)+'.'); }
   const d = myDisk(); if (d && d.vir){ const loss = Math.min(40, d.vir*3); S.money -= loss; L.push('Vírus v tvojom PC ti spôsobil škodu '+eur(loss)+'. Spusti antivírus!'); }
   if (date().getMonth() !== oldM){ const c = 200 + NET[S.net][1]; S.money -= c; L.push('Nový mesiac: nájom dielne a internet '+eur(c)+'.'); mail('Správca budovy','Nájom za '+(date().getMonth()+1)+'. mesiac','Strhli sme vám nájom 200 € a internet '+NET[S.net][1]+' €.'); }
-  nightly(L, date().getMonth() !== oldM); genBz();
+  nightly(L, date().getMonth() !== oldM); genBz(); eshopSales(L);
   for (const m of MKT) if (ym()===m.a && date().getMonth()!==oldM) mail('Komponenty.sk – novinky','Zmena cien na trhu', m.n+' Ceny vybraných dielov stúpli asi o '+Math.round((m.f-1)*100)+' %.');
   ach();
   if (S.discAsk && S.discAsk<=S.day){ S.discAsk = 0; const ok = S.rep >= 6; if (ok) S.disc = S.spent>=5000 ? 0.15 : 0.08;
@@ -450,7 +464,7 @@ function vSklad(){
   const g = {}; for (const p of S.inv) (g[p.k]=g[p.k]||[]).push(p);
   let h = '<h2>Sklad</h2>';
   if (!S.inv.length) h += '<p class="mute">Sklad je prázdny. Diely objednávaš v E-shope na svojom počítači.</p>';
-  for (const k in g) h += '<h3>'+KN[k]+'</h3><div class="card list">'+g[k].map(p=>'<div class="it"><div><b>'+esc(dd(p).n)+'</b>'+(p.b?' <span class="tag b">pokazený</span>':'')+'<br><span class="mute">Hodnota '+eur(p.b?0:price(dd(p)))+'</span></div>'+(k==='mon'?'<button data-a="setmon" data-y="'+p.u+'">Pripojiť k môjmu PC</button>':'')+'<button data-a="sellpart" data-y="'+p.u+'">'+(p.b?'Vyhodiť':'Predať za '+eur(Math.round(price(dd(p))*0.5)))+'</button></div>').join('')+'</div>';
+  for (const k in g) h += '<h3>'+KN[k]+'</h3><div class="card list">'+g[k].map(p=>'<div class="it"><div><b>'+esc(dd(p).n)+'</b>'+(p.b?' <span class="tag b">pokazený</span>':'')+'<br><span class="mute">Hodnota '+eur(p.b?0:price(dd(p)))+'</span></div>'+(k==='mon'?'<button data-a="setmon" data-y="'+p.u+'">Pripojiť k môjmu PC</button>':'')+(p.b && REP[k]!=null?'<button data-a="repair" data-y="'+p.u+'">Opraviť</button>':'')+(!p.b && S.biz && S.biz.esh?'<button data-a="list" data-y="'+p.u+'">'+(p.list?'V e-shope za '+eur(p.list):'Do e-shopu')+'</button>':'')+'<button data-a="sellpart" data-y="'+p.u+'">'+(p.b?'Vyhodiť':'Predať za '+eur(Math.round(price(dd(p))*0.5)))+'</button></div>').join('')+'</div>';
   return h;
 }
 function vZakazky(){
@@ -679,6 +693,7 @@ function firmaH(){
   h += '<div class="card"><b>Kamenná predajňa</b><p class="mute">Predaj PC a dielov okoloidúcim. Otvorenie 3 000 €, nájom 350 €/mes. Potrebná reputácia 10.</p>'+(b.shop?'<span class="tag ok">otvorená</span>':'<button '+(S.rep>=10?'':'disabled')+' data-a="open" data-x="shop">Otvoriť predajňu</button>')+'</div>';
   h += '<div class="card"><b>E-shop</b><p class="mute">Predaj cez internet po celom Slovensku. Spustenie 900 €, hosting 30 €/mes. Potrebná reputácia 6.</p>'+(b.esh?'<span class="tag ok">beží</span>':'<button '+(S.rep>=6?'':'disabled')+' data-a="open" data-x="esh">Spustiť e-shop</button>')+'</div>';
   h += '<h3>Zamestnanci</h3>'+Object.keys(EMP).map(k=>'<div class="card"><b>'+EMP[k][0]+'</b> – '+eur(EMP[k][1])+'/mes.<p class="mute">'+EMP[k][2]+'</p>'+(b.emp[k]?'<button style="background:#c0392b" data-a="fire" data-x="'+k+'">Prepustiť</button>':'<button '+((b.shop||b.esh)?'':'disabled')+' data-a="hire" data-x="'+k+'">Zamestnať</button>')+'</div>').join('');
+  if (b.esh){ const ls = S.inv.filter(p=>p.list); h += '<h3>Tovar v tvojom e-shope</h3>'+(ls.length?'<div class="list">'+ls.map(p=>'<div class="it"><div>'+esc(dd(p).n)+'</div><b>'+eur(p.list)+'</b></div>').join('')+'</div>':'<p class="mute">Nič nie je vystavené. V Sklade pri diele ťukni „Do e-shopu“.</p>'); }
   if (b.last) h += '<h3>Včerajší deň firmy</h3><p>'+esc(b.last)+'</p>';
   return h;
 }
@@ -957,6 +972,9 @@ const A = {
   giveup2(id){ giveUp(+id); },
   sell(){ const pc = pcById(U.pc); if (pc.sale){ pc.sale = 0; return render(); } const r = boot(pc); if (r.st!=='desk') return toast('Na predaj musí PC fungovať aj so systémom.'); if (need(pc) > dd(pc.psu).w) return toast('Zdroj je na túto zostavu slabý.');
     const p = Math.round(pcValue(pc)*1.18 + 40); pc.sale = p; toast('Inzerát pridaný za '+eur(p)+'.'); render(); },
+  repair(_, u){ repairPart(+u); },
+  list(_, u){ listSheet(+u); },
+  list2(u, pr){ const p = S.inv.find(x=>x.u==u); p.list = +pr || 0; closeSheet(); toast(p.list ? 'Vystavené v e-shope za '+eur(p.list) : 'Stiahnuté z predaja.'); render(); },
   sellpart(_, u){ const p = S.inv.find(x=>x.u==u); if (!p.b) S.money += Math.round(price(dd(p))*0.5); S.inv = S.inv.filter(x=>x!==p); render(); },
   setmon(_, u){ const p = S.inv.find(x=>x.u==u); S.inv = S.inv.filter(x=>x!==p); S.inv.push(S.mon); S.mon = p; S.hz = 60; toast('Monitor pripojený. Nastav Hz v Nastaveniach.'); render(); },
   hz(x){ S.hz = +x; render(); },
