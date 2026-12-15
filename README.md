@@ -34,6 +34,13 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Priebeh inštalácie systému s krokmi
 - BIOS: informácie o PC, teploty CPU a ventilátor, napätie zdroja, XMP profil RAM (viac výkonu), poradie spúšťania diskov
 
+## Verzia 5
+- Trhové udalosti podľa histórie: kryptohorúčka 2017–2018 a nedostatok čipov 2020–2022 zdražejú grafiky, 2025–2026 zdražejú RAM a disky
+- Pretaktovanie odomknutých procesorov v BIOSe (+6 % za stupeň, vyššia teplota, pri prehriatí pád v benchmarku)
+- 18 úspechov (v karte Zákazky)
+- Štart menu na ploche
+- Predajňa s predavačom predáva tvoje zostavy rýchlejšie
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
