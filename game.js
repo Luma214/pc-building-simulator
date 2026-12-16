@@ -405,7 +405,8 @@ function render(){
   if (typeof document!=='undefined'){ U.ws = U.ws||{}; document.querySelectorAll('.win[data-w] .bd').forEach(b=>{ const a = b.parentNode.dataset.w; U.ws[a] = {k:wKey(a), t:b.scrollTop}; }); }
   _render();
   if (typeof document!=='undefined') document.querySelectorAll('.win[data-w] .bd').forEach(b=>{ const a = b.parentNode.dataset.w, s = U.ws[a];
-    if (s && s.k===wKey(a)) b.scrollTop = s.t; else if (a==='chat' && U.chat) b.scrollTop = b.scrollHeight; });
+    const ck = a==='chat' && U.chat && S.chats[U.chat] ? U.chat+':'+S.chats[U.chat].m.length : null;
+    if (ck && U.chatK!==ck){ b.scrollTop = b.scrollHeight; U.chatK = ck; } else if (s && s.k===wKey(a)) b.scrollTop = s.t; });
 }
 function _render(){
   top(); const a = $('#app'); tutCheck();
@@ -838,27 +839,41 @@ function shopH(){
 }
 function specChips(d){ const c = ({cpu:[d.sock,d.c+' jadier',d.ghz+' GHz','výkon '+d.sc], gpu:[d.vram+' GB',d.tdp+' W','výkon '+d.sc], mobo:[d.sock,d.ram,d.form], ram:[d.type,d.gb+' GB',d.mhz+' MHz'], psu:[d.w+' W','kvalita '+d.q], disk:[d.type,d.gb>=1000?(d.gb/1000)+' TB':d.gb+' GB'], cool:['do '+d.w+' W'], case:[d.form], mon:[d.inch,d.res,d.hz+' Hz']})[d.k]||[]; return c.concat([String(d.y)]).map(x=>'<span>'+esc(x)+'</span>').join(''); }
 function shortSpec(d){ return ({cpu:d.sock+' · '+d.c+'j/'+d.t+'v · výkon '+d.sc, gpu:d.vram+' GB · '+d.tdp+' W · výkon '+d.sc, mobo:d.sock+' · '+d.ram+' · '+d.form, ram:d.type+' · '+d.mhz+' MHz', psu:d.w+' W', disk:d.type+' · '+d.gb+' GB', cool:'do '+d.w+' W', case:d.form, mon:d.inch+' · '+d.res+' · '+d.hz+' Hz'})[d.k]+' · '+d.y; }
+const hashS = t => { let h = 7; for (const c of String(t)) h = (h*31 + c.charCodeAt(0)) >>> 0; return h; };
+const ini = n => String(n).replace(/^(Pán|Pani|Strýko|Teta)\s+/,'').replace(/[()–-].*$/,'').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase() || '?';
+function ava(n, cls){ return '<i class="ava'+(cls?' '+cls:'')+'" style="background:hsl('+(hashS(n)%360)+',42%,40%)">'+esc(ini(n))+'</i>'; }
+const dshort = d => d===S.day ? 'dnes' : d===S.day-1 ? 'včera' : (x => x.getDate()+'. '+(x.getMonth()+1)+'.')(date(d));
+const snip = t => String(t).replace(/^(Ahoj|Dobrý deň|Zdravím)[^\n]*\n+/,'').replace(/\s+/g,' ').slice(0,90);
+function offerBox(o, chat){
+  if (o.state) return '<div class="offer done"><b>'+(o.state==='acc'?'✓ Zákazku si prijal':'Zákazku si odmietol')+'</b></div>';
+  if (o.exp < S.day) return '<div class="offer done"><b>Ponuka vypršala</b></div>';
+  return '<div class="offer"><small>PONUKA ZÁKAZKY</small><p>'+offerTerms(o)+'</p><div class="ofbt">'+(chat ? '<button data-a="acc" data-x="'+o.id+'" data-y="dnes">Dnes</button><button data-a="acc" data-x="'+o.id+'" data-y="zajtra">Zajtra</button>' : '<button data-a="acc" data-x="'+o.id+'">Prijať</button>')+'<button class="no" data-a="dec" data-x="'+o.id+'">'+(chat?'Nemám čas':'Odmietnuť')+'</button></div></div>';
+}
 function mailH(){
   if (U.mailOpen){ const m = S.mail.find(x=>x.id==U.mailOpen); m.read = 1; const o = m.offer && offerById(m.offer);
-    return '<button data-a="mailopen" data-x="">← Späť</button><h3 style="margin-top:8px">'+esc(m.subj)+'</h3><p class="mute">Od: '+esc(m.from)+' · '+dstr(m.day)+'</p><p style="white-space:pre-wrap">'+esc(m.body)+'</p>'
-      +(o ? (o.state ? '<p><b>'+(o.state==='acc'?'Prijaté':'Odmietnuté')+'</b></p>' : o.exp < S.day ? '<p>Ponuka vypršala.</p>' : '<p class="mute">'+offerTerms(o)+'</p><div class="row"><button data-a="acc" data-x="'+o.id+'">Prijať</button><button style="background:#9aa6b8" data-a="dec" data-x="'+o.id+'">Odmietnuť</button></div>') : ''); }
-  return S.mail.length ? '<div class="list">'+S.mail.map(m=>'<div class="it" data-a="mailopen" data-x="'+m.id+'" style="cursor:pointer"><div>'+(m.read?'':'<b>● </b>')+'<b>'+esc(m.subj)+'</b><br><span class="mute">'+esc(m.from)+' · '+dstr(m.day)+'</span></div></div>').join('')+'</div>' : '<p>Žiadne e-maily.</p>';
+    return '<div class="ml"><div class="mlbar"><button class="mback" data-a="mailopen" data-x="">'+SV('<path d="M15 5l-7 7 7 7"/>')+'Doručená pošta</button></div><div class="mlv"><h2>'+esc(m.subj)+'</h2><div class="mlfrom">'+ava(m.from,'big')+'<div><b>'+esc(m.from)+'</b><span>komu: ja · '+dstr(m.day)+'</span></div></div><div class="mlbody">'+esc(m.body)+'</div>'+(o?offerBox(o):'')+'</div></div>'; }
+  const un = unreadMail();
+  return '<div class="ml"><div class="mlh"><div><b>Doručená pošta</b><span>'+(un?un+' neprečítaných':'všetko prečítané')+'</span></div><span class="mlcnt">'+S.mail.length+'</span></div>'+(S.mail.length ? S.mail.map(m=>{ const o = m.offer && offerById(m.offer), live = o && !o.state && o.exp>=S.day;
+    return '<div class="mlr'+(m.read?'':' un')+'" data-a="mailopen" data-x="'+m.id+'">'+ava(m.from)+'<div class="mlt"><div class="mlf"><b>'+esc(m.from)+'</b><time>'+dshort(m.day)+'</time></div><div class="mls">'+(live?'<em>Zákazka</em>':'')+esc(m.subj)+'</div><div class="mlp">'+esc(snip(m.body))+'</div></div></div>'; }).join('') : '<p class="mlempty">Žiadne e-maily.</p>')+'</div>';
 }
 const offerTerms = o => o.type==='skola' ? 'Termín: do '+o.due+' dní · odmena '+eur(o.fee) : 'Termín: do '+o.due+' dní · '+(o.budget ? 'rozpočet '+eur(o.budget)+(o.type==='upg'?' (diel + práca)':' (diely + práca)')+' + bonus '+eur(o.fee) : 'za prácu '+eur(o.fee)+(o.parts?' + uhradí diel '+eur(o.parts):''));
 function chatH(){
   if (U.chat){ const c = S.chats[U.chat]; c.read = 1;
-    return '<button data-a="chatopen" data-x="">← Späť</button><h3 style="margin-top:8px">'+esc(U.chat)+'</h3>'+c.m.map(x=>{ const o = x.offer && offerById(x.offer);
-      return '<div class="msg '+(x.me?'r':'l')+'">'+esc(x.t)+(o && !o.state && o.exp>=S.day ? '<br><small>'+offerTerms(o)+'</small><div class="row" style="margin-top:6px"><button data-a="acc" data-x="'+o.id+'" data-y="dnes">Dnes</button><button data-a="acc" data-x="'+o.id+'" data-y="zajtra">Zajtra</button><button style="background:#9aa6b8" data-a="dec" data-x="'+o.id+'">Nemám čas</button></div>':'')+'</div>'; }).join(''); }
-  const ks = Object.keys(S.chats); return ks.length ? '<div class="list">'+ks.map(k=>'<div class="it" data-a="chatopen" data-x="'+esc(k)+'" style="cursor:pointer"><div>'+(S.chats[k].read?'':'<b>● </b>')+'<b>'+esc(k)+'</b><br><span class="mute">'+esc(S.chats[k].m[S.chats[k].m.length-1].t.slice(0,60))+'…</span></div></div>').join('')+'</div>' : '<p>Zatiaľ ti nikto nepísal. Spokojní zákazníci sa ozvú sem.</p>';
+    return '<div class="cht conv"><div class="chh"><button class="mback" data-a="chatopen" data-x="" aria-label="Späť">'+SV('<path d="M15 5l-7 7 7 7"/>')+'</button>'+ava(U.chat)+'<div><b>'+esc(U.chat)+'</b><span>'+(c.m.length%3?'aktívny pred chvíľou':'online')+'</span></div></div><div class="chb"><div class="chday">'+dstr()+'</div>'+c.m.map((x,i)=>{ const o = x.offer && offerById(x.offer), nx = c.m[i+1], last = !nx || nx.me!==x.me;
+      return '<div class="cm '+(x.me?'r':'l')+(last?' last':'')+'">'+(!x.me ? (last ? ava(U.chat,'sm') : '<i class="ava sm gh"></i>') : '')+'<div class="msg '+(x.me?'r':'l')+'">'+esc(x.t)+(o && !o.state && o.exp>=S.day ? offerBox(o, 1) : '')+'</div></div>'; }).join('')+'</div></div>'; }
+  const ks = Object.keys(S.chats);
+  return '<div class="cht"><div class="mlh"><div><b>Správy</b><span>'+(unreadChat()?unreadChat()+' nových konverzácií':'žiadne nové správy')+'</span></div></div>'+(ks.length ? ks.map(k=>{ const c = S.chats[k], l = c.m[c.m.length-1];
+    return '<div class="chr'+(c.read?'':' un')+'" data-a="chatopen" data-x="'+esc(k)+'">'+ava(k)+'<div class="mlt"><div class="mlf"><b>'+esc(k)+'</b>'+(c.read?'':'<i class="udot"></i>')+'</div><div class="mlp">'+(l.me?'Ty: ':'')+esc(l.t.slice(0,70))+(l.t.length>70?'…':'')+'</div></div></div>'; }).join('') : '<p class="mlempty">Zatiaľ ti nikto nepísal. Spokojní zákazníci sa ozvú sem.</p>')+'</div>';
 }
 function bazarH(){
   const st = S.pcs.filter(p=>p.own==='stock');
   return bzBuyH() + '<h3>Bazár – tvoje inzeráty</h3><p class="mute">Poskladaj PC v dielni (Nová zostava), nainštaluj systém a daj ho na predaj. Kupec sa ozve väčšinou do pár dní.</p>'+(st.length ? '<div class="list">'+st.map(p=>'<div class="it"><div class="thumb">'+(p.case?prodImg(dd(p.case)):'')+'</div><div><b>'+esc(p.nm)+'</b><br><span class="mute">Hodnota dielov '+eur(pcValue(p))+(p.sale?' · inzerát za '+eur(p.sale):' · nie je v predaji')+'</span></div></div>').join('')+'</div>' : '<p>Nemáš žiadne zostavy.</p>');
 }
+function gameCov(g){ return '<div class="gcov" style="background:linear-gradient(160deg,hsl('+(g.id.length*47%360)+',50%,38%),hsl('+((g.id.length*47+40)%360)+',55%,16%))"><span>'+esc(g.n)+'</span></div>'; }
 function parnikH(pc){
-  const d = osDisk(pc), has = d.games||{};
-  return '<p class="mute">Internet '+NET[S.net][0]+' Mbps (~'+(NET[S.net][0]/8*0.92).toFixed(1)+' MB/s). Sťahovanie beží, kým plynie čas – aj v noci.</p><div class="list">'+GM.filter(g=>g.y<=date().getFullYear()).map(g=>'<div class="it game"><div class="gcov" style="background:hsl('+(g.id.length*47%360)+',45%,32%)">'+g.n.split(' ').map(w=>w[0]).join('').slice(0,3)+'</div><div><b>'+g.n+'</b><br><span class="mute">'+g.gb+' GB · '+g.y+(has[g.id]?' · nainštalované':'')+'</span>'+(S.dl[g.id]!=null?'<div class="bar"><i style="width:'+Math.floor(S.dl[g.id]/g.gb*100)+'%"></i></div><span class="mute">'+S.dl[g.id].toFixed(1)+' / '+g.gb+' GB</span>':'')+'</div>'
-    +(has[g.id] ? '<button data-a="play" data-x="'+g.id+'">Hrať</button>' : S.dl[g.id]!=null ? '<button data-a="dlwait" data-x="'+g.id+'">Počkať</button>' : '<button data-a="buyg" data-x="'+g.id+'">'+eur(g.pr)+'</button><button style="background:#c0392b" data-a="warez" data-x="'+g.id+'">Zadarmo z warezu</button>')+'</div>').join('')+'</div>';
+  const d = osDisk(pc), has = d.games||{}, L = GM.filter(g=>g.y<=date().getFullYear()), own = L.filter(g=>has[g.id]).length;
+  return '<div class="pk"><div class="pkh"><b>PARNÍK</b><nav><span class="on">OBCHOD</span><span>KNIŽNICA · '+own+'</span></nav></div><div class="pknet">'+SV('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>')+'Internet '+NET[S.net][0]+' Mbps (~'+(NET[S.net][0]/8*0.92).toFixed(1)+' MB/s) · sťahuje sa, kým plynie čas – aj v noci</div><div class="pkl">'+L.map(g=>'<div class="pkg'+(has[g.id]?' own':'')+'">'+gameCov(g)+'<div class="pki"><b>'+esc(g.n)+'</b><span class="pkm">'+g.gb+' GB · '+g.y+(has[g.id]?' · <em>v knižnici</em>':'')+'</span>'+(S.dl[g.id]!=null?'<div class="pkdl"><i style="width:'+Math.floor(S.dl[g.id]/g.gb*100)+'%"></i></div><span class="pkm">Sťahuje sa '+S.dl[g.id].toFixed(1)+' / '+g.gb+' GB</span>':'')
+    +'<div class="pkb">'+(has[g.id] ? '<button class="play" data-a="play" data-x="'+g.id+'">▶ Hrať</button>' : S.dl[g.id]!=null ? '<button data-a="dlwait" data-x="'+g.id+'">Počkať</button>' : '<button class="buy" data-a="buyg" data-x="'+g.id+'">'+eur(g.pr)+'</button><button class="wz" data-a="warez" data-x="'+g.id+'">Zadarmo z warezu</button>')+'</div></div></div>').join('')+'</div></div>';
 }
 
 // ---------- verzia 2: škola, VideoTub, krypto, firma ----------
@@ -867,13 +882,16 @@ const OPT = {st:['jednoduchý','moderný','farebný'], len:['krátky','podrobný
 const OPTN = {st:'Štýl', len:'Obsah', img:'Obrázky'};
 function officeH(){
   const js = S.jobs.filter(j=>j.type==='skola');
-  if (!js.length) return '<h3>Kancelária</h3><p>Tu robíš prezentácie a weby pre študentov a firmy. Zatiaľ nemáš žiadnu takú zákazku – študenti ti píšu do Správ.</p>';
+  const rib = '<div class="ofr"><div class="ofapp">'+ico('office',1)+'<b>Kancelária</b><span>'+(js.length?'Zákazka.docx':'Dokument1')+'</span></div><nav><span class="on">Domov</span><span>Vložiť</span><span>Návrh</span><span>Zobraziť</span></nav></div>';
+  if (!js.length) return '<div class="ofc">'+rib+'<div class="ofp"><div class="ofdoc"><h3>Kancelária</h3><p>Tu robíš prezentácie a weby pre študentov a firmy. Zatiaľ nemáš žiadnu takú zákazku – študenti ti píšu do Správ.</p></div></div></div>';
   const j = js.find(x=>x.id==U.ofj) || js[0]; U.ofj = j.id; U.of = U.of || {};
   const t = Math.round(90 * Math.min(1.5, Math.max(0.5, 2500/Math.max(1,points(myPc())))));
-  return '<div class="row">'+js.map(x=>'<button '+(x===j?'':'style="background:#9aa6b8"')+' data-a="ofj" data-x="'+x.id+'">'+esc(x.cust)+'</button>').join('')+'</div>'
-   +'<div class="card" style="margin-top:8px"><b>Zadanie</b><p>'+esc(j.txt)+'</p></div>'
-   + Object.keys(OPT).map(k=>'<p><b>'+OPTN[k]+':</b> '+OPT[k].map(v=>'<button '+(U.of[k]===v?'':'style="background:#9aa6b8"')+' data-a="of" data-x="'+k+'" data-y="'+v+'">'+v+'</button>').join(' ')+'</p>').join('')
-   + '<p class="mute">Práca potrvá asi '+t+' min (rýchlejší počítač = rýchlejšia práca).</p><button data-a="ofsend">Spraviť a poslať</button>';
+  const o = U.of, stc = {jednoduchý:'s1', moderný:'s2', farebný:'s3'}[o.st]||'s0';
+  return '<div class="ofc">'+rib+(js.length>1?'<div class="ofjobs">'+js.map(x=>'<button class="'+(x===j?'on':'')+'" data-a="ofj" data-x="'+x.id+'">'+esc(x.cust)+'</button>').join('')+'</div>':'')
+   +'<div class="ofp"><div class="ofdoc"><small>ZADANIE · '+esc(j.cust)+' · '+(j.want.kind==='web'?'webová stránka':'prezentácia')+'</small><p>'+esc(j.txt)+'</p></div>'
+   +'<div class="ofgrid"><div>'+Object.keys(OPT).map(k=>'<div class="ofo"><b>'+OPTN[k]+'</b><div class="seg">'+OPT[k].map(v=>'<button class="'+(o[k]===v?'on':'')+'" data-a="of" data-x="'+k+'" data-y="'+v+'">'+v+'</button>').join('')+'</div></div>').join('')+'</div>'
+   +'<div class="ofprev '+stc+(j.want.kind==='web'?' web':'')+'"><div class="pv"><i class="pt"></i>'+(o.img==='s obrázkami'?'<i class="pimg2"></i>':'')+'<i class="pl"></i><i class="pl s"></i>'+(o.len==='podrobný'?'<i class="pl"></i><i class="pl s"></i><i class="pl"></i>':'')+'</div><span>Náhľad</span></div></div>'
+   +'<div class="offoot"><span>'+SV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+'asi '+t+' min · rýchlejší PC = rýchlejšia práca</span><button class="send" data-a="ofsend">Spraviť a poslať</button></div></div></div>';
 }
 function ofSend(){
   const j = S.jobs.find(x=>x.id==U.ofj); if (!j) return; const o = U.of||{};
@@ -1000,8 +1018,8 @@ if (typeof window!=='undefined'){ window.addEventListener('resize', ()=>{ fitMon
 const SITES = [['shop','Komponenty.sk','www.komponenty.sk','Diely a náradie pre servis'],['bazar','Bazár.sk','www.bazar.sk','Kúp a predaj použité'],['tub','VideoTub','www.videotub.sk','Tvoj kanál, videá a stream'],['crypto','KryptoBurza','www.kryptoburza.sk','BitMinca a EterKoin'],['bank','Banka24','www.banka24.sk','Internetbanking'],['firma','Moja firma','portal.mojafirma.sk','Predajňa, e-shop, zamestnanci']];
 function webH(pc, mine){
   const st = SITES.find(x=>x[0]===U.site);
-  let h = '<div class="brw"><button data-a="site" data-x="" aria-label="Domov">⌂</button><div class="url">🔒 '+(st?st[2]:'hladac.sk')+'</div></div>';
-  if (!st) return h + '<div class="home"><div class="hlogo">Hľadač</div><div class="sbox">Hľadaj na webe alebo zadaj adresu</div><div class="tiles">'+SITES.map(x=>'<button class="tile" data-a="site" data-x="'+x[0]+'">'+ico(x[0])+'<b>'+x[1]+'</b><span>'+x[3]+'</span></button>').join('')+'</div></div>';
+  let h = '<div class="btabs"><span class="btab">'+(st?ico(st[0],1):'<i class="gfav"></i>')+'<span>'+(st?st[1]:'Nová karta')+'</span></span></div><div class="brw"><button data-a="site" data-x="" aria-label="Domov">'+SV('<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>')+'</button><div class="url">'+SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')+'<span>'+(st?'<b>'+st[2].replace(/^www\./,'')+'</b>':'hladac.sk')+'</span></div><button data-a="site" data-x="'+(U.site||'')+'" aria-label="Obnoviť">'+SV('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>')+'</button></div>';
+  if (!st) return h + '<div class="home"><div class="hlogo">Hľadač</div><div class="sbox">'+SV('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>')+'<span>Hľadaj na webe alebo zadaj adresu</span></div><div class="tiles">'+SITES.map(x=>'<button class="tile" data-a="site" data-x="'+x[0]+'">'+ico(x[0])+'<b>'+x[1]+'</b><span>'+x[3]+'</span></button>').join('')+'</div></div>';
   return h + '<div class="sitebd">'+appH(st[0], pc, mine)+'</div>';
 }
 function appsH(pc, mine){ const ap = ['office','inst','bench','av','set']; return '<p class="mute">Programy nainštalované v tomto počítači.</p><div class="tiles">'+ap.map(k=>'<button class="tile" data-a="app" data-x="'+k+'">'+ico(k)+'<b>'+DA.find(a=>a[0]===k)[1]+'</b></button>').join('')+'</div>'; }
