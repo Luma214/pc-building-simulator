@@ -882,3 +882,30 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 .win .bd .slbt button,.card .slbt button{background:linear-gradient(180deg,#ff6f00,#c43e00);margin:0;font-size:13px;padding:6px 4px}
 .slpay{font-size:11.5px;opacity:.75;margin:6px 0}.slnet{font-size:12px;opacity:.85;margin:0}.slnet b.neg{color:#ff8a80}
 .win .kas .mute,.win .kas p{color:#e6d9f2}
+/* v20: VideoTub a sociálna sieť Kamoši */
+.vth{display:flex;align-items:center;gap:12px;margin-bottom:8px}.vth b{display:block;font-size:17px;color:#0f0f0f}.vth span{font-size:12.5px;color:#606060}
+.vtn{display:flex;gap:4px;border-bottom:1px solid #e5e5e5;margin-bottom:12px}
+.win .bd .vtn button,.card .vtn button{background:none;color:#606060;border-radius:0;border-bottom:3px solid transparent;margin:0;min-height:40px;padding:6px 12px;font-weight:700}
+.win .bd .vtn button.on,.card .vtn button.on{color:#0f0f0f;border-bottom-color:#e53935}
+.vstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.vstats>div{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px #0001}.vstats span{font-size:11.5px;color:#606060}.vstats b{display:block;font-size:19px;color:#0f0f0f}.vstats b.ok{color:#127a46}
+.vbox{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px #0001}.vbox p{margin:4px 0 8px;font-size:13.5px;color:#444}
+.win .bd .vbox button,.card .vbox button{background:#e53935}.vbox.live b{color:#e53935}
+.win .bd .vbox button:disabled{background:#c9ced6}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.vcard b{display:block;font-size:13.5px;line-height:1.3;color:#0f0f0f;margin-top:6px}.vcard span{font-size:12px;color:#606060}
+.vthumb{aspect-ratio:16/9;border-radius:10px;background-size:cover;background-position:center;position:relative;display:flex;align-items:center;justify-content:center}
+.vthumb i{font-style:normal;color:#fff;background:#0009;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.vthumb em{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:11px;font-weight:700;background:#000c;color:#fff;border-radius:4px;padding:1px 5px}
+.vcm{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eee}.vcm .ava{width:36px;height:36px}.vcm b{font-size:13px;color:#0f0f0f}.vcm small{display:block;font-size:11px;color:#909090}.vcm p{margin:3px 0 0;font-size:14px;color:#222}
+.vte{color:#606060;text-align:center;padding:20px}
+.kamh{display:flex;align-items:baseline;justify-content:space-between;padding:10px 14px;background:#1877f2;color:#fff;border-radius:12px;margin-bottom:10px}
+.kamh b{font:800 24px Inter,sans-serif;letter-spacing:-1px}.kamh span{font-size:12.5px;opacity:.9}
+.kpost,.kf{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px #0002}
+.kpost{display:flex;gap:10px}.kpost>div{flex:1;min-width:0}.kpost b{color:#050505}.kpost p{margin:2px 0 8px;font-size:13px}
+.kbt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.win .bd .kbt button,.card .kbt button{background:#e7f0fd;color:#1877f2;margin:0;min-height:38px;font-size:13px}
+.kfh{display:flex;gap:10px;align-items:center}.kfh b{display:block;font-size:14px;color:#050505}.kfh small{font-size:12px;color:#65676b}
+.kf p{margin:8px 0;font-size:14.5px;line-height:1.45;color:#050505}
+.kimg{aspect-ratio:16/9;border-radius:8px;background-size:cover;background-position:center;margin-bottom:8px}
+.kfl{font-size:13px;color:#65676b;border-top:1px solid #e4e6eb;padding-top:8px}

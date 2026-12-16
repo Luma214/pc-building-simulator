@@ -135,6 +135,10 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 ## Verzia 19 – internet
 - Nové weby v Prehliadači: Zemplín24 (správy o nových dieloch, trhu, počasí a regióne), Optinet (objednanie rýchlejšieho internetu), Hry.sk (minihra Postreh s rekordom), Automaty Šťastie (hracie automaty, vracajú v priemere 82 % stávok)
 
+## Verzia 20 – sociálne siete a VideoTub
+- VideoTub ako YouTube: kanál s profilom, Štúdio so štatistikami, mriežka videí s náhľadmi, komentáre divákov
+- Nová sociálna sieť Kamoši (na ploche aj v Prehliadači): príspevky za dielňu raz denne (+sledujúci, niekedy nová zákazka ďalšie ráno), recenzie spokojných zákazníkov, príspevky ľudí z okolia
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
