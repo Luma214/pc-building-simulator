@@ -490,6 +490,20 @@ const GAMES = [
 ['farma','Farmár 22',30,180,220,2021,30],
 ['futbal','Futbal Ultimate 27',50,200,350,2026,60],
 ['vojna','Vojnové pole 6',80,330,600,2025,70],
-['mesto','Neónové mesto 2077',70,300,700,2020,50]
+['mesto','Neónové mesto 2077',70,300,700,2020,50],
+['bloky','Padajúce bloky',0.05,4,3,2005,3],
+['tank','Tankový front',12,90,70,2010,25],
+['hokej','Hokej Tatranský pohár 11',6,70,55,2011,30],
+['drak','Drakobijca V',12,120,110,2011,40],
+['kamion','Kamión Simulátor Európa',4,100,70,2012,20],
+['zombi','Zombí pevnosť',10,110,95,2013,20],
+['velke','Veľké mesto V',65,170,160,2015,45],
+['formula','Formula Rýchlosť 2016',25,130,130,2016,35],
+['arena','Bojová aréna',25,150,140,2017,0],
+['fu18','Futbal Ultimate 18',40,150,170,2017,60],
+['ticha','Tichá dedina 2',35,180,260,2019,40],
+['koruna','Rytierska koruna',60,220,380,2023,60],
+['hviezd','Hviezdne pole',110,280,560,2023,70],
+['kamion2','Kamión Simulátor Európa 2',30,180,260,2024,25]
 ];
 const NET = [[10,15,2008],[50,20,2010],[100,25,2014],[300,30,2017],[1000,35,2019]]; // [Mbps, €/mesiac, od roku]

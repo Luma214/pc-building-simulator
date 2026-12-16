@@ -161,6 +161,20 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Pokyny pre zamestnancov: či smú objednávať tovar a denný limit nákupov – inak berú diely len zo skladu; ráno vidíš, čo urobili a čo nevedeli dokončiť
 - Opravára a zostavovača môžeš zamestnať od reputácie 4
 
+## Verzia 24 – benchmark, opotrebenie, akcie a nové aplikácie
+- Oprava: okná s textom (napr. výsledky a správy) sa už neschovávajú pod lištou WinOS
+- 3D Mark 2.0 s piatimi kartami: skóre s ručičkou a porovnaním s najlepším PC v obchode, FPS v hrách s nastavením rozlíšenia (720p – 4K) a detailov (nízke – ultra), priemer a 1 % low, čo brzdí (CPU, GPU, VRAM)
+- Nové testy: procesor (1 jadro / všetky jadrá), RAM (priepustnosť, odozva, chyby), disk (čítanie, zápis, 4K), záťažový test s grafom teplôt CPU a GPU, diagnostika hardvéru
+- Štatistiky: graf skóre v čase, porovnanie s bežným PC, hodiny hrania podľa hier, vyťažené peniaze
+- Opotrebenie dielov: hranie, stream, strih videa, testy a ťažba opotrebujú grafiku, procesor, zdroj, chladič, disk; teplo, prach, pretaktovanie a maximálny výkon to zrýchľujú; pod 70 % klesá výkon, pri 0 % sa diel pokazí
+- Karta Zdravie: stav každého dielu, odhad životnosti, prach, servis chladiča a grafiky; zákaznícke a bazárové diely sú tiež opotrebované – odhalí to diagnostika
+- E-shop: Akcie dňa (každý deň nové zľavy až 35 %), veľké výpredaje (Jarné zľavy, Letný výpredaj, Späť do školy, Black Friday, Vianočné zľavy) a osobné akcie len pre teba v Pošte
+- Parník 2.0: novinka na úvod, karty Obchod / Výpredaj / Knižnica, hodnotenie, odhad FPS na tvojom PC, týždenné zľavy, odinštalovanie hier, 14 nových hier (aj Kamión Simulátor Európa)
+- Predplatné: Parník Plus (−20 % na hry + hra mesiaca zadarmo), Komponenty Premium, Cloud 200 GB (nočná záloha a obnova systému), VideoTub Kreatív; počas výpredajov prvý mesiac za 1 €
+- Reklama a propagácia: letáky, Kamoši, VideoTub, vyhľadávač, Rádio Zemplín – viac zákaziek, zhliadnutí a predajov
+- Ťažba kryptomien cez noc na tvojej grafike: zisk podľa obdobia, elektrina, opotrebenie grafiky
+- Presun systému: skopíruje WinOS, programy a hry na iný disk (napr. nové SSD) a nastaví z neho štart, aj na zákazníckych PC
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
