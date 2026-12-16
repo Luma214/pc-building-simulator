@@ -854,3 +854,31 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 .bzwarn{font-size:12px;text-align:center}
 .card.bz>.bzs:first-child{margin:-14px -14px 14px}
 @media (max-width:380px){.bzfilt{grid-template-columns:1fr 1fr}}
+/* v19: internet – Zemplín24, Optinet, Hry.sk, Automaty */
+.nwh,.isph,.hryh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;margin-bottom:10px;color:#fff}
+.nwh{background:#b71c1c}.nwh b{font:900 24px Georgia,serif}.nwh b span{color:#ffcdd2}.nwh small,.isph small,.hryh small{opacity:.85;font-size:12px}
+.nws article{background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 3px #0001;border-left:4px solid #e0e4ea}
+.nws article.lead{border-left-color:#b71c1c}.nws article.lead h4{font-size:19px}
+.nws em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#b71c1c}
+.nws h4{margin:3px 0 4px;font:700 16px/1.25 Georgia,serif;color:#111}.nws p{margin:0;font-size:13.5px;color:#444;line-height:1.45}
+.isph{background:linear-gradient(90deg,#00838f,#26c6da)}.isph b{font:800 24px Inter,sans-serif}.isph b span{color:#004d55}
+.isp .targ{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.isp .tar{background:#fff;border:1px solid #dde2e9;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.isp .tar.on{border-color:#00838f;box-shadow:0 0 0 2px #00838f33}.isp .tar b{font-size:20px}.isp .tar em{font-style:normal;font-weight:700;color:#00838f}
+.hryh{background:linear-gradient(90deg,#2e7d32,#7cb342)}.hryh b{font:800 24px Inter,sans-serif}.hryh b span{color:#ffeb3b}
+.mgcard{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px #0001;text-align:center}.mgcard h4{margin:0 0 6px;font-size:18px}
+.mgtop{display:flex;justify-content:space-between;font-size:16px;margin-bottom:10px;font-weight:600}
+.mgg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:0 auto}
+.win .bd .mgg button,.card .mgg button{aspect-ratio:1;min-height:0;margin:0;border-radius:14px;background:#dfe5ec;box-shadow:inset 0 -4px 0 #0001;transition:background .1s}
+.win .bd .mgg button.on,.card .mgg button.on{background:radial-gradient(circle,#fff59d,#fbc02d);box-shadow:0 0 18px #fbc02d,inset 0 -4px 0 #0002}
+.kas{background:linear-gradient(180deg,#2a0b3d,#12051c);color:#fff;border-radius:14px;padding:14px;text-align:center}
+.sloth b{display:block;font:800 20px 'Chakra Petch',Inter,sans-serif;letter-spacing:2px;color:#ffd54f;text-shadow:0 0 12px #ff6f00}.sloth small{opacity:.7;font-size:11px}
+.reels{display:flex;gap:8px;justify-content:center;margin:14px 0 8px}
+.reel{width:76px;height:86px;background:linear-gradient(180deg,#ddd,#fff 30%,#fff 70%,#ccc);border-radius:10px;display:flex;align-items:center;justify-content:center;font:900 44px Inter,sans-serif;color:#c62828;box-shadow:inset 0 0 0 3px #ffd54f,0 4px 12px #0008;overflow:hidden}
+.reels.spin .reel span{animation:reel .75s cubic-bezier(.2,.7,.3,1) both;animation-delay:inherit}
+@keyframes reel{0%{transform:translateY(-140%);filter:blur(3px)}70%{filter:blur(1px)}100%{transform:none;filter:none}}
+.slres{font-weight:700;font-size:16px;min-height:22px;color:#ffd54f}
+.slbt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.win .bd .slbt button,.card .slbt button{background:linear-gradient(180deg,#ff6f00,#c43e00);margin:0;font-size:13px;padding:6px 4px}
+.slpay{font-size:11.5px;opacity:.75;margin:6px 0}.slnet{font-size:12px;opacity:.85;margin:0}.slnet b.neg{color:#ff8a80}
+.win .kas .mute,.win .kas p{color:#e6d9f2}

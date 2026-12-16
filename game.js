@@ -678,10 +678,11 @@ function biosH(pc){
   if (U.bios==='exit') h += '<div class="bsec"><p class="bnote">Zmeny sa uložia a počítač sa reštartuje.</p><div class="bopts"><button class="on" data-a="bexit">Uložiť zmeny a reštartovať</button></div></div>';
   return '<div class="bios bios2" style="position:absolute;inset:0"><div class="bhd"><b>MegaBIOS</b><span>UEFI Setup Utility</span><em>'+dstr()+' · '+tstr()+'</em></div>'+h+'</div><div class="bft">Ťukni na záložku · F10: Uložiť · Esc: Ukončiť</div></div>';
 }
-const ICO = {shop:'<path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>', mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>', bazar:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>', parnik:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/>', set:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', bench:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>', av:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>', bank:'<path d="M3 9l9-5 9 5M5 9v8M10 9v8M14 9v8M19 9v8M3 20h18"/>', inst:'<path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v4h16v-4"/>', office:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/>', tub:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>', crypto:'<circle cx="12" cy="12" r="9"/><path d="M10 7v10M13 7v10M9 8h4.5a2.2 2.2 0 0 1 0 4.4H9h5a2.3 2.3 0 0 1 0 4.6H9"/>', firma:'<path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5M8 9h2M14 9h2M8 13h2M14 13h2"/>', web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>', apps:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'};
+const ICO = {news:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>', isp:'<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1.2"/>', hry:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/>', kasino:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.3"/><circle cx="16" cy="16" r="1.3"/><circle cx="12" cy="12" r="1.3"/>', shop:'<path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>', mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>', bazar:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>', parnik:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/>', set:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', bench:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>', av:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>', bank:'<path d="M3 9l9-5 9 5M5 9v8M10 9v8M14 9v8M19 9v8M3 20h18"/>', inst:'<path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v4h16v-4"/>', office:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/>', tub:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>', crypto:'<circle cx="12" cy="12" r="9"/><path d="M10 7v10M13 7v10M9 8h4.5a2.2 2.2 0 0 1 0 4.4H9h5a2.3 2.3 0 0 1 0 4.6H9"/>', firma:'<path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5M8 9h2M14 9h2M8 13h2M14 13h2"/>', web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>', apps:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'};
 const DA = [['web','Prehliadač','#1a73e8'],['apps','Aplikácie','#6c5ce7'],['shop','E-shop','#ff7a1a'],['mail','Pošta','#2f7df6'],['chat','Správy','#22b573'],['parnik','Parník','#2a475e'],['bazar','Bazár','#c9a227'],['office','Kancelária','#2e86de'],['tub','VideoTub','#e53935'],['crypto','Krypto','#f39c12'],['firma','Firma','#4a5d78'],['bank','Banka','#16a085'],['inst','Inštalátor','#27ae60'],['bench','Benchmark','#8e44ad'],['av','Antivírus','#d63031'],['set','Nastavenia','#5f6f86']];
 const TITLE = {web:'Prehliadač',apps:'Aplikácie',shop:'E-shop Komponenty.sk',mail:'Pošta',chat:'Správy',bazar:'Bazár',parnik:'Parník – herný obchod',set:'Nastavenia',bench:'3D Mark Lite',av:'Antivírus',bank:'Banka',office:'Kancelária',inst:'Inštalátor programov',tub:'VideoTub – tvoj kanál',crypto:'KryptoBurza',firma:'Moja firma'};
-const ico = (k, small) => { const a = DA.find(x=>x[0]===k)||['','','#555']; return '<i class="ic'+(small?' s':'')+'" style="background:'+a[2]+'"><svg viewBox="0 0 24 24">'+(ICO[k]||'')+'</svg></i>'; };
+const XCOL = {news:'#c0392b', isp:'#0097a7', hry:'#43a047', kasino:'#8e24aa'};
+const ico = (k, small) => { const a = DA.find(x=>x[0]===k)||['','',XCOL[k]||'#555']; return '<i class="ic'+(small?' s':'')+'" style="background:'+a[2]+'"><svg viewBox="0 0 24 24">'+(ICO[k]||'')+'</svg></i>'; };
 const LOGO = '<span class="logo4"><i></i><i></i><i></i><i></i></span>';
 // ---------- okná WinOS (viac okien, panel úloh) ----------
 const wctx = () => U.v==='moj' ? 'me' : 'pc'+U.pc;
@@ -743,6 +744,10 @@ function appH0(app, pc, mine){
   if (app==='tub') return tubH();
   if (app==='crypto') return cryptoH();
   if (app==='firma') return firmaH();
+  if (app==='news') return newsH();
+  if (app==='isp') return ispH();
+  if (app==='hry') return hryH();
+  if (app==='kasino') return slotH();
   if (app==='bank') return '<h3>Banka</h3><dl class="stat"><dt>Zostatok</dt><dd>'+eur(S.money)+'</dd><dt>Zarobené celkovo</dt><dd>'+eur(S.stats.earned)+'</dd><dt>Minuté v e-shope</dt><dd>'+eur(S.spent)+'</dd><dt>Mesačné náklady</dt><dd>nájom 200 € + internet '+NET[S.net][1]+' €</dd></dl>';
   return '';
 }
@@ -1094,12 +1099,44 @@ function bzBuy(id){
 function fitMon(){ if (typeof window==='undefined') return; const m = document.querySelector('.mon'); if (!m) return; const tb = document.getElementById('tabs').getBoundingClientRect().height; const top = m.getBoundingClientRect().top + window.scrollY - window.scrollY; const h = Math.floor(window.innerHeight - top - tb - 10); m.style.height = Math.max(230, Math.min(900, h)) + 'px'; }
 if (typeof window!=='undefined'){ window.addEventListener('resize', ()=>{ fitMon(); const sm = smallScr(); if (U.lastSmall!=null && sm!==U.lastSmall && (U.v==='moj'||U.v==='screen')) render(); U.lastSmall = sm; }); window.addEventListener('orientationchange', ()=>setTimeout(fitMon,300)); }
 // ---------- prehliadač a aplikácie ----------
-const SITES = [['shop','Komponenty.sk','www.komponenty.sk','Diely a náradie pre servis'],['bazar','Bazár.sk','www.bazar.sk','Kúp a predaj použité'],['tub','VideoTub','www.videotub.sk','Tvoj kanál, videá a stream'],['crypto','KryptoBurza','www.kryptoburza.sk','BitMinca a EterKoin'],['bank','Banka24','www.banka24.sk','Internetbanking'],['firma','Moja firma','portal.mojafirma.sk','Predajňa, e-shop, zamestnanci']];
+const SITES = [['shop','Komponenty.sk','www.komponenty.sk','Diely a náradie pre servis'],['bazar','Bazár.sk','www.bazar.sk','Kúp a predaj použité'],['tub','VideoTub','www.videotub.sk','Tvoj kanál, videá a stream'],['crypto','KryptoBurza','www.kryptoburza.sk','BitMinca a EterKoin'],['bank','Banka24','www.banka24.sk','Internetbanking'],['firma','Moja firma','portal.mojafirma.sk','Predajňa, e-shop, zamestnanci'],['news','Zemplín24','www.zemplin24.sk','Správy z regiónu a techniky'],['isp','Optinet','www.optinet.sk','Rýchlejší internet domov'],['hry','Hry.sk','www.hry.sk','Online hry zadarmo'],['kasino','Automaty Šťastie','www.automaty-stastie.sk','Hracie automaty (18+)']];
 function webH(pc, mine){
   const st = SITES.find(x=>x[0]===U.site);
   let h = '<div class="btabs"><span class="btab">'+(st?ico(st[0],1):'<i class="gfav"></i>')+'<span>'+(st?st[1]:'Nová karta')+'</span></span></div><div class="brw"><button data-a="site" data-x="" aria-label="Domov">'+SV('<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>')+'</button><div class="url">'+SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')+'<span>'+(st?'<b>'+st[2].replace(/^www\./,'')+'</b>':'hladac.sk')+'</span></div><button data-a="site" data-x="'+(U.site||'')+'" aria-label="Obnoviť">'+SV('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>')+'</button></div>';
   if (!st) return h + '<div class="home"><div class="hlogo">Hľadač</div><div class="sbox">'+SV('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>')+'<span>Hľadaj na webe alebo zadaj adresu</span></div><div class="tiles">'+SITES.map(x=>'<button class="tile" data-a="site" data-x="'+x[0]+'">'+ico(x[0])+'<b>'+x[1]+'</b><span>'+x[3]+'</span></button>').join('')+'</div></div>';
   return h + '<div class="sitebd">'+appH(st[0], pc, mine)+'</div>';
+}
+// ---------- internet: ďalšie weby ----------
+function srand(n){ let x = (n*9301+49297) % 233280; return () => (x = (x*9301+49297) % 233280) / 233280; }
+function newsH(){ const rn = srand(S.day+7), d = date(), m = d.getMonth(), y = d.getFullYear(), N = [];
+  const nw = DB.cpu.concat(DB.gpu).filter(x=>x.y===y && (x.m||1)-1<=m && (x.m||1)-1>=m-2);
+  nw.slice(0,2).forEach(x=>N.push(['Technika', 'Na trh prichádza '+x.n, 'Nový '+(x.k==='gpu'?'grafický čip':'procesor')+' od '+x.br+' má výkon '+x.sc+' bodov. Odporúčaná cena '+eur(x.pr)+'. Servisy čakajú záujem hráčov.']));
+  const mk = MKT.find(e=>ym()>=e.a && ym()<=e.b); if (mk) N.push(['Ekonomika', 'Ceny komponentov stúpajú', mk.n]);
+  const T = [[-6,3],[-3,6],[2,12],[7,17],[12,22],[15,26],[17,29],[16,28],[12,22],[7,16],[2,9],[-3,4]][m], t = Math.round(T[0] + rn()*(T[1]-T[0]));
+  N.push(['Počasie', 'Michalovce: '+t+' °C, '+pick2(rn, t<1?['sneženie','mráz a jasno','zamračené']:t<15?['zamračené','prehánky','polojasno']:['slnečno','polojasno','búrky popoludní']), 'Na Zemplínskej šírave '+(t>20?'bude plno, voda má '+Math.round(t-3)+' °C.':'je pokoj, sezóna ešte nezačala.')]);
+  N.push(['Internet', 'Najrýchlejší internet teraz '+Math.max(...NET.filter(n=>n[2]<=y).map(n=>n[0]))+' Mbps', 'Poskytovatelia v regióne ponúkajú nové tarify. Prechod je možný cez stránku Optinet.']);
+  if (S.rep>=5) N.push(['Región', 'Servis počítačov v Petrovciach chvália ľudia', 'Malá dielňa na Ortašoch má už '+S.stats.done+' hotových zákaziek a reputáciu '+S.rep+'.']);
+  const c = cr(); if (c.p.bit) N.push(['Krypto', 'BitMinca je na '+c.p.bit.toFixed(c.p.bit<10?3:0)+' €', 'Analytici varujú pred výkyvmi. Investujte len to, čo môžete stratiť.']);
+  N.push(['Šport', pick2(rn,['Michalovce vyhrali derby 2:1','Futbalisti Petroviec remizovali 1:1','Hokejisti Dukly Michalovce vyhrali v predĺžení']), 'Fanúšikovia odchádzali spokojní, budúci týždeň sa hrá vonku.']);
+  return '<div class="nws"><div class="nwh"><b>Zemplín<span>24</span></b><small>'+DAYS[d.getDay()]+' '+dstr()+'</small></div>'+N.map((n,i)=>'<article class="'+(i?'':'lead')+'"><em>'+n[0]+'</em><h4>'+esc(n[1])+'</h4><p>'+esc(n[2])+'</p></article>').join('')+'</div>';
+}
+const pick2 = (rn, a) => a[Math.floor(rn()*a.length)];
+function ispH(){ const y = date().getFullYear();
+  return '<div class="isp"><div class="isph"><b>Opti<span>net</span></b><small>Rýchly internet pre Zemplín</small></div><p class="mute">Tvoj tarif: <b>'+ISP[S.net]+' – '+NET[S.net][0]+' Mbps</b>. Rýchlejší internet = rýchlejšie sťahovanie hier a stream bez sekania.</p><div class="targ">'+NET.map((t,i)=>[t,i]).filter(([t])=>t[2]<=y).map(([t,i])=>'<div class="tar'+(S.net===i?' on':'')+'"><b>'+t[0]+' <small>Mbps</small></b><span>'+ISP[i]+'</span><em>'+t[1]+' € / mes.</em><small class="mute">Hra 50 GB za '+Math.max(1,Math.round(50*1024*8/t[0]/60))+' min</small>'+(S.net===i?'<span class="tag ok">tvoj tarif</span>':'<button data-a="net" data-x="'+i+'">Objednať</button>')+'</div>').join('')+'</div>'+(NET.some(t=>t[2]>y)?'<p class="mute">Rýchlejšie tarify pripravujeme – sledujte novinky.</p>':'')+'</div>';
+}
+function hryH(){ const g = U.mg, best = (S.web||{}).best||0;
+  if (!g) return '<div class="hry"><div class="hryh"><b>Hry<span>.sk</span></b><small>Online hry zadarmo</small></div><div class="mgcard"><h4>Postreh</h4><p>Ťukaj na svietiace políčko čo najrýchlejšie. Kolo trvá 15 sekúnd (v hre 15 minút).</p><p class="mute">Tvoj rekord: <b>'+best+'</b></p><button data-a="mgstart">Hrať</button></div></div>';
+  return '<div class="hry"><div class="mgtop"><span>Skóre: <b>'+g.sc+'</b></span><span id="mgt">'+(g.done?'Koniec':Math.max(0,Math.ceil(15-(Date.now()-g.t0)/1000))+' s')+'</span></div>'+(g.done
+    ? '<div class="mgcard"><h4>Koniec kola!</h4><p>Skóre <b>'+g.sc+'</b>'+(g.sc>=best&&g.sc?' – nový rekord! 🏆':' · rekord '+best)+'</p><div class="row"><button data-a="mgstart">Znova</button><button class="ghost" data-a="mgend">Späť</button></div></div>'
+    : '<div class="mgg">'+Array.from({length:9},(_,i)=>'<button class="'+(i===g.c?'on':'')+'" data-a="mgtap" data-x="'+i+'" aria-label="Políčko"></button>').join('')+'</div>')+'</div>';
+}
+const SYM = [['🍒',35],['🍋',30],['🔔',18],['⭐',12],['7',5]], SPAY = {'🍒':5,'🍋':8,'🔔':15,'⭐':30,'7':100};
+function slotSym(){ let r = Math.random()*100; for (const [s,w] of SYM){ if ((r-=w)<0) return s; } return '🍒'; }
+function slotH(){ const sl = U.slot || {r:['7','7','7']}; S.web = S.web||{};
+  return '<div class="kas"><div class="sloth"><b>AUTOMATY ŠŤASTIE</b><small>Len pre 18+ · hraj zodpovedne</small></div><div class="reels'+(sl.t && Date.now()-sl.t<900?' spin':'')+'">'+sl.r.map((x,i)=>'<div class="reel" style="animation-delay:'+(i*0.12)+'s"><span>'+x+'</span></div>').join('')+'</div>'
+    +'<div class="slres">'+(sl.w==null?'Zvoľ stávku a zatoč':sl.w>0?'Výhra '+eur(sl.w)+'!':'Nič tentokrát')+'</div>'
+    +'<div class="slbt">'+[1,5,20].map(b=>'<button data-a="kspin" data-x="'+b+'">Zatočiť za '+b+' €</button>').join('')+'</div>'
+    +'<p class="slpay">3× 🍒 ×5 · 3× 🍋 ×8 · 3× 🔔 ×15 · 3× ⭐ ×30 · 3× 7 ×100 · 2× 🍒 vráti stávku</p><p class="slnet">Za celý čas: <b class="'+((S.web.gamb||0)<0?'neg':'')+'">'+((S.web.gamb||0)>=0?'+':'−')+eur(Math.abs(S.web.gamb||0))+'</b> · automat v priemere vráti len 82 % stávok.</p></div>';
 }
 function appsH(pc, mine){ const ap = ['office','inst','bench','av','set']; return '<p class="mute">Programy nainštalované v tomto počítači.</p><div class="tiles">'+ap.map(k=>'<button class="tile" data-a="app" data-x="'+k+'">'+ico(k)+'<b>'+DA.find(a=>a[0]===k)[1]+'</b></button>').join('')+'</div>'; }
 // obrázky produktov
@@ -1265,6 +1302,15 @@ const A = {
   walkno(){ const w = S.walk, o = w && offerById(w.id); if (!o) return; o.state = 'dec'; w.end = 1; w.log.push({me:1,t:'Prepáčte, teraz to nestíham.'}); w.log.push({me:0,t:'Nevadí, dovidenia.'}); render(); },
   walkask(x){ walkAsk(+x); },
   walkx(){ S.walk = null; render(); },
+  mgstart(){ if (!act(15)) return; U.mg = {t0:Date.now(), sc:0, c:R(0,8)}; clearInterval(U.mgi);
+    U.mgi = setInterval(()=>{ const g = U.mg; if (!g){ clearInterval(U.mgi); return; } const left = 15-(Date.now()-g.t0)/1000; const e = document.getElementById('mgt'); if (e) e.textContent = Math.max(0,Math.ceil(left))+' s';
+      if (left<=0){ clearInterval(U.mgi); g.done = 1; S.web = S.web||{}; if (g.sc > (S.web.best||0)) S.web.best = g.sc; render(); } }, 200); render(); },
+  mgtap(x){ const g = U.mg; if (!g || g.done) return; if (+x===g.c){ g.sc++; let n; do n = R(0,8); while(n===g.c); g.c = n; } else g.sc = Math.max(0, g.sc-1); render(); },
+  mgend(){ U.mg = null; render(); },
+  kspin(b){ b = +b; if (S.money < b) return toast('Nemáš dosť peňazí.'); if (!act(2)) return; S.web = S.web||{};
+    const r = [slotSym(), slotSym(), slotSym()]; let w = 0;
+    if (r[0]===r[1] && r[1]===r[2]) w = b*SPAY[r[0]]; else if (r.filter(x=>x==='🍒').length===2) w = b;
+    S.money += w - b; S.web.gamb = (S.web.gamb||0) + w - b; U.slot = {r, w, t:Date.now()}; if (w>b) beep(SND.cash); render(); setTimeout(()=>{ if (U.slot && Date.now()-U.slot.t>=880) render(); }, 920); },
   bzd(x){ U.bzd = x ? +x : null; render(); },
   bzc(x){ U.bzc = x; render(); },
   fin(){ sheet(finH()); },
