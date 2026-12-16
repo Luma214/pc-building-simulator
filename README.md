@@ -146,6 +146,13 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - WinOS Update: mesačné kumulatívne aktualizácie, definície antivírusu, voliteľný ovládač grafiky, stiahnutie a inštalácia s priebehom, história; automatické aktualizácie v noci; inovácia na nový WinOS bez straty programov a hier
 - Systém bez záplat 3+ mesiace = väčšie riziko vírusov z warezu; zákaznícke PC prichádzajú často neaktualizované, s ich vlastnými fotkami a dokumentmi
 
+## Verzia 22 – Môj PC: prehľad a upgrade
+- Nová aplikácia Môj hardvér na ploche tvojho PC: všetky diely s obrázkom, parametrami a hodnotou, odhad 3D Marku
+- Výkon procesora a grafiky v porovnaní s ponukou obchodu, čo ťa v hrách brzdí, FPS v najnovších hrách
+- Odporúčané kompatibilné upgrady (grafika, procesor, RAM, disk, zdroj, chladič, monitor) s odhadom zisku výkonu a FPS, upozornenie na slabý zdroj či chladič, kúpa rovno do košíka
+- Nová platforma: procesor + doska + RAM (+ chladič) jedným ťuknutím do košíka
+- Diely zo skladu namontuješ priamo v aplikácii (starý diel ide na sklad), dosku a skrinku na stole v dielni
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad

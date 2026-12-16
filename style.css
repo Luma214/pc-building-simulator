@@ -963,3 +963,19 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 .tmg polyline{stroke-width:2}
 .tmbf{display:flex;justify-content:space-between;font-size:12px;color:#5c6878;margin-top:6px}.tmbf b{color:#16202e;font-size:15px;font-variant-numeric:tabular-nums}
 @container (min-width:600px){.tmperf{grid-template-columns:200px minmax(0,1fr)}.tmres{flex-direction:column;overflow:visible}.tmg{height:min(220px,45vh)}}
+
+/* ---------- verzia 22: Môj hardvér ---------- */
+.hw .hwperf{padding:8px 14px}
+.hwbar{padding:6px 0}.hwbar>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px;flex-wrap:wrap}.hwbar b{font-size:14px}.hwbar span{font-size:12px;color:#5c6878}.hwbar .sbar{margin:0}
+.hwlim{font-size:13px;background:#fff4e5;border-radius:8px;padding:8px 10px;margin:8px 0 6px;color:#6b3d00}
+.hwfps{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,38%) 36px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eef1f5;font-size:13px}.hwfps:last-child{border:0}
+.hwfps span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hwfps .sbar{margin:0;height:9px}.hwfps b{text-align:right;font-variant-numeric:tabular-nums}
+.hwp{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eef1f5}.hwp:last-child{border:0}
+.hwp>div:nth-child(2){flex:1;min-width:0}.hwp small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#7a8594;font-weight:700}
+.hwp b{display:block;font-size:14px;overflow-wrap:anywhere}.hwp span{font-size:12px;color:#5c6878}.hwp em{font-style:normal;font-weight:700;font-size:13px;flex:none}
+.hwp .shimg.sm.bk{opacity:.45;filter:grayscale(1)}
+.hwk{margin-top:2px}
+.hwgain{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#5c6878;margin:4px 0 6px}.hwgain .up{color:#127a46;font-weight:700;font-size:13px}.hwgain .bad{font-weight:600}
+.hwact{flex-wrap:wrap;margin-top:12px}
+.hwplat{padding:6px 14px 12px}
+.hwrec .pfoot{flex-wrap:wrap}.hwrec .pfoot .pr{flex:1 0 100%}
