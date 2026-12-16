@@ -551,3 +551,29 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 @container (max-width:420px){.pwrg{grid-template-columns:1fr}.shimg{width:84px}.srow>b{max-width:48%}}
 .task{z-index:150}.startm{z-index:160;animation:startin .24s cubic-bezier(.2,.9,.3,1.1);transform-origin:left bottom}@keyframes startin{from{opacity:0;transform:translateY(24px) scale(.96)}}
 .ico{border:0!important;box-shadow:none!important}
+
+/* ===== Verzia 16 – časť B: grafika ===== */
+/* 1) horná lišta */
+#top{background:linear-gradient(180deg,#0a0d12b8,#0a0d12e8),url(img/ui/lista.webp?v=1) center/cover #0b0e13;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid #ffffff1a;box-shadow:0 4px 16px #0007,inset 0 1px 0 #ffffff14;padding-bottom:9px}
+#top .tod{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff14}
+#top .tod svg{width:21px;height:21px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#top .tod.sun{background:radial-gradient(circle at 50% 40%,#ffcf4d40,#2a2411 70%)}#top .tod.sun svg{stroke:#ffd166;animation:sunrot 24s linear infinite}
+#top .tod.eve{background:radial-gradient(circle at 50% 70%,#ff7a1a55,#2a160c 70%)}#top .tod.eve svg{stroke:#ffa45c}
+#top .tod.moon{background:radial-gradient(circle at 60% 40%,#8fa8ff40,#141a2e 70%)}#top .tod.moon svg{fill:#c9d4ff;stroke:none}
+@keyframes sunrot{to{transform:rotate(360deg)}}
+#top .chip{border:1px solid #ffd16630;background:linear-gradient(180deg,#352c12,#211b0b)}
+#top button.m{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#133826,#0c2419);border:1px solid #3ccf8e44;box-shadow:inset 0 1px 0 #ffffff12}
+#top button.m svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#top button.m.neg{background:linear-gradient(180deg,#3a1219,#24090e);border-color:#ff546655}
+#top button.m.up{animation:mup .7s ease-out}#top button.m.dn{animation:mdn .7s ease-out}
+@keyframes mup{30%{transform:scale(1.08);box-shadow:0 0 18px #3ccf8e99}}
+@keyframes mdn{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px);box-shadow:0 0 16px #ff546688}}
+#top .slp{background:linear-gradient(180deg,#232b40,#161b29);border:1px solid #c9d4ff26}
+#top .dbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff10;pointer-events:none}
+#top .dbar i{display:block;height:100%;border-radius:0 3px 3px 0;transition:width .5s ease}
+#top .dbar.sun i{background:linear-gradient(90deg,#ffb347,#ffd166)}#top .dbar.eve i{background:linear-gradient(90deg,#ffd166,#ff7a1a,#c2185b)}#top .dbar.moon i{background:linear-gradient(90deg,#ff7a1a,#5b6cff,#8fa8ff)}
+.mfx{position:fixed;z-index:40;transform:translateX(-50%);font:700 16px 'Chakra Petch',Inter,sans-serif;pointer-events:none;white-space:nowrap;text-shadow:0 2px 8px #000;animation:mfx 1.4s cubic-bezier(.2,.8,.3,1) forwards}
+.mfx.up{color:#3ccf8e}.mfx.dn{color:#ff5466}
+@keyframes mfx{0%{opacity:0;transform:translate(-50%,-8px) scale(.7)}15%{opacity:1;transform:translate(-50%,4px) scale(1.15)}30%{transform:translate(-50%,6px) scale(1)}100%{opacity:0;transform:translate(-50%,34px)}}
+@media (max-width:400px){#top .tod{width:30px;height:30px}#top .tod svg{width:18px;height:18px}#top button.m svg{display:none}}
+@media (orientation:landscape) and (max-height:540px){#top{padding-bottom:6px}#top .tod{width:28px;height:28px}#top .tod svg{width:17px;height:17px}}

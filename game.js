@@ -385,8 +385,18 @@ function sceneH(id, t, sub, chips){
   return '<div class="scene sc-'+id+(img?' img':'')+'"'+(img?' style="background-image:linear-gradient(180deg,#0000 30%,#000c),url('+img+')"':'')+'><div class="scx"><span class="scico">'+RI[id]+'</span><div><h2>'+t+'</h2><p>'+sub+'</p></div></div>'+(chips&&chips.length?'<div class="scch">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div>':'')+'</div>';
 }
 
+const TOD = {sun:SV('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'), eve:SV('<path d="M7 15.5a5 5 0 0 1 10 0"/><path d="M3 15.5h18M6 19h12M12 4.5v3M5.2 8.2l1.9 1.9M18.8 8.2l-1.9 1.9"/>'), moon:SV('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>')};
+const WALLET = SV('<path d="M4 7.5V6a2 2 0 0 1 2-2h11v3.5"/><rect x="3" y="7.5" width="18" height="13" rx="2.5"/><path d="M21 12h-4.5a2 2 0 0 0 0 4H21"/><circle cx="16.8" cy="14" r=".6"/>');
+function todK(){ const h = S.min/60; return h>=20 || h<6 ? 'moon' : h>=17 ? 'eve' : 'sun'; }
+function moneyFx(diff){ if (typeof document==='undefined' || !diff) return; const b = document.querySelector('#top .m'); if (!b) return;
+  b.classList.remove('up','dn'); void b.offsetWidth; b.classList.add(diff>0?'up':'dn');
+  const r = b.getBoundingClientRect(), e = document.createElement('div'); e.className = 'mfx '+(diff>0?'up':'dn'); e.textContent = (diff>0?'+':'−')+eur(Math.abs(diff));
+  e.style.left = (r.left + r.width/2)+'px'; e.style.top = (r.bottom - 6)+'px'; document.body.appendChild(e); setTimeout(()=>e.remove(), 1500); }
 function top(){
-  $('#top').innerHTML = '<div class="tl"><b>'+DAYS[date().getDay()]+' '+dstr()+'</b><span class="clk">'+tstr()+'</span></div><span class="sp"></span><span class="chip rep" title="Reputácia">'+RI.star+S.rep+'</span><button class="m'+(S.money<0?' neg':'')+'" data-a="fin">'+eur(S.money)+'</button><button class="slp" data-a="sleepmenu" aria-label="Spať">'+RI.moon+'</button>';
+  const k = todK(), pct = Math.max(0, Math.min(100, (S.min-360)/(23*60-360)*100));
+  $('#top').innerHTML = '<span class="tod '+k+'" title="'+({sun:'Deň',eve:'Večer',moon:'Noc'}[k])+'">'+TOD[k]+'</span><div class="tl"><b>'+DAYS[date().getDay()]+' '+dstr()+'</b><span class="clk">'+tstr()+'</span></div><span class="sp"></span><span class="chip rep" title="Reputácia">'+RI.star+S.rep+'</span><button class="m'+(S.money<0?' neg':'')+'" data-a="fin" aria-label="Financie">'+WALLET+'<span>'+eur(S.money)+'</span></button><button class="slp" data-a="sleepmenu" aria-label="Spať">'+RI.moon+'</button><i class="dbar '+k+'" aria-hidden="true"><i style="width:'+pct.toFixed(1)+'%"></i></i>';
+  if (U.lastMoney!=null && U.lastMoney!==S.money){ const d = Math.round(S.money - U.lastMoney); if (d) setTimeout(()=>moneyFx(d), 0); }
+  U.lastMoney = S.money;
   const badge = {moj: unreadMail()+unreadChat(), zakazky: S.jobs.length};
   $('#tabs').innerHTML = TABS.map(([v,n])=>'<button class="'+(U.v===v||(v==='dielna'&&U.v==='bench')||(v==='moj'&&U.v==='screen')?'on':'')+'" data-a="tab" data-x="'+v+'"><i>'+RI[v]+'</i><span>'+n+'</span>'+(badge[v]?'<span class="dot">'+badge[v]+'</span>':'')+'</button>').join('');
 }
