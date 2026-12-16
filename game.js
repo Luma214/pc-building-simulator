@@ -681,7 +681,10 @@ function deskH(pc, mine){
 }
 function mobile(){ return '<h3 style="margin-top:14px">Mobil</h3><div class="card"><div class="row"><button data-a="mob" data-x="mail">Pošta'+(unreadMail()?' ('+unreadMail()+')':'')+'</button><button data-a="mob" data-x="chat">Správy'+(unreadChat()?' ('+unreadChat()+')':'')+'</button><button data-a="mob" data-x="shop">E-shop</button></div></div>'+(U.mob?'<div class="card" style="background:#f3f5f8;color:#16202e">'+appH(U.mob, null, true)+'</div>':''); }
 
-function appH(app, pc, mine){
+const WBAN = {shop:['komponenty','Komponenty.sk','Diely a náradie pre servis · doručenie do rána'], bazar:['bazar','Bazár.sk','Kúp a predaj použité veci'], tub:['videotub','VideoTub','Tvoj kanál, videá a živé vysielanie'], bank:['banka','Banka24','Internetbanking · bezpečne a rýchlo'], crypto:['krypto','KryptoBurza','BitMinca a EterKoin – obchoduj 24/7']};
+function appH(app, pc, mine){ const h = appH0(app, pc, mine), b = WBAN[app];
+  return b ? '<div class="wban w-'+app+'" style="background-image:linear-gradient(90deg,#000b,#0004 55%,#0000),url(img/web/'+b[0]+'.webp?v=1)"><div><b>'+b[1]+'</b><span>'+b[2]+'</span></div></div>'+h : h; }
+function appH0(app, pc, mine){
   if (app==='web') return webH(pc, mine);
   if (app==='apps') return appsH(pc, mine);
   if (app==='set') return setH(pc, mine);
@@ -876,10 +879,14 @@ function bazarH(){
   const st = S.pcs.filter(p=>p.own==='stock');
   return bzBuyH() + '<h3>Bazár – tvoje inzeráty</h3><p class="mute">Poskladaj PC v dielni (Nová zostava), nainštaluj systém a daj ho na predaj. Kupec sa ozve väčšinou do pár dní.</p>'+(st.length ? '<div class="list">'+st.map(p=>'<div class="it"><div class="thumb">'+(p.case?prodImg(dd(p.case)):'')+'</div><div><b>'+esc(p.nm)+'</b><br><span class="mute">Hodnota dielov '+eur(pcValue(p))+(p.sale?' · inzerát za '+eur(p.sale):' · nie je v predaji')+'</span></div></div>').join('')+'</div>' : '<p>Nemáš žiadne zostavy.</p>');
 }
-function gameCov(g){ return '<div class="gcov" style="background:linear-gradient(160deg,hsl('+(g.id.length*47%360)+',50%,38%),hsl('+((g.id.length*47+40)%360)+',55%,16%))"><span>'+esc(g.n)+'</span></div>'; }
+const GCOV = {strelec16:'vojna', strelec:'vojna', vojna:'vojna', mafia:'mesto', mesto:'mesto', rally:'zavody', cesta:'zavody', fm10:'futbal', futbal:'futbal', farma:'farma', kocky:'rytier', horor:'horor'};
+const GGEN = {vojna:'Akcia · strieľačka', mesto:'Akcia · otvorený svet', zavody:'Preteky', futbal:'Šport', farma:'Simulátor', rytier:'Dobrodružstvo', horor:'Horor'};
+function gameCov(g){ const c = GCOV[g.id];
+  return '<div class="gcov'+(c?' img':' cards')+'" style="background:'+(c ? 'url(img/games/'+c+'.webp?v=1) center/cover' : 'radial-gradient(circle at 30% 25%,#2e8b57,#0f3d24 75%)')+'">'+(c?'':'<i class="cd a">A♠</i><i class="cd b">K♥</i>')+'<span>'+esc(g.n)+'</span></div>'; }
+const gGenre = g => GGEN[GCOV[g.id]] || 'Kartová hra';
 function parnikH(pc){
   const d = osDisk(pc), has = d.games||{}, L = GM.filter(g=>g.y<=date().getFullYear()), own = L.filter(g=>has[g.id]).length;
-  return '<div class="pk"><div class="pkh"><b>PARNÍK</b><nav><span class="on">OBCHOD</span><span>KNIŽNICA · '+own+'</span></nav></div><div class="pknet">'+SV('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>')+'Internet '+NET[S.net][0]+' Mbps (~'+(NET[S.net][0]/8*0.92).toFixed(1)+' MB/s) · sťahuje sa, kým plynie čas – aj v noci</div><div class="pkl">'+L.map(g=>'<div class="pkg'+(has[g.id]?' own':'')+'">'+gameCov(g)+'<div class="pki"><b>'+esc(g.n)+'</b><span class="pkm">'+g.gb+' GB · '+g.y+(has[g.id]?' · <em>v knižnici</em>':'')+'</span>'+(S.dl[g.id]!=null?'<div class="pkdl"><i style="width:'+Math.floor(S.dl[g.id]/g.gb*100)+'%"></i></div><span class="pkm">Sťahuje sa '+S.dl[g.id].toFixed(1)+' / '+g.gb+' GB</span>':'')
+  return '<div class="pk"><div class="pkh"><b>PARNÍK</b><nav><span class="on">OBCHOD</span><span>KNIŽNICA · '+own+'</span></nav></div><div class="pknet">'+SV('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>')+'Internet '+NET[S.net][0]+' Mbps (~'+(NET[S.net][0]/8*0.92).toFixed(1)+' MB/s) · sťahuje sa, kým plynie čas – aj v noci</div><div class="pkl">'+L.map(g=>'<div class="pkg'+(has[g.id]?' own':'')+'">'+gameCov(g)+'<div class="pki"><b>'+esc(g.n)+'</b><span class="pkg2">'+gGenre(g)+'</span><span class="pkm">'+g.gb+' GB · '+g.y+(has[g.id]?' · <em>v knižnici</em>':'')+'</span>'+(S.dl[g.id]!=null?'<div class="pkdl"><i style="width:'+Math.floor(S.dl[g.id]/g.gb*100)+'%"></i></div><span class="pkm">Sťahuje sa '+S.dl[g.id].toFixed(1)+' / '+g.gb+' GB</span>':'')
     +'<div class="pkb">'+(has[g.id] ? '<button class="play" data-a="play" data-x="'+g.id+'">▶ Hrať</button>' : S.dl[g.id]!=null ? '<button data-a="dlwait" data-x="'+g.id+'">Počkať</button>' : '<button class="buy" data-a="buyg" data-x="'+g.id+'">'+eur(g.pr)+'</button><button class="wz" data-a="warez" data-x="'+g.id+'">Zadarmo z warezu</button>')+'</div></div></div>').join('')+'</div></div>';
 }
 
@@ -1307,7 +1314,7 @@ const A = {
   dlwait(id){ const g = GM.find(x=>x.id==id); const gbMin = NET[S.net][0]/8/1024*60; const m = Math.max(1, Math.ceil((g.gb - S.dl[id])/gbMin)); const mm = Math.min(m, 23*60 - S.min); if (mm < 1) return toast('Je neskoro, sťahovanie pobeží cez noc.'); const st = S.dl[id];
     runTask({title:'Sťahovanie: '+g.n, min:mm, line:p=>{ const v = Math.min(g.gb, st + gbMin*mm*p); return v.toFixed(1)+' / '+g.gb+' GB  ·  '+(NET[S.net][0]/8*0.92).toFixed(1)+' MB/s'; }, done:()=>{}}); },
   play(id){ const g = GM.find(x=>x.id==id); const pc = myPc(); const f = fps(pc,g,true);
-    runTask({title:'Hráš: '+g.n, min:60, line:p=>'FPS: '+Math.max(1,Math.round(f*(0.85+Math.random()*0.3)))+'  ·  '+Math.floor(p*60)+' min', done:()=>sheet('<h3>'+g.n+'</h3><p>Hodinu si si zahral.</p><p>Priemer: <b>'+f+' FPS</b> '+(f<30?'– seká sa to, PC na túto hru nestačí.':f<60?'– hrateľné.':'– plynulé!')+'</p><button data-a="close">OK</button>')}); }
+    runTask({title:'Hráš: '+g.n, min:60, line:p=>'FPS: '+Math.max(1,Math.round(f*(0.85+Math.random()*0.3)))+'  ·  '+Math.floor(p*60)+' min', done:()=>sheet('<div class="pk playres">'+gameCov(g)+'<div><h3>'+g.n+'</h3><span class="pkg2">'+gGenre(g)+'</span></div></div><p>Hodinu si si zahral.</p><p>Priemer: <b>'+f+' FPS</b> '+(f<30?'– seká sa to, PC na túto hru nestačí.':f<60?'– hrateľné.':'– plynulé!')+'</p><button data-a="close">OK</button>')}); }
 };
 function curPc(){ return U.v==='moj' ? myPc() : pcById(U.pc); }
 function spaceOk(g){ const pc = myPc(), d = osDisk(pc); const used = usedGb(d) + Object.keys(S.dl).reduce((a,id)=>a+GM.find(x=>x.id==id).gb,0); return used + g.gb <= pc.disk.filter(x=>!x.b).reduce((a,x)=>a+dd(x).gb,0); }

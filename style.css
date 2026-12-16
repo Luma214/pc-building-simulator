@@ -712,3 +712,18 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 .jfee{font:700 17px 'Chakra Petch',Inter,sans-serif;color:var(--ok);flex:none}
 .jtx{margin:0 0 6px;padding:10px 12px;background:#0006;border-radius:12px 12px 12px 4px;border:1px solid #ffffff0f;font-size:14px}
 .chh .ava{box-shadow:none}
+/* 5) bannery webov a obaly hier */
+.wban{position:relative;height:118px;border-radius:14px;background-size:cover;background-position:center;margin:0 0 12px;display:flex;align-items:flex-end;overflow:hidden;box-shadow:0 6px 18px #0003}
+.wban>div{padding:12px 14px;color:#fff;text-shadow:0 2px 8px #000a}
+.wban b{display:block;font:700 22px/1.1 'Chakra Petch',Inter,sans-serif;letter-spacing:.3px}
+.wban span{font-size:12.5px;opacity:.92}
+.w-shop b{color:#ff8a2a}.w-tub b{color:#ff5a5a}.w-crypto b{color:#ffc24a}.w-bazar b{color:#ffd166}.w-bank b{color:#7fd3ff}
+.wban ~ .shead b{display:none}
+@container (min-width:600px){.wban{height:160px}.wban b{font-size:28px}}
+.pk .gcov.img span{background:linear-gradient(180deg,#0000,#000d)}
+.gcov.cards{position:relative}
+.gcov .cd{position:absolute;width:30px;height:42px;border-radius:4px;background:#fff;color:#111;font:800 11px Inter,sans-serif;font-style:normal;display:flex;align-items:flex-start;justify-content:flex-start;padding:3px;box-shadow:0 2px 6px #0007}
+.gcov .cd.a{left:14px;top:14px;transform:rotate(-12deg)}.gcov .cd.b{left:32px;top:18px;transform:rotate(10deg);color:#c62828}
+.pkg2{font-size:11px;font-weight:700;color:#66c0f4;letter-spacing:.3px;text-transform:uppercase}
+.pk.playres{display:flex;gap:14px;align-items:center;background:none;min-height:0;margin-bottom:6px}
+.pk.playres h3{margin:0 0 4px;color:var(--ink)}
