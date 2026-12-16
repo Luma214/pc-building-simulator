@@ -96,6 +96,17 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - procesory, RAM, HDD, SSD a NVMe sú realisticky nakreslené v kóde s názvom, kapacitou a typom
 - obrázky v e-shope Komponenty.sk, v sklade (pokazené diely prečiarknuté) a na bazári
 
+## Verzia 14 – Dizajn 2.0: realistický pracovný stôl
+- skrinka na stole je fotka otvorenej skrinky (img/case_open.webp), diely sú na reálnych miestach
+- základná doska ako fotka podľa formátu (ATX, mATX, ITX), procesor, RAM, chladič (boxový, vežový, vodník s hadicami a radiátorom), grafika, zdroj a disky kreslené realisticky
+- animácie: diel pri montáži priletí na svoje miesto (doska zľava, grafika a zdroj sprava, RAM zhora, chladič zhora s dopadom), pri demontáži odletí
+- prázdne miesta pulzujú s nápisom, pokazený diel (po POST karte) bliká načerveno
+- pri zapnutí sa roztočia ventilátory a rozsvieti RGB (RAM, grafika, vodník), potom sa PC spustí
+- realistický prach, ktorý pri čistení odfúkne, pasta sa nanesie s animáciou
+- montáž po krokoch ako herná obrazovka: obrázok dielu, ukazovateľ krokov, ikony, animácia správneho kroku, zatrasenie pri chybe
+- na šírku dva stĺpce: skrinka vľavo, ovládanie vpravo
+- béžová skrinka má svetlý odtieň
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
