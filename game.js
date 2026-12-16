@@ -587,6 +587,7 @@ function partInfo(d){
   if (d.k==='mon') x = s('Uhlopriečka',d.inch)+s('Rozlíšenie',d.res)+s('Obnovovacia frekv.',d.hz+' Hz');
   return '<dl class="stat">'+s('Vydané',(d.m?d.m+'/':'')+d.y)+x+'</dl>';
 }
+function ramSwapOk(pc, p){ const mb = pc && pc.mobo && dd(pc.mobo), d = dd(p); return !!(mb && p.k==='ram' && !p.b && pc.ram.length && d.type===mb.ram && d.mods<=mb.slots && ramMods(pc)+d.mods > mb.slots); }
 function slotSheet(k){
   const pc = pcById(U.pc); let h = '<h3>'+KN[k]+'</h3>';
   const cur = k==='ram'||k==='disk' ? pc[k] : pc[k] ? [pc[k]] : [];
@@ -594,7 +595,7 @@ function slotSheet(k){
     +(k==='psu'&&S.tools.tester?'<p>Tester zdrojov: <b>'+(p.b?'zdroj je mŕtvy':'zdroj je v poriadku')+'</b></p>':'')
     +'<button data-a="rm" data-x="'+k+'" data-y="'+p.u+'">Vybrať</button></div>'; }
   const inv = S.inv.filter(p=>p.k===k);
-  if (inv.length){ h += '<p class="mute">Zo skladu:</p><div class="list">'+inv.map(p=>{ const c = compat(pc,p); return '<div class="it"><div><b>'+esc(dd(p).n)+'</b>'+(p.b?' <span class="tag b">pokazený</span>':'')+'<br><span class="mute">'+esc(c||'Pasuje')+'</span></div><button '+(c?'disabled':'class="p"')+' data-a="ins" data-y="'+p.u+'">Vložiť</button></div>'; }).join('')+'</div>'; }
+  if (inv.length){ h += '<p class="mute">Zo skladu:</p><div class="list">'+inv.map(p=>{ const c = compat(pc,p); return '<div class="it"><div><b>'+esc(dd(p).n)+'</b>'+(p.b?' <span class="tag b">pokazený</span>':'')+'<br><span class="mute">'+esc(ramSwapOk(pc,p)?'Nezmestí sa k súčasnej – vymeň ju':c||'Pasuje')+'</span></div>'+(ramSwapOk(pc,p)?'<button class="p" data-a="ramswap" data-y="'+p.u+'">Vymeniť</button>':'<button '+(c?'disabled':'class="p"')+' data-a="ins" data-y="'+p.u+'">Vložiť</button>')+'</div>'; }).join('')+'</div>'; }
   else if (!cur.length || k==='ram' || k==='disk') h += '<p class="mute">V sklade nemáš žiadny diel tohto typu. Objednaj ho v E-shope na svojom PC.</p>';
   sheet(h+'<button data-a="close">Zavrieť</button>');
 }
@@ -1827,6 +1828,10 @@ const A = {
     runTask({title:'Hráš: '+g.n, min:60, line:p=>'FPS: '+Math.max(1,Math.round(f*(0.85+Math.random()*0.3)))+'  ·  '+Math.floor(p*60)+' min', done:()=>sheet('<div class="pk playres">'+gameCov(g)+'<div><h3>'+g.n+'</h3><span class="pkg2">'+gGenre(g)+'</span></div></div><p>Hodinu si si zahral.</p><p>Priemer: <b>'+f+' FPS</b> '+(f<30?'– seká sa to, PC na túto hru nestačí.':f<60?'– hrateľné.':'– plynulé!')+'</p><button data-a="close">OK</button>')}); }
 };
 A.sell = () => A.pcsale(U.pc);
+if (A.ramswap) throw new Error('Akcia už existuje: ramswap');
+A.ramswap = (_, u) => { const pc = pcById(U.pc), p = S.inv.find(x=>x.u==u); if (!pc || !p || !ramSwapOk(pc, p)) return;
+  if (!act(SLOT_MIN.ram, 'tool')) return; const old = pc.ram; pc.ram = []; S.inv.push(...old); closeSheet();
+  toast('Vybraté: '+old.map(x=>dd(x).n).join(', ')+' – teraz vlož novú RAM.'); asmStart('in', 'ram', p.u); render(); };
 for (const k in SPA){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = SPA[k]; }
 for (const k in HWA){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = HWA[k]; }
 for (const k in OSA){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = OSA[k]; }
