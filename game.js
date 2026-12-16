@@ -309,7 +309,7 @@ function dayStep(L, last){
   for (const j of S.jobs) if (j.wait && j.arr<=S.day){ S.pcs.push(j.wait); delete j.wait; L.push(j.cust+' priniesol počítač.'); }
   for (const j of [...S.jobs]) if (j.due < S.day){ const pc = pcById(j.pc); S.pcs = S.pcs.filter(p=>p!==pc); S.jobs = S.jobs.filter(x=>x!==j); S.rep -= 3; S.cust[j.cust].bad++; L.push(j.cust+' si odniesol nedokončený počítač (termín vypršal). Reputácia −3.'); }
   S.offers = S.offers.filter(o=>o.exp >= S.day - (o.state?10:0)); S.mail = S.mail.slice(0,80);
-  for (const pc of S.pcs) if (pc.own==='stock' && pc.sale && Math.random()<(S.biz&&S.biz.shop&&S.biz.emp.predavac?0.75:0.45)){ const p = pc.sale; S.stats.sold = (S.stats.sold||0)+1; S.money += p; S.stats.earned += p; S.pcs = S.pcs.filter(x=>x!==pc); L.push('Na Bazári si predal '+pc.nm+' za '+eur(p)+'.'); }
+  for (const pc of [...S.pcs]) if (pc.own==='stock' && pc.sale && Math.random()<saleCh(pc, pc.sale, pc.ch||defCh())){ const ch = chOk(pc.ch) ? pc.ch : defCh(), p = pc.sale - (ch==='esh'?12:0); S.stats.sold = (S.stats.sold||0)+1; S.money += p; S.stats.earned += p; S.pcs = S.pcs.filter(x=>x!==pc); L.push((ch==='shop'?'V predajni':ch==='esh'?'Cez e-shop':'Na Bazári')+' si predal '+pc.nm+' za '+eur(pc.sale)+(ch==='esh'?' (doprava 12 €)':'')+'.'); }
   const d = myDisk(); if (d && d.vir){ const loss = Math.min(40, d.vir*3); S.money -= loss; L.push('Vírus v tvojom PC ti spôsobil škodu '+eur(loss)+'. Spusti antivírus!'); }
   if (date().getMonth() !== oldM){ const c = 200 + NET[S.net][1]; S.money -= c; L.push('Nový mesiac: nájom dielne a internet '+eur(c)+'.'); mail('Správca budovy','Nájom za '+(date().getMonth()+1)+'. mesiac','Strhli sme vám nájom 200 € a internet '+NET[S.net][1]+' €.'); }
   nightly(L, date().getMonth() !== oldM); genBz(); eshopSales(L);
@@ -434,9 +434,9 @@ function _render(){
 // ---------- pohľady ----------
 function pcCard(pc){
   const j = S.jobs.find(x=>x.pc==pc.id); const r = boot(pc);
-  return '<div class="card"><h3>'+esc(pc.nm)+'</h3><p class="mute">'+(pc.own==='me'?'Tvoj počítač':pc.own==='stock'?'Na predaj'+(pc.sale?' za '+eur(pc.sale):''):'Zákazka · termín '+dstr(j?j.due:S.day))+'</p>'
+  return '<div class="card"><h3>'+esc(pc.nm)+'</h3><p class="mute">'+(pc.own==='me'?'Tvoj počítač':pc.own==='stock'?(pc.sale?'Na predaj za '+eur(pc.sale)+' · '+CHN[chOk(pc.ch)?pc.ch:defCh()]:'Zostava na predaj – zatiaľ nevystavená'):'Zákazka · termín '+dstr(j?j.due:S.day))+'</p>'
     +'<p class="mute">'+(pc.cpu?esc(dd(pc.cpu).n):'bez procesora')+' · '+(pc.gpu?esc(dd(pc.gpu).n):'bez grafiky')+'</p>'
-    +'<div class="row"><button class="p" data-a="bench" data-x="'+pc.id+'">Na stôl</button>'+(r.st==='desk'?'<span class="tag ok">funguje</span>':'<span class="tag b">nefunguje</span>')+'</div></div>';
+    +'<div class="row"><button class="p" data-a="bench" data-x="'+pc.id+'">Na stôl</button>'+(pc.own==='stock'&&r.st==='desk'?'<button data-a="pcsale" data-x="'+pc.id+'">'+(pc.sale?'Cena':'Predať')+'</button>':'')+(r.st==='desk'?'<span class="tag ok">funguje</span>':'<span class="tag b">nefunguje</span>')+'</div></div>';
 }
 const WK = {virus:'Pomalý počítač plný vírusov', os:'Nespúšťa sa systém', dust:'Prehrieva sa a vypína', broken:'Pokazený diel', apps:'Inštalácia programov', upg:'Vylepšenie počítača', build:'Nový počítač na mieru'};
 function walkH(){ const w = S.walk; if (!w) return ''; const o = offerById(w.id); if (!o) return '';
@@ -560,7 +560,7 @@ function vBench(){ setTimeout(()=>{ U.pop = null; U.dusted = 0; }, 0);
   h += '<div class="bstat"><span class="'+(pc.paste||!pc.cpu?'':'warn')+'">Pasta: '+(pc.paste?'nanesená':'chýba')+'</span><span class="'+(pc.dust>40?'warn':'')+'">Prach '+pc.dust+' %</span><span class="'+(ok?'':'warn')+'">Odber ~'+pw+' W'+(pc.psu?' / '+dd(pc.psu).w+' W':'')+'</span>'+(t?'<span>CPU ~'+t.cpu+' °C</span>':'')+'</div>';
   h += '<div class="bacts"><button class="p" data-a="power">'+SV('<path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/>')+'Zapnúť</button><button data-a="clean">'+SV('<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/>')+'Vyčistiť prach</button><button data-a="paste">'+SV('<path d="M7 3h10v6l-3 3v8h-4v-8L7 9z"/>')+'Naniesť pastu</button>';
   if (j) h += '<button class="g" data-a="hand" data-x="'+j.id+'">'+SV('<path d="M5 12l5 5L20 7"/>')+'Odovzdať</button><button class="r" data-a="giveup" data-x="'+j.id+'">'+SV('<path d="M6 6l12 12M18 6L6 18"/>')+'Vzdať</button>';
-  if (pc.own==='stock') h += '<button class="g" data-a="sell">'+SV('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/>')+(pc.sale?'Zrušiť predaj':'Dať na Bazár')+'</button>';
+  if (pc.own==='stock') h += '<button class="g" data-a="sell">'+SV('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/>')+(pc.sale?'Na predaj za '+eur(pc.sale)+' – upraviť':'Dať na predaj')+'</button>';
   return h + '</div><p class="mute" style="text-align:center;margin-top:8px">Ťukni na diel alebo prázdne miesto v skrinke.</p></div></div>';
 }
 const HINT = {
@@ -1031,16 +1031,17 @@ function firmaH(){
   const b = biz(); let h = '<p class="mute">Ako rastie reputácia, môžeš rozšíriť dielňu na firmu. Mzdy a nájmy sa platia 1. v mesiaci.</p>';
   h += '<div class="card"><b>Kamenná predajňa</b><p class="mute">Predaj PC a dielov okoloidúcim. Otvorenie 3 000 €, nájom 350 €/mes. Potrebná reputácia 10.</p>'+(b.shop?'<span class="tag ok">otvorená</span>':'<button '+(S.rep>=10?'':'disabled')+' data-a="open" data-x="shop">Otvoriť predajňu</button>')+'</div>';
   h += '<div class="card"><b>E-shop</b><p class="mute">Predaj cez internet po celom Slovensku. Spustenie 900 €, hosting 30 €/mes. Potrebná reputácia 6.</p>'+(b.esh?'<span class="tag ok">beží</span>':'<button '+(S.rep>=6?'':'disabled')+' data-a="open" data-x="esh">Spustiť e-shop</button>')+'</div>';
-  h += '<h3>Zamestnanci</h3>'+Object.keys(EMP).map(k=>'<div class="card"><b>'+EMP[k][0]+'</b> – '+eur(EMP[k][1])+'/mes.<p class="mute">'+EMP[k][2]+'</p>'+(b.emp[k]?'<button style="background:#c0392b" data-a="fire" data-x="'+k+'">Prepustiť</button>':'<button '+((b.shop||b.esh)?'':'disabled')+' data-a="hire" data-x="'+k+'">Zamestnať</button>')+'</div>').join('');
+  h += '<h3>Zamestnanci</h3>'+Object.keys(EMP).map(k=>'<div class="card"><b>'+EMP[k][0]+'</b> – '+eur(EMP[k][1])+'/mes.<p class="mute">'+EMP[k][2]+'</p>'+(b.emp[k]?'<button style="background:#c0392b" data-a="fire" data-x="'+k+'">Prepustiť</button>':'<button '+(empOk(k)?'':'disabled')+' data-a="hire" data-x="'+k+'">Zamestnať</button>'+(EMP2[k]&&!empOk(k)?'<span class="mute"> potrebná reputácia 4</span>':''))+'</div>').join('');
   if (b.esh){ const ls = S.inv.filter(p=>p.list); h += '<h3>Tovar v tvojom e-shope</h3>'+(ls.length?'<div class="list">'+ls.map(p=>'<div class="it"><div>'+esc(dd(p).n)+'</div><b>'+eur(p.list)+'</b></div>').join('')+'</div>':'<p class="mute">Nič nie je vystavené. V Sklade pri diele ťukni „Do e-shopu“.</p>'); }
   if (b.last) h += '<h3>Včerajší deň firmy</h3><p>'+esc(b.last)+'</p>';
-  return h;
+  return h + staffH();
 }
 function nightly(L, newMonth){
   const b = biz(), y = yt(); cryptoDay(); osNightly(L);
   if (b.emp.technik){ let n = 0; for (const j of [...S.jobs]){ if (n>=2) break; const pc = pcById(j.pc); if (!pc || !['virus','os','apps','dust'].includes(j.type)) continue;
       const d = pc.disk.find(x=>!x.b); if (j.type==='os' || !d.os){ d.os = osName(); d.apps = {}; d.drv = pc.gpu?pc.gpu.i:null; } d.vir = 0; if (j.type==='apps') { d.apps = d.apps||{}; for (const a of j.need||[]) if (a==='drv') d.drv = pc.gpu.i; else d.apps[a]=1; } pc.dust = 0; pc.paste = 1;
       const pay = j.fee + j.parts; S.money += pay; S.stats.earned += pay; S.stats.done++; S.rep += 1; S.cust[j.cust].ok++; S.pcs = S.pcs.filter(x=>x!==pc); S.jobs = S.jobs.filter(x=>x!==j); n++; L.push('Technik vybavil zákazku pre '+j.cust+' (+'+eur(pay)+').'); } }
+  staffNightly(L);
   if (Math.random() < 0.03){ const inShop = S.pcs.filter(p=>p.psu && !p.psu.b && p.own!=='me'); if (S.tools.prepat) L.push('V noci bol výpadok prúdu, ale prepäťová ochrana všetko ustála.'); else if (inShop.length){ const v = pick(inShop); v.psu.b = 1; L.push('V noci bol výpadok prúdu! V počítači '+v.nm+' odišiel zdroj. Kúp si prepäťovú ochranu.'); } }
   // videá
   let vv = 0; for (const v of y.vids){ const ag = S.day - v.d; const n = v.q * (40 + y.subs*0.25) * Math.max(0.03, 1/(1+ag*0.6)) * (0.6+Math.random()*0.8); v.v += n; vv += n; }
@@ -1561,6 +1562,127 @@ const HWA = {
     render(); }
 };
 
+// ---------- verzia 23: predaj PC a zamestnanci ----------
+const CHN = {bazar:'Bazár.sk', shop:'Kamenná predajňa', esh:'Tvoj e-shop'};
+const fairP = pc => Math.round(pcValue(pc)*1.18 + 40);
+const defCh = () => { const b = biz(); return b.shop && b.emp.predavac ? 'shop' : 'bazar'; };
+function chOk(ch){ const b = biz(); return ch==='bazar' || (ch==='shop' && b.shop) || (ch==='esh' && b.esh); }
+function saleCh(pc, pr, ch){ const b = biz(); ch = chOk(ch) ? ch : 'bazar';
+  const base = ch==='shop' ? (b.emp.predavac ? 0.72 : 0) : ch==='esh' ? (b.emp.spravca ? 0.55 : 0.32) : 0.45, tol = {bazar:1, shop:1.12, esh:1.06}[ch];
+  const f = pr / Math.max(1, fairP(pc)) / tol; let c = f <= 1 ? base*(1 + (1-f)*2.4) : base*Math.max(0, 1 - (f-1)*2.3);
+  return Math.max(0, Math.min(0.97, c * (1 + Math.min(0.3, Math.max(0, S.rep)/100)))); }
+function sellSheet(id){ const pc = pcById(id); if (!pc) return; const b = biz(), fair = fairP(pc), v = pcValue(pc);
+  U.sp = U.sp && U.sp.id===pc.id ? U.sp : {id:pc.id, pr:pc.sale || fair, ch:pc.ch && chOk(pc.ch) ? pc.ch : defCh()}; const sp = U.sp;
+  const opts = [-15,-5,0,10,20,35,50].map(x=>Math.round(fair*(1+x/100)/5)*5);
+  const chs = ['bazar','shop','esh'].map(k=>{ const ok = chOk(k), c = ok ? saleCh(pc, sp.pr, k) : 0;
+    return '<button class="spch'+(sp.ch===k?' on':'')+'" data-a="spch" data-x="'+k+'"'+(ok?'':' disabled')+'><b>'+CHN[k]+'</b><span>'+(!ok?(k==='shop'?'otvor predajňu (rep. 10)':'spusti e-shop (rep. 6)'):k==='shop'&&!b.emp.predavac?'chýba predavač':'šanca predaja '+Math.round(c*100)+' % denne')+(k==='esh'&&ok?' · doprava −12 €':'')+'</span></button>'; }).join('');
+  const prof = sp.pr - v - (sp.ch==='esh'?12:0);
+  sheet('<h3>'+(pc.sale?'Upraviť predaj':'Dať na predaj')+': '+esc(pc.nm)+'</h3><p class="mute">Diely v obchode stoja '+eur(v)+'. Bežná cena hotovej zostavy je okolo '+eur(fair)+'. Vyššia cena = väčší zisk, ale predá sa pomalšie.</p>'
+    +'<div class="sppr"><button data-a="spp" data-x="-10">−10</button><b>'+eur(sp.pr)+'</b><button data-a="spp" data-x="10">+10</button></div>'
+    +'<div class="spopts">'+opts.map(x=>'<button class="'+(x===sp.pr?'on':'')+'" data-a="spp" data-x="='+x+'">'+eur(x)+'<small>'+(x===Math.round(fair/5)*5?'bežná':(x>fair?'+':'')+Math.round((x/fair-1)*100)+' %')+'</small></button>').join('')+'</div>'
+    +'<p class="spprof">Zisk oproti dielom: <b class="'+(prof<0?'bad':'ok')+'">'+(prof<0?'−':'+')+eur(Math.abs(prof))+'</b></p>'
+    +'<h4 class="sst2">Kde predávať</h4><div class="spchs">'+chs+'</div>'
+    +'<div class="row"><button class="p" data-a="spok">'+(pc.sale?'Uložiť zmeny':'Vystaviť na predaj')+'</button>'+(pc.sale?'<button class="r" data-a="spoff">Stiahnuť z predaja</button>':'')+'<button data-a="close">Zrušiť</button></div>'); }
+// --- zamestnanci ---
+const EMP2 = {opravar:['Opravár',1500,'Každú noc vybaví až 3 zákazky: pokazené diely, upgrady, vírusy, systém, prach. Potrebné diely vezme zo skladu, alebo objedná, ak mu to povolíš.'], zostavovac:['Zostavovač PC',1400,'Skladá zostavy na mieru pre zákazníkov a ak chceš, aj zostavy na predaj. Diely vezme zo skladu, alebo objedná, ak mu to povolíš.']};
+function perm(){ const b = biz(); b.perm = b.perm || {buy:0, lim:300, stock:0, sb:600, mk:20, ch:'bazar', max:2}; return b.perm; }
+const empOk = k => EMP2[k] ? S.rep >= 4 : (biz().shop || biz().esh);
+function staffH(){ const b = biz(), P = perm(); if (!b.emp.opravar && !b.emp.zostavovac) return '';
+  const chip = (a, v, cur, lab) => '<button class="'+(cur===v?'on':'')+'" data-a="'+a+'" data-x="'+v+'">'+lab+'</button>';
+  let h = '<h3>Pokyny pre zamestnancov</h3><div class="card stf">'
+    +'<div class="stfr"><div><b>Smú objednávať tovar</b><span>Keď diel nie je na sklade, kúpia ho na Komponenty.sk z tvojich peňazí.</span></div><button class="tg2'+(P.buy?' on':'')+'" data-a="pbuy" aria-label="Prepínač"><i></i></button></div>'
+    +(P.buy?'<div class="stfl"><span>Denný limit nákupov</span><div class="chips2">'+[100,300,600,1000,2000,5000].map(v=>chip('plim',v,P.lim,v+' €')).join('')+'</div></div>':'');
+  if (b.emp.zostavovac) h += '<div class="stfr"><div><b>Stavať zostavy na predaj</b><span>Zostavovač poskladá PC s nainštalovaným systémom a dá ho na predaj.</span></div><button class="tg2'+(P.stock?' on':'')+'" data-a="pstock" aria-label="Prepínač"><i></i></button></div>'
+    +(P.stock?'<div class="stfl"><span>Rozpočet na jednu zostavu</span><div class="chips2">'+[300,500,800,1200,2000].map(v=>chip('psb',v,P.sb,v+' €')).join('')+'</div></div>'
+      +'<div class="stfl"><span>Marža na cenu dielov</span><div class="chips2">'+[10,20,30,40].map(v=>chip('pmk',v,P.mk,v+' %')).join('')+'</div></div>'
+      +'<div class="stfl"><span>Kde predávať</span><div class="chips2">'+['bazar','shop','esh'].filter(chOk).map(v=>chip('pch',v,P.ch,CHN[v])).join('')+'</div></div>'
+      +'<div class="stfl"><span>Najviac zostáv v predaji naraz</span><div class="chips2">'+[1,2,3,5].map(v=>chip('pmax',v,P.max,v)).join('')+'</div></div>':'');
+  h += '</div>';
+  if (b.wlog && b.wlog.length) h += '<h3>Práca zamestnancov (posledná noc)</h3><div class="card list">'+b.wlog.map(t=>'<div class="it"><div>'+esc(t)+'</div></div>').join('')+'</div>';
+  return h; }
+// zdroj dielov: sklad (zadarmo) alebo obchod (ak smú nakupovať)
+function pool(k, pred, buy){ const out = [];
+  for (const p of S.inv) if (p.k===k && !p.b && !p.list && pred(dd(p))) out.push({d:dd(p), p, c:0});
+  if (buy) for (const d of DB[k]) if (inShop(d) && pred(d)) out.push({d, p:null, c:buyPrice(d)});
+  return out.sort((a,b)=>a.c-b.c); }
+function take(x, log){ if (x.p){ S.inv = S.inv.filter(q=>q!==x.p); return x.p; } const p = mk(x.d.k, x.d.i); p.nw = S.day; p.paid = x.c; S.money -= x.c; S.spent += x.c; log.cost += x.c; log.n++; return p; }
+const budgetLeft = () => { const b = biz(), P = perm(); return P.buy ? Math.max(0, Math.min(S.money, P.lim - (b.sd||0))) : 0; };
+function planBuild(B, tgt, buy){ // vráti najlacnejšiu zostavu s tgt bodmi do rozpočtu B (alebo najvýkonnejšiu, ak tgt = 0)
+  const cpus = pool('cpu', ()=>1, buy); let best = null; const seen = {};
+  for (const C of cpus){ const c = C.d; if (seen[c.i+':'+C.c]) continue; seen[c.i+':'+C.c] = 1; if (C.c > B) continue;
+    const M = pool('mobo', m=>m.sock===c.sock, buy)[0]; if (!M) continue; const mb = M.d;
+    const Rm = pool('ram', r=>r.type===mb.ram && r.mods<=mb.slots, buy).filter(r=>r.d.gb >= Math.min(8, Math.max(...DB.ram.filter(z=>z.type===mb.ram && released(z)).map(z=>z.gb)))).sort((a,b)=>a.c-b.c)[0]; if (!Rm) continue;
+    const Dk = pool('disk', d=>(d.type!=='NVMe'||mb.m2) && d.gb>=120, buy)[0]; if (!Dk) continue;
+    const Cl = pool('cool', d=>d.w>=c.tdp, buy)[0]; if (!Cl) continue;
+    const Cs = pool('case', d=>mb.form!=='ATX' || d.form==='ATX', buy)[0]; if (!Cs) continue;
+    const base = C.c + M.c + Rm.c + Dk.c + Cl.c + Cs.c; if (base > B) continue;
+    const ig = c.ig ? 20 + Math.max(0,c.y-2010)*14 : mb.ig ? 15 : 0, cpuP = c.sc*(Rm.d.gb<4?0.75:1)*5 + Math.min(Rm.d.gb,32)*12;
+    const gpus = [null].concat(pool('gpu', ()=>1, buy));
+    for (const G of gpus){ if (!G && !ig) continue; const gs = G ? G.d.sc : ig, pts = Math.round(gs*8 + cpuP);
+      if (tgt && pts < tgt + 5) continue; const w = c.tdp + (G?G.d.tdp:0) + 70; const Ps = pool('psu', d=>d.w>=w, buy)[0]; if (!Ps) continue;
+      const cost = base + (G?G.c:0) + Ps.c; if (cost > B) continue;
+      const better = !best || (tgt ? cost < best.cost : pts > best.pts || pts===best.pts && cost < best.cost);
+      if (better) best = {C, M, Rm, Dk, Cl, Cs, G, Ps, cost, pts}; } }
+  return best; }
+function buildPC(pc, plan, log){ const t = x => take(x, log);
+  pc.case = t(plan.Cs); pc.mobo = t(plan.M); pc.cpu = t(plan.C); pc.cool = t(plan.Cl); pc.paste = 1; pc.ram = [t(plan.Rm)]; pc.gpu = plan.G ? t(plan.G) : null; pc.psu = t(plan.Ps);
+  const d = t(plan.Dk); d.os = osName(); d.apps = {}; d.vir = 0; d.drv = pc.gpu ? pc.gpu.i : null; pc.disk = [d]; pc.dust = 0; pc.bootU = d.u; }
+function payJob(j, pc, who, L){ const pay = j.type==='build'||j.type==='upg' ? j.budget + Math.round(j.fee) : j.fee + j.parts;
+  S.money += pay; S.stats.earned += pay; S.stats.done++; S.rep += 1; S.cust[j.cust] = S.cust[j.cust]||{ok:0,bad:0}; S.cust[j.cust].ok++;
+  S.pcs = S.pcs.filter(x=>x!==pc); S.jobs = S.jobs.filter(x=>x!==j); L.push(who+' vybavil zákazku pre '+j.cust+' (+'+eur(pay)+').'); }
+function fixSimple(j, pc){ const d = pc.disk.find(x=>!x.b); if (!d) return; if (j.type==='os' || !d.os){ d.os = osName(); d.apps = {}; d.drv = pc.gpu?pc.gpu.i:null; } d.vir = 0;
+  if (j.type==='apps'){ d.apps = d.apps||{}; for (const a of j.need||[]) if (a==='drv') d.drv = pc.gpu && pc.gpu.i; else d.apps[a] = 1; }
+  if (pc.gpu && !pc.gpu.b && ['upg','broken','build'].includes(j.type)) d.drv = pc.gpu.i; pc.dust = 0; pc.paste = 1; }
+function repairJob(j, pc, log){ const buy = !!perm().buy, mb = pc.mobo && dd(pc.mobo);
+  const pick1 = (k, pred) => { const L = pool(k, pred, buy).filter(x=>x.c <= budgetLeft()); return L[0] || null; };
+  if (j.type==='broken'){ const bad = allParts(pc).find(p=>p.b); if (!bad) return fixSimple(j, pc), '';
+    const o = dd(bad), k = bad.k;
+    const pred = k==='ram' ? d=>d.type===mb.ram && d.mods<=mb.slots-(ramMods(pc)-o.mods) && d.gb>=o.gb : k==='gpu' ? d=>d.sc>=o.sc*0.9 : k==='psu' ? d=>d.w>=Math.max(o.w, need(pc)) : k==='disk' ? d=>d.gb>=Math.min(o.gb,240) && (d.type!=='NVMe'||mb.m2) : k==='cpu' ? d=>d.sock===mb.sock && d.sc>=o.sc*0.9 : k==='mobo' ? d=>d.sock===o.sock && d.ram===o.ram && d.form===o.form : ()=>0;
+    const x = pick1(k, pred); if (!x) return 'chýba náhradný diel ('+KN[k]+')'+(buy?'':' – nemá povolené objednávať');
+    const np = take(x, log); let os = null;
+    if (k==='ram'){ pc.ram = pc.ram.filter(p=>p!==bad); pc.ram.push(np); } else if (k==='disk'){ os = bad.os; pc.disk = pc.disk.map(p=>p===bad?np:p); if (os || !osDisk(pc)){ np.os = osName(); np.apps = {}; np.drv = pc.gpu?pc.gpu.i:null; np.vir = 0; pc.bootU = np.u; } } else pc[k] = np;
+    S.inv.push(bad); fixSimple(j, pc); return ''; }
+  if (j.type==='upg'){
+    if (j.what==='gpu'){ const x = pick1('gpu', d=>d.sc>=j.tgt); if (!x) return 'nenašiel grafiku so skóre '+j.tgt+(buy?' v limite':' na sklade');
+      const w = need(pc) - (pc.gpu?dd(pc.gpu).tdp:0) + x.d.tdp; let ps = null;
+      if (w > dd(pc.psu).w){ ps = pool('psu', d=>d.w>=w, buy).filter(z=>z.c + x.c <= budgetLeft())[0]; if (!ps) return 'nová grafika potrebuje zdroj '+Math.ceil(w/50)*50+' W, ten nemá'; }
+      if (pc.gpu) S.inv.push(pc.gpu); pc.gpu = take(x, log); if (ps){ S.inv.push(pc.psu); pc.psu = take(ps, log); } fixSimple(j, pc); return ''; }
+    const x = pick1('ram', d=>d.type===mb.ram && d.mods<=mb.slots && d.gb>=j.tgt); if (!x) return 'nenašiel RAM '+j.tgt+' GB'+(buy?' v limite':' na sklade');
+    S.inv.push(...pc.ram); pc.ram = [take(x, log)]; fixSimple(j, pc); return ''; }
+  fixSimple(j, pc); return ''; }
+function staffNightly(L){ const b = biz(), P = perm(); b.sd = 0; const W = []; if (!b.emp.opravar && !b.emp.zostavovac){ b.wlog = []; return; }
+  const run = (who, j, fn) => { const pc = pcById(j.pc); if (!pc || j.wait) return; const log = {cost:0, n:0}; const e = fn(j, pc, log); b.sd = (b.sd||0) + log.cost;
+    const err = e || checkJob(j, pc); const buyT = log.n ? ' (nakúpil '+log.n+' ks za '+eur(log.cost)+')' : '';
+    if (err){ W.push(who+': zákazka '+j.cust+' – nedokončil, '+err+'.'+buyT); return; } payJob(j, pc, who, W); if (buyT) W[W.length-1] += buyT; };
+  if (b.emp.opravar){ let n = 0; for (const j of [...S.jobs]){ if (n >= 3) break; if (!['broken','upg','virus','os','apps','dust'].includes(j.type) || j.wait) continue; if (j.type==='upg' && !j.what) continue; n++; run('Opravár', j, repairJob); } }
+  if (b.emp.zostavovac){ let n = 0;
+    for (const j of [...S.jobs]){ if (n >= 2) break; if (j.type!=='build' || j.wait) continue; const pc = pcById(j.pc); if (!pc || allParts(pc).length) continue; n++;
+      run('Zostavovač', j, (j, pc, log) => { const plan = planBuild(j.budget, j.tgt, !!perm().buy);
+        if (!plan) return 'nezostavil PC so '+j.tgt+' bodmi do '+eur(j.budget)+(perm().buy?'':' len zo skladu');
+        if (plan.cost > budgetLeft() && perm().buy){ const fromShop = [plan.C,plan.M,plan.Rm,plan.Dk,plan.Cl,plan.Cs,plan.G,plan.Ps].filter(x=>x&&!x.p).reduce((a,x)=>a+x.c,0); if (fromShop > budgetLeft()) return 'nákup '+eur(fromShop)+' by prekročil denný limit'; }
+        buildPC(pc, plan, log); return ''; }); }
+    if (P.stock){ const st = S.pcs.filter(p=>p.own==='stock' && p.sale && p.byEmp).length;
+      if (st < P.max){ const plan = planBuild(P.sb, 0, !!P.buy);
+        const shop = plan ? [plan.C,plan.M,plan.Rm,plan.Dk,plan.Cl,plan.Cs,plan.G,plan.Ps].filter(x=>x&&!x.p).reduce((a,x)=>a+x.c,0) : 0;
+        if (plan && shop <= budgetLeft()){ const log = {cost:0, n:0}, val = [plan.C,plan.M,plan.Rm,plan.Dk,plan.Cl,plan.Cs,plan.G,plan.Ps].filter(Boolean).reduce((a,x)=>a+(x.p?price(x.d):x.c),0);
+          b.nb = (b.nb||0) + 1; const pc = newPC('Zostava Z'+b.nb+' od zostavovača','stock'); buildPC(pc, plan, log); b.sd += log.cost; pc.byEmp = 1; pc.ch = chOk(P.ch) ? P.ch : 'bazar';
+          pc.sale = Math.round(val*(1+P.mk/100)/5)*5; if (!S.pcs.includes(pc)) S.pcs.push(pc); W.push('Zostavovač poskladal '+pc.nm+' ('+plan.pts+' bodov) a dal ju na predaj za '+eur(pc.sale)+' – '+CHN[pc.ch]+(log.n?' · nakúpil '+log.n+' ks za '+eur(log.cost):'')+'.'); }
+        else W.push('Zostavovač: na novú zostavu na predaj '+(P.buy?'nestačí denný limit alebo peniaze':'nemá diely na sklade – povoľ mu objednávať')+'.'); } } }
+  if (!W.length) W.push('Žiadna práca – nie sú zákazky, ktoré by vedeli vybaviť.');
+  b.wlog = W; L.push(...W); }
+const SPA = {
+  pcsale(id){ U.sp = null; sellSheet(+id); },
+  spp(x){ const sp = U.sp; if (!sp) return; sp.pr = String(x)[0]==='=' ? +String(x).slice(1) : Math.max(10, sp.pr + (+x)); sellSheet(sp.id); },
+  spch(x){ const sp = U.sp; if (!sp || !chOk(x)) return; sp.ch = x; sellSheet(sp.id); },
+  spok(){ const sp = U.sp, pc = sp && pcById(sp.id); if (!pc) return; const r = boot(pc); if (r.st!=='desk') return toast('Na predaj musí PC fungovať aj so systémom.'); if (need(pc) > dd(pc.psu).w) return toast('Zdroj je na túto zostavu slabý.');
+    pc.sale = sp.pr; pc.ch = sp.ch; U.sp = null; closeSheet(); toast('Na predaj za '+eur(pc.sale)+' – '+CHN[pc.ch]+'.'); render(); },
+  spoff(){ const sp = U.sp, pc = sp && pcById(sp.id); if (!pc) return; pc.sale = 0; U.sp = null; closeSheet(); toast('Stiahnuté z predaja.'); render(); },
+  pbuy(){ const P = perm(); P.buy = P.buy ? 0 : 1; render(); },
+  plim(x){ perm().lim = +x; render(); }, pstock(){ const P = perm(); P.stock = P.stock ? 0 : 1; render(); },
+  psb(x){ perm().sb = +x; render(); }, pmk(x){ perm().mk = +x; render(); }, pch(x){ perm().ch = x; render(); }, pmax(x){ perm().max = +x; render(); }
+};
+Object.assign(EMP, EMP2);
+
 // ---------- akcie ----------
 const A = {
   tab(v){ if (v==='spanok') return sheet(sleepH()); U.v = v; U.app = null; U.mob = null; render(); scrollTo(0,0); },
@@ -1704,6 +1826,8 @@ const A = {
   play(id){ const g = GM.find(x=>x.id==id); const pc = myPc(); const f = fps(pc,g,true);
     runTask({title:'Hráš: '+g.n, min:60, line:p=>'FPS: '+Math.max(1,Math.round(f*(0.85+Math.random()*0.3)))+'  ·  '+Math.floor(p*60)+' min', done:()=>sheet('<div class="pk playres">'+gameCov(g)+'<div><h3>'+g.n+'</h3><span class="pkg2">'+gGenre(g)+'</span></div></div><p>Hodinu si si zahral.</p><p>Priemer: <b>'+f+' FPS</b> '+(f<30?'– seká sa to, PC na túto hru nestačí.':f<60?'– hrateľné.':'– plynulé!')+'</p><button data-a="close">OK</button>')}); }
 };
+A.sell = () => A.pcsale(U.pc);
+for (const k in SPA){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = SPA[k]; }
 for (const k in HWA){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = HWA[k]; }
 for (const k in OSA){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = OSA[k]; }
 { const _wz = A.warez; A.warez = (id) => { const d = myDisk(), v0 = d ? (d.vir||0) : 0; _wz(id); if (!d || S.dl[id]==null) return; const g = GM.find(x=>x.id==id), f = fsx(d, myPc());

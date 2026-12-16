@@ -979,3 +979,28 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 .hwact{flex-wrap:wrap;margin-top:12px}
 .hwplat{padding:6px 14px 12px}
 .hwrec .pfoot{flex-wrap:wrap}.hwrec .pfoot .pr{flex:1 0 100%}
+
+/* ---------- verzia 23: predaj a zamestnanci ---------- */
+.sppr{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}
+.sppr b{font:700 30px 'Chakra Petch',Inter,sans-serif;min-width:140px;text-align:center}
+.sppr button{min-width:58px;border-radius:12px}
+.spopts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.spopts button{flex:1 1 calc(25% - 6px);min-width:72px;display:flex;flex-direction:column;align-items:center;padding:6px 4px;font-size:14px;min-height:48px}
+.spopts button small{font-size:11px;font-weight:500;opacity:.7}.spopts button.on{background:var(--acc);color:#1a0e04}
+.spprof{margin:6px 0 2px;font-size:14px}.spprof .ok{color:var(--ok)}.spprof .bad{color:var(--bad)}
+.sst2{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+.spchs{display:grid;gap:6px;margin-bottom:12px}
+.spch{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;border:2px solid transparent}
+.spch span{font-size:12px;font-weight:400;color:var(--mute)}.spch.on{border-color:var(--acc);background:#2a1d12}
+.stf{display:flex;flex-direction:column;gap:2px;padding:6px 14px}
+.stfr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stfr>div{flex:1;min-width:0}.stfr b{display:block;font-size:14px}.stfr span{font-size:12px;color:var(--mute)}
+.win .stfr{border-color:#e6eaf0}.win .stfr span{color:#5c6878}
+.tg2,.win .bd .tg2{width:50px;height:28px;min-height:0;padding:0;margin:0;border-radius:14px;background:#4a5466;position:relative;flex:none}
+.tg2 i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg2.on,.win .bd .tg2.on{background:var(--ok)}.tg2.on i{transform:translateX(22px)}
+.stfl{padding:8px 0;border-bottom:1px solid var(--line)}.win .stfl{border-color:#e6eaf0}.stfl>span{display:block;font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.chips2 button,.win .bd .chips2 button{min-height:36px;padding:4px 12px;margin:0;border-radius:18px;font-size:13px;background:var(--card2);color:var(--ink)}
+.win .bd .chips2 button{background:#fff;color:#16202e;border:1px solid #d5dbe3}
+.chips2 button.on,.win .bd .chips2 button.on{background:var(--acc);color:#1a0e04;border-color:transparent}

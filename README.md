@@ -153,6 +153,14 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Nová platforma: procesor + doska + RAM (+ chladič) jedným ťuknutím do košíka
 - Diely zo skladu namontuješ priamo v aplikácii (starý diel ide na sklad), dosku a skrinku na stole v dielni
 
+## Verzia 23 – predaj a zamestnanci
+- Vlastná cena zostavy: tlačidlá ±10 €, rýchle ceny od −15 % po +50 %, zisk oproti cene dielov
+- Kde predávať: Bazár.sk, kamenná predajňa (s predavačom, zákazníci znesú vyššiu cenu) alebo tvoj e-shop (doprava 12 €); pri každom kanáli vidíš šancu predaja za deň – drahšia zostava sa predáva pomalšie
+- Nový zamestnanec Opravár (1 500 €/mes.): každú noc vybaví až 3 zákazky – pokazené diely, upgrady grafiky a RAM (aj so silnejším zdrojom), vírusy, systém, prach
+- Nový zamestnanec Zostavovač PC (1 400 €/mes.): skladá zostavy na mieru pre zákazníkov a podľa tvojich pokynov aj zostavy na predaj (rozpočet, marža, kde predávať, počet naraz)
+- Pokyny pre zamestnancov: či smú objednávať tovar a denný limit nákupov – inak berú diely len zo skladu; ráno vidíš, čo urobili a čo nevedeli dokončiť
+- Opravára a zostavovača môžeš zamestnať od reputácie 4
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
