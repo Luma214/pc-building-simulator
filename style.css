@@ -799,3 +799,26 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 @media (orientation:landscape) and (max-height:540px){.ibox{padding:12px}.isteps>div{padding:3px 0;font-size:13px}.ih{margin-bottom:6px}.bcards b{font-size:15px}.pft{display:none}}
 .inst2{overflow:auto;align-items:safe center}
 @media (orientation:landscape) and (max-height:540px){.inst2.done .isteps{display:none}.inst2{padding:8px}.ibox{padding:10px 14px}.ibar{margin:8px 0 4px}}
+/* v17: zákazník v dielni */
+.card.walk{border-color:#ff7a1a55;background:linear-gradient(180deg,#2a1c10e0,#12161ded),url(img/ui/panel.webp?v=1) center/cover;animation:wkin .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes wkin{from{transform:translateY(14px);opacity:0}}
+.wkhd{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.wkhd small{font-size:11px;font-weight:800;letter-spacing:.8px;color:#ffb070}.wkhd h3{margin:2px 0;font-size:18px}.wkt{font-size:13px;color:var(--mute)}
+.wkfig{position:relative;flex:none}
+.ava.xl{width:84px;height:84px;border-radius:18px;box-shadow:0 0 0 2px #ff7a1a88,0 8px 20px #0008;animation:wkbob 3.2s ease-in-out infinite}
+@keyframes wkbob{50%{transform:translateY(-3px)}}
+.wklog{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.wkm{max-width:88%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.4;animation:wkin .3s}
+.wkm.l{background:#ffffff12;border:1px solid #ffffff14;border-bottom-left-radius:4px;align-self:flex-start}
+.wkm.r{background:linear-gradient(180deg,#ff8a2a,#e5650c);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.wkoff{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0006;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.wkoff span{font-size:12.5px;color:var(--mute)}.wkoff b{font:700 22px 'Chakra Petch',Inter,sans-serif;color:var(--ok)}
+.wkbt{display:grid;grid-template-columns:1fr auto;gap:8px}
+.wkbt button.no{background:#ffffff14;color:var(--ink)}
+.wkq{margin:10px 0 6px;font-size:12px;color:var(--mute);font-weight:700}
+.wkask{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wkask button{display:flex;flex-direction:column;align-items:center;gap:0;background:#ffffff10;border:1px solid #ffffff1a;color:var(--ink);font-weight:700;min-height:52px}
+.wkask small{font-size:11px;color:#ffb070;font-weight:700}
+.wkend{background:#0006;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:600}
+.card.walk.end{animation:none}
+@media (orientation:landscape) and (max-height:540px){.ava.xl{width:64px;height:64px}}

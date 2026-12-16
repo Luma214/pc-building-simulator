@@ -226,13 +226,14 @@ function randomPC(own, maxAge=6){
   pc.dust = R(5,35); return pc;
 }
 const SYMPT = {psu:'Počítač sa vôbec nezapne, ani nebliká.',ram:'Pri zapnutí stále pípa a nič neukáže.',gpu:'Zapne sa, ventilátory idú, ale monitor je čierny.',disk:'Počítač píše, že nenašiel disk. Asi mi odišli aj fotky…'};
-function genOffer(type, first){
+function genOffer(type, first, walk){
   const rep = S.rep;
+  if (walk && (!type || type==='skola')){ const t = ['virus','virus','os','dust','broken','broken','apps']; if (rep>=3) t.push('upg'); if (rep>=6) t.push('build'); type = pick(t); }
   if (!type){ const t = ['virus','virus','os','dust','broken','broken']; if (rep>=3) t.push('upg','upg'); if (rep>=6) t.push('build','build'); if (rep>=1) t.push('skola'); t.push('apps'); type = pick(t); }
   const known = Object.keys(S.cust).filter(n=>S.cust[n].ok>0);
   const back = !first && known.length && Math.random()<0.45;
   const cust = type==='skola' ? pick(STUD) : back ? pick(known) : pick(NAMES.filter(n=>!S.cust[n]) .concat(NAMES).slice(0,40));
-  const o = {id:S.n++, type, cust, via: back?'chat':'mail', exp:S.day+2, fee:0};
+  const o = {id:S.n++, type, cust, via: walk?'walk':back?'chat':'mail', exp:S.day+(walk?0:2), fee:0};
   const bonus = 1 + Math.min(0.3, Math.max(0,rep)*0.02);
   let pc = null, txt='';
   if (type==='skola'){ o.via = 'chat'; const w = {kind:pick(['prezentáciu','web']), st:pick(['jednoduchý','moderný','farebný']), len:pick(['krátky','podrobný']), img:pick(['s obrázkami','bez obrázkov'])}; o.want = w; o.fee = R(10,40);
@@ -252,6 +253,7 @@ function genOffer(type, first){
     o.budget = B; o.fee = R(30,60); o.tgt = Math.round(((g?g.sc:40)*8 + (c?c.sc:60)*5 + 8*12) * 0.8); txt = 'Chcel by som nový herný počítač na mieru do '+eur(B)+'. Nech má v benchmarku aspoň '+o.tgt+' bodov. Systém nainštalovaný, prosím.'; }
   if (type!=='skola') o.fee = Math.round(o.fee*bonus); o.txt = txt; o.pc = pc; o.due = R(2,4);
   S.offers.push(o);
+  if (o.via==='walk'){ const base = o.fee; S.walk = {id:o.id, base, cur:base, max:Math.round(base*(1.12+Math.random()*0.45)), pat:R(1,3), log:[{me:0,t:'Dobrý deň! '+txt}], end:0}; return; }
   if (o.via==='mail') mail(cust, {apps:'Inštalácia programov',skola:'Škola',virus:'Pomalý počítač',os:'Nespustí sa systém',dust:'PC sa vypína',broken:'Pokazený počítač',upg:'Vylepšenie PC',build:'Nový počítač na mieru'}[type], txt, o.id);
   else chat(cust, (type==='skola'?'':'Čau, to som zas ja! ')+txt, o.id);
 }
@@ -303,6 +305,7 @@ function dayStep(L, last){
   const oldM = date().getMonth();
   tick(600); S.day++; S.min = 8*60;
   for (const o of S.orders) if (!o.done) deliver(o); S.orders = [];
+  if (S.walk){ const o = offerById(S.walk.id); if (o && !o.state) o.state = 'dec'; S.walk = null; }
   for (const j of S.jobs) if (j.wait && j.arr<=S.day){ S.pcs.push(j.wait); delete j.wait; L.push(j.cust+' priniesol počítač.'); }
   for (const j of [...S.jobs]) if (j.due < S.day){ const pc = pcById(j.pc); S.pcs = S.pcs.filter(p=>p!==pc); S.jobs = S.jobs.filter(x=>x!==j); S.rep -= 3; S.cust[j.cust].bad++; L.push(j.cust+' si odniesol nedokončený počítač (termín vypršal). Reputácia −3.'); }
   S.offers = S.offers.filter(o=>o.exp >= S.day - (o.state?10:0)); S.mail = S.mail.slice(0,80);
@@ -314,6 +317,7 @@ function dayStep(L, last){
   ach();
   if (S.discAsk && S.discAsk<=S.day){ S.discAsk = 0; const ok = S.rep >= 6; if (ok) S.disc = S.spent>=5000 ? 0.15 : 0.08;
     mail('Komponenty.sk – obchod', ok?'Zľava pre vašu dielňu':'Re: Žiadosť o zľavu', ok ? 'Dobrý deň, vďaka za doterajšie nákupy. Ako servisu vám dávame stálu zľavu '+Math.round(S.disc*100)+' % na všetky diely.' : 'Dobrý deň, zatiaľ zľavu dať nevieme. Získajte lepšiu reputáciu (aspoň 6) a skúste to znova.'); }
+  if (last && S.day>=1 && Math.random()<0.55) genOffer(null, false, true);
   const n = last ? 1 + (S.rep>=5?1:0) + (Math.random()<0.4?1:0) + (S.rep>=15?1:0) : 0; for (let i=0;i<n;i++) genOffer();
   const y = date().getFullYear(); const nw = DB.cpu.concat(DB.gpu).filter(x=>x.y*12+x.m-1===ym() && date(S.day-1).getMonth()!==date().getMonth());
   if (nw.length) mail('Komponenty.sk – novinky','Nové v ponuke: '+nw.map(x=>x.n).join(', '),'Do obchodu práve prišli nové komponenty:\n\n'+nw.map(x=>'• '+x.n+' – '+eur(x.pr)).join('\n'));
@@ -397,7 +401,7 @@ function top(){
   $('#top').innerHTML = '<span class="tod '+k+'" title="'+({sun:'Deň',eve:'Večer',moon:'Noc'}[k])+'">'+TOD[k]+'</span><div class="tl"><b>'+DAYS[date().getDay()]+' '+dstr()+'</b><span class="clk">'+tstr()+'</span></div><span class="sp"></span><span class="chip rep" title="Reputácia">'+RI.star+S.rep+'</span><button class="m'+(S.money<0?' neg':'')+'" data-a="fin" aria-label="Financie">'+WALLET+'<span>'+eur(S.money)+'</span></button><button class="slp" data-a="sleepmenu" aria-label="Spať">'+RI.moon+'</button><i class="dbar '+k+'" aria-hidden="true"><i style="width:'+pct.toFixed(1)+'%"></i></i>';
   if (U.lastMoney!=null && U.lastMoney!==S.money){ const d = Math.round(S.money - U.lastMoney); if (d) setTimeout(()=>moneyFx(d), 0); }
   U.lastMoney = S.money;
-  const badge = {moj: unreadMail()+unreadChat(), zakazky: S.jobs.length};
+  const badge = {moj: unreadMail()+unreadChat(), zakazky: S.jobs.length, dielna: S.walk && !S.walk.end && !(offerById(S.walk.id)||{}).state ? 1 : 0};
   $('#tabs').innerHTML = TABS.map(([v,n])=>'<button class="'+(U.v===v||(v==='dielna'&&U.v==='bench')||(v==='moj'&&U.v==='screen')?'on':'')+'" data-a="tab" data-x="'+v+'"><i>'+RI[v]+'</i><span>'+n+'</span>'+(badge[v]?'<span class="dot">'+badge[v]+'</span>':'')+'</button>').join('');
 }
 const wKey = a => a+'|'+({mail:U.mailOpen, chat:U.chat, web:(U.site||'')+(U.cat||''), set:U.setp, shop:U.cat}[a]||'');
@@ -433,10 +437,28 @@ function pcCard(pc){
     +'<p class="mute">'+(pc.cpu?esc(dd(pc.cpu).n):'bez procesora')+' · '+(pc.gpu?esc(dd(pc.gpu).n):'bez grafiky')+'</p>'
     +'<div class="row"><button class="p" data-a="bench" data-x="'+pc.id+'">Na stôl</button>'+(r.st==='desk'?'<span class="tag ok">funguje</span>':'<span class="tag b">nefunguje</span>')+'</div></div>';
 }
+const WK = {virus:'Pomalý počítač plný vírusov', os:'Nespúšťa sa systém', dust:'Prehrieva sa a vypína', broken:'Pokazený diel', apps:'Inštalácia programov', upg:'Vylepšenie počítača', build:'Nový počítač na mieru'};
+function walkH(){ const w = S.walk; if (!w) return ''; const o = offerById(w.id); if (!o) return '';
+  const done = o.state || w.end, budget = o.budget;
+  return '<div class="card walk'+(done?' end':'')+'"><div class="wkhd"><div class="wkfig">'+ava(o.cust,'xl')+'<span class="wkcnt"></span></div><div><small>ZÁKAZNÍK PRI PULTE</small><h3>'+esc(o.cust)+'</h3><span class="wkt">'+(WK[o.type]||'Zákazka')+' · termín '+o.due+' dni</span></div></div>'
+   +'<div class="wklog">'+w.log.slice(-4).map(m=>'<div class="wkm '+(m.me?'r':'l')+'">'+esc(m.t)+'</div>').join('')+'</div>'
+   +(done ? '<div class="wkend">'+(o.state==='acc'?'✓ Zákazka prijatá za '+eur(o.fee)+' – počítač je v dielni.':'Zákazník odišiel.')+'</div><button class="p" data-a="walkx">OK</button>'
+   : '<div class="wkoff"><span>'+(budget?'Bonus za prácu':'Ponúka za prácu')+(o.parts?' (+ diel '+eur(o.parts)+')':'')+(budget?' · rozpočet '+eur(budget):'')+'</span><b>'+eur(w.cur)+'</b></div>'
+     +'<div class="wkbt"><button class="p" data-a="walkok">Beriem za '+eur(w.cur)+'</button><button class="no" data-a="walkno">Odmietnuť</button></div>'
+     +'<p class="wkq">Pýtať viac:</p><div class="wkask">'+[15,30,50].map(x=>'<button data-a="walkask" data-x="'+x+'">'+eur(Math.round(w.base*(1+x/100)))+'<small>+'+x+' %</small></button>').join('')+'</div>')+'</div>';
+}
+function walkAsk(pct){ const w = S.walk, o = w && offerById(w.id); if (!o || o.state) return; const ask = Math.round(w.base*(1+pct/100));
+  if (ask <= w.cur) return toast('To už ponúka sám.');
+  w.log.push({me:1, t:'Za túto prácu by som pýtal '+eur(ask)+'.'});
+  if (ask <= w.max){ w.log.push({me:0, t:pick(['Dobre, platí. Tu je počítač.','No dobre, dohodnuté.','Hm… tak nech je po vašom.'])}); o.fee = ask; w.cur = ask; accept(o.id); beep(SND.cash); return; }
+  w.pat--;
+  if (w.pat <= 0){ w.log.push({me:0, t:pick(['To je na mňa moc. Skúsim to inde, dovidenia.','Za toľko nie, ďakujem. Idem inam.'])}); o.state = 'dec'; w.end = 1; render(); return; }
+  const c = Math.round(w.cur + (Math.min(ask, w.max) - w.cur)*0.55); w.cur = Math.max(w.cur, c);
+  w.log.push({me:0, t:pick(['To je veľa. Dám vám ','Hmm, toľko nemám. Môžem dať ','Skúsme sa stretnúť niekde v strede – ']) + eur(w.cur)+'.'}); render(); }
 function vDielna(){
   const here = S.pcs.filter(p=>p.own!=='me' || U.myOpen);
   let h = '';
-  h += roomH();
+  h += roomH() + walkH();
   h += '<div class="hero"><h2>Tvoja dielňa</h2><p class="mute">Opravuj, skladaj a predávaj počítače. Večer choď spať – objednávky prídu ráno.</p><div class="acts"><button class="p" data-a="newpc">'+RI.plus+'Nová zostava</button><button data-a="mybench">'+RI.up+'Upgrade môjho PC</button><button data-a="guide">'+RI.book+'Príručka</button><button data-a="gset">'+RI.gear+'Nastavenia hry</button>'+(S.tutOff||S.tut>=TUT.length?'<button data-a="tuton">'+RI.learn+'Výuka</button>':'')+'</div></div>';
   h += '<h3 class="sec">Počítače v dielni</h3>';
   const list = S.pcs.filter(p=>p.own!=='me' || p.onBench);
@@ -1214,6 +1236,10 @@ const A = {
   tab(v){ if (v==='spanok') return sheet(sleepH()); U.v = v; U.app = null; U.mob = null; render(); scrollTo(0,0); },
   sleep(x){ closeSheet(); sleep(+x||1); },
   sleepmenu(){ sheet(sleepH()); },
+  walkok(){ const w = S.walk, o = w && offerById(w.id); if (!o || o.state) return; o.fee = w.cur; w.log.push({me:1,t:'Dobre, beriem to.'}); w.log.push({me:0,t:'Super, ďakujem! Tu je počítač.'}); accept(o.id); beep(SND.cash); },
+  walkno(){ const w = S.walk, o = w && offerById(w.id); if (!o) return; o.state = 'dec'; w.end = 1; w.log.push({me:1,t:'Prepáčte, teraz to nestíham.'}); w.log.push({me:0,t:'Nevadí, dovidenia.'}); render(); },
+  walkask(x){ walkAsk(+x); },
+  walkx(){ S.walk = null; render(); },
   fin(){ sheet(finH()); },
   newyear(y){ sheet('<h3>Nová hra od roku '+y+'?</h3><p>Súčasná hra sa prepíše. Ak si ju chceš nechať, najprv si skopíruj zálohu v Nastaveniach hry.</p><div class="row"><button class="r" data-a="newyear2" data-x="'+y+'">Začať od '+y+'</button><button data-a="fin">Späť</button></div>'); },
   newyear2(y){ newYear(+y); },

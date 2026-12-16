@@ -123,6 +123,11 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Bannery na weboch (Komponenty.sk, Bazár.sk, VideoTub, Banka24, KryptoBurza) a obaly hier v Parníku podľa žánru
 - Realistickejší štart: POST s postupne naskakujúcimi riadkami, BIOS ako UEFI (karty s teplotou, záložky), štart WinOS s točiacimi sa bodkami, inštalácia s krokmi a percentami
 
+## Verzia 17 – zákazník v dielni
+- Ráno občas príde zákazník osobne k pultu v Dielni (tvár, opis problému, ponuka za prácu)
+- Dohadovanie ceny: prijmeš, odmietneš alebo pýtaš +15/30/50 %; zákazník súhlasí, dá protiponuku alebo odíde (bez straty reputácie)
+- Odznak na karte Dielňa, kým zákazník čaká; večer odchádza
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
