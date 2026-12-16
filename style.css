@@ -577,3 +577,10 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 @keyframes mfx{0%{opacity:0;transform:translate(-50%,-8px) scale(.7)}15%{opacity:1;transform:translate(-50%,4px) scale(1.15)}30%{transform:translate(-50%,6px) scale(1)}100%{opacity:0;transform:translate(-50%,34px)}}
 @media (max-width:400px){#top .tod{width:30px;height:30px}#top .tod svg{width:18px;height:18px}#top button.m svg{display:none}}
 @media (orientation:landscape) and (max-height:540px){#top{padding-bottom:6px}#top .tod{width:28px;height:28px}#top .tod svg{width:17px;height:17px}}
+/* 2) textúry: karty/panely (karbón), menu (svetlá), podložka na stole */
+.card{background:linear-gradient(180deg,#1b212bdc,#12161ded),url(img/ui/panel.webp?v=1) center/cover #151a22;border-color:#ffffff14;box-shadow:var(--sh),inset 0 1px 0 #ffffff0d}
+.hero{background:linear-gradient(160deg,#3a200bd0,#14181fe6 65%),url(img/ui/panel.webp?v=1) center/cover #161b23;border-color:#6a3a14;box-shadow:var(--sh),inset 0 1px 0 #ffb07022}
+.win .bd .card{background:#fff;box-shadow:none}
+#sheet .in{background:linear-gradient(180deg,#131821c8,#0e1219ee),url(img/ui/menu.webp?v=1) center/cover #131821;border:1px solid #ffffff12;border-bottom:0}
+#tabs{background:linear-gradient(180deg,#0b0e13d0,#0b0e13f0),url(img/ui/menu.webp?v=1) center 70%/cover #0b0e13;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 -4px 16px #0006}
+.rig .mat{background:radial-gradient(120% 90% at 50% 25%,#ffffff12,#0000 60%),linear-gradient(180deg,#0000,#0005),url(img/ui/podlozka.webp?v=1) center/cover #262c2b}
