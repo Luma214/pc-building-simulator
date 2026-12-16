@@ -107,6 +107,14 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - na šírku dva stĺpce: skrinka vľavo, ovládanie vpravo
 - béžová skrinka má svetlý odtieň
 
+## Verzia 15 – Dizajn 2.0: WinOS ako Windows (časť A)
+- sklad a ostatné zoznamy: obrázok, názov a cena hore, tlačidlá pod tým na celú šírku (na telefóne vždy, inde pri viacerých tlačidlách)
+- plocha WinOS: ikony v stĺpcoch pri ľavom okraji, tapeta z Gemini (6 tapiet v img/wp)
+- okná ako vo Windows: viac otvorených okien naraz, panel úloh s oknami, minimalizovať, maximalizovať, zavrieť, animácie otvárania, zatvárania a minimalizácie; na veľkom displeji ťahanie za lištu a dvojklik = maximalizovať; na telefóne okno na celú plochu a prepínanie cez panel úloh a Štart
+- okná si pamätajú posunutie (scroll) a chat sa otvára na poslednej správe
+- nové Nastavenia: Systém, Obrazovka (rozlíšenie – nižšie pridá FPS, Hz, nočné svetlo), Prispôsobenie (tapety, farba zvýraznenia, svetlý/tmavý režim), Úložisko (graf obsadenia), Sieť a internet (test rýchlosti, tarify), Zabezpečenie, Aplikácie, Aktualizácie, Zvuk (hlasitosť), Napájanie a výkon, Účty
+- obrázky z Gemini zmenšené do WebP: img/ui (textúry), img/wp (tapety), img/faces (tváre), img/web (bannery), img/games (obaly hier) – zapracujú sa v časti B
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
