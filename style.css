@@ -304,3 +304,20 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 }
 @media (min-width:900px){.acts{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 @media (min-width:900px) and (min-height:541px){.scene{min-height:180px}}
+
+/* ===== Krok 2 – fotky miestností ===== */
+.room.photo{aspect-ratio:16/9;max-height:none;height:auto;width:100%;background:#111 center/cover no-repeat}
+.room.photo .rs{border-radius:12px;transition:background .2s,box-shadow .2s,transform .15s}
+.room.photo .rs:active{background:#ffffff1f;box-shadow:inset 0 0 0 2px #ff7a1a}
+.room.photo .rs span{left:50%;bottom:6px;transform:translateX(-50%);background:#000b;border:1px solid #ffffff30;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:3px 9px;font-size:12px}
+.room.photo .bub{top:4px;right:4px}
+.room.photo .scrn{position:absolute;background:#000;opacity:.75;border-radius:2px;pointer-events:none;transition:opacity .4s}
+.room.photo .scrn.on{opacity:0;box-shadow:0 0 22px 6px #5fb0ff66}
+.room.photo.eve{filter:sepia(.25) saturate(1.1) brightness(.85)}.room.photo.night{filter:brightness(.45) saturate(.7) contrast(1.05)}
+.scene.img{aspect-ratio:16/9;max-height:300px;background-size:cover;background-position:center}
+.scene.img::before{display:none}
+@media (orientation:landscape) and (max-height:540px){
+ .room.photo{width:min(100%,calc((100dvh - 120px)*16/9));height:auto;max-height:none;aspect-ratio:16/9;margin:0 auto 10px}
+ .scene.img{aspect-ratio:auto;max-height:none;min-height:110px;background-position:center 40%}
+}
+@media (min-width:900px) and (min-height:541px){.room.photo{max-width:820px;margin:0 auto 14px}}

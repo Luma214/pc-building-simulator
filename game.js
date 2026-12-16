@@ -371,11 +371,11 @@ const RI = {
   plus: SV('<path d="M12 5v14M5 12h14"/>'), up: SV('<path d="M12 19V5M5 12l7-7 7 7"/>'), book: SV('<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/>'), gear: SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'), learn: SV('<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>')
 };
 // Krok 2: sem pribudnú obrázky miestností z Gemini, napr. {dielna:'img/dielna.jpg'}
-const ROOMIMG = {};
+const ROOMIMG = {dielna:'img/dielna.jpg?v=1', predajna:'img/predajna.jpg?v=1', bazar:'img/bazar.jpg?v=1', sklad:'img/sklad.jpg?v=1'};
 const TABS = [['dielna','Dielňa'],['predajna','Predajňa'],['sklad','Sklad'],['bazar','Bazár'],['zakazky','Zákazky'],['moj','Môj PC']];
 function sceneH(id, t, sub, chips){
   const img = ROOMIMG[id];
-  return '<div class="scene sc-'+id+'"'+(img?' style="background-image:linear-gradient(180deg,#0000 30%,#000c),url('+img+')"':'')+'><div class="scx"><span class="scico">'+RI[id]+'</span><div><h2>'+t+'</h2><p>'+sub+'</p></div></div>'+(chips&&chips.length?'<div class="scch">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div>':'')+'</div>';
+  return '<div class="scene sc-'+id+(img?' img':'')+'"'+(img?' style="background-image:linear-gradient(180deg,#0000 30%,#000c),url('+img+')"':'')+'><div class="scx"><span class="scico">'+RI[id]+'</span><div><h2>'+t+'</h2><p>'+sub+'</p></div></div>'+(chips&&chips.length?'<div class="scch">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div>':'')+'</div>';
 }
 
 function top(){
@@ -847,14 +847,16 @@ function settingsH(){ let code = ''; try{ code = btoa(unescape(encodeURIComponen
 function roomH(){
   const hr = S.min/60, night = hr>=20 || hr<7, eve = hr>=17 && !night;
   const bench = S.pcs.filter(p=>p.own!=='me' || p.onBench), pend = S.offers.filter(o=>!o.state && o.exp>=S.day).length, waitJ = S.jobs.filter(j=>j.wait).length;
-  const boxes = Math.min(8, S.inv.length), mine = myPc(), ok = !mine.onBench && boot(mine).st==='desk';
-  const spot = (a,x,cls,st,inner,lab) => '<div class="rs '+cls+'" style="'+st+'" data-a="'+a+'"'+(x?' data-x="'+x+'"':'')+'>'+inner+'<span>'+lab+'</span></div>';
-  return '<div class="room '+(night?'night':eve?'eve':'')+'"><div class="win2"></div><div class="floor"></div>'
-   + spot('door','', 'door','left:2%;top:18%;width:13%;height:62%','<i class="knob"></i>'+(pend||waitJ?'<b class="bub">'+(pend+waitJ)+'</b>':''),'Dvere')
-   + spot('gobench','', 'wb','left:18%;top:48%;width:30%;height:34%','<div class="top"></div>'+bench.slice(0,3).map((p,i)=>'<i class="mini" style="left:'+(8+i*30)+'%"></i>').join(''),'Pracovný stôl'+(bench.length?' ('+bench.length+')':''))
-   + spot('tab','moj', 'desk2','left:52%;top:46%;width:24%;height:36%','<div class="top"></div><i class="mon2 '+(ok?'on':'')+'"></i><i class="tower"></i>','Môj PC'+(unreadMail()+unreadChat()?' •':''))
-   + spot('tab','sklad', 'shelf','left:79%;top:10%;width:19%;height:40%','<i class="pl" style="top:32%"></i><i class="pl" style="top:64%"></i>'+Array.from({length:boxes},(_,i)=>'<i class="box" style="left:'+(8+(i%4)*22)+'%;top:'+(i<4?14:46)+'%"></i>').join(''),'Police')
-   + spot('tab','spanok', 'bed','left:79%;top:62%;width:19%;height:22%','<i class="pil"></i>','Posteľ')
+  const mine = myPc(), ok = !mine.onBench && boot(mine).st==='desk', msg = unreadMail()+unreadChat();
+  // pozície v % podľa obrázka img/dielna.jpg (16:9)
+  const spot = (a,x,st,inner,lab) => '<div class="rs" style="'+st+'" data-a="'+a+'"'+(x?' data-x="'+x+'"':'')+'>'+inner+'<span>'+lab+'</span></div>';
+  return '<div class="room photo '+(night?'night':eve?'eve':'')+'" style="background-image:url('+ROOMIMG.dielna+')">'
+   + '<i class="scrn '+(ok?'on':'')+'" style="left:58.2%;top:39.8%;width:7.9%;height:8.4%"></i>'
+   + spot('door','', 'left:1%;top:8%;width:18%;height:84%', (pend||waitJ?'<b class="bub">'+(pend+waitJ)+'</b>':''),'Dvere')
+   + spot('gobench','', 'left:23%;top:50%;width:30%;height:36%', (bench.length?'<b class="bub">'+bench.length+'</b>':''),'Pracovný stôl')
+   + spot('tab','moj', 'left:57%;top:38%;width:21%;height:34%', (msg?'<b class="bub">'+msg+'</b>':''),'Môj PC')
+   + spot('tab','sklad', 'left:79%;top:5%;width:15%;height:50%', '','Police')
+   + spot('tab','spanok', 'left:78%;top:62%;width:21%;height:34%', '','Posteľ')
    + '</div>';
 }
 

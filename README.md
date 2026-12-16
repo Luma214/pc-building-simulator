@@ -84,6 +84,11 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - pás s názvom miestnosti, pripravený na obrázky z Gemini (ROOMIMG v game.js – krok 2)
 - lepšie rozloženie pre iPhone na výšku aj šírku, safe-area okraje
 
+## Verzia 12 – Dizajn 2.0 (krok 2)
+- realistické fotky miestností z Gemini v priečinku img/ (dielna, predajna, bazar, sklad)
+- dielňa: ťukacie miesta (dvere, pracovný stôl, môj PC, police, posteľ) sedia na fotke, monitor svieti, keď PC funguje, večer a v noci sa miestnosť stmavne
+- predajňa, bazár a sklad majú fotku v hornom páse
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
