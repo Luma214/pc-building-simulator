@@ -1133,7 +1133,7 @@ function hryH(){ const g = U.mg, best = (S.web||{}).best||0;
 const SYM = [['🍒',35],['🍋',30],['🔔',18],['⭐',12],['7',5]], SPAY = {'🍒':5,'🍋':8,'🔔':15,'⭐':30,'7':100};
 function slotSym(){ let r = Math.random()*100; for (const [s,w] of SYM){ if ((r-=w)<0) return s; } return '🍒'; }
 function slotH(){ const sl = U.slot || {r:['7','7','7']}; S.web = S.web||{};
-  return '<div class="kas"><div class="sloth"><b>AUTOMATY ŠŤASTIE</b><small>Len pre 18+ · hraj zodpovedne</small></div><div class="reels'+(sl.t && Date.now()-sl.t<900?' spin':'')+'">'+sl.r.map((x,i)=>'<div class="reel" style="animation-delay:'+(i*0.12)+'s"><span>'+x+'</span></div>').join('')+'</div>'
+  return '<div class="kas"><div class="sloth"><b>AUTOMATY ŠŤASTIE</b><small>Len pre 18+ · hraj zodpovedne</small></div><div class="reels'+(sl.t && Date.now()-sl.t<900?' roll':'')+'">'+sl.r.map((x,i)=>'<div class="reel" style="animation-delay:'+(i*0.12)+'s"><span>'+x+'</span></div>').join('')+'</div>'
     +'<div class="slres">'+(sl.w==null?'Zvoľ stávku a zatoč':sl.w>0?'Výhra '+eur(sl.w)+'!':'Nič tentokrát')+'</div>'
     +'<div class="slbt">'+[1,5,20].map(b=>'<button data-a="kspin" data-x="'+b+'">Zatočiť za '+b+' €</button>').join('')+'</div>'
     +'<p class="slpay">3× 🍒 ×5 · 3× 🍋 ×8 · 3× 🔔 ×15 · 3× ⭐ ×30 · 3× 7 ×100 · 2× 🍒 vráti stávku</p><p class="slnet">Za celý čas: <b class="'+((S.web.gamb||0)<0?'neg':'')+'">'+((S.web.gamb||0)>=0?'+':'−')+eur(Math.abs(S.web.gamb||0))+'</b> · automat v priemere vráti len 82 % stávok.</p></div>';

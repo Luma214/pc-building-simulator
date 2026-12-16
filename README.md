@@ -132,6 +132,9 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - 9–15 inzerátov denne (PC zostavy aj všetky druhy dielov), dlhšie texty, predajca, lokalita, počet zobrazení, TOP inzeráty
 - Vyhľadávanie, kategórie, filtre ceny a lokality, zoradenie; detail inzerátu s kúpou
 
+## Verzia 19 – internet
+- Nové weby v Prehliadači: Zemplín24 (správy o nových dieloch, trhu, počasí a regióne), Optinet (objednanie rýchlejšieho internetu), Hry.sk (minihra Postreh s rekordom), Automaty Šťastie (hracie automaty, vracajú v priemere 82 % stávok)
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
