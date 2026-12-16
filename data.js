@@ -776,7 +776,11 @@ const TOOLS = [
 ['multimeter','Multimeter a lupa',18,'Diagnostika porúch je 2× rýchlejšia a zmeriaš napätia na doske.',0],
 ['programator','Programátor BIOS CH341A',22,'Preflashuje poškodený BIOS na doskách bez USB Flashback.',0],
 ['kondenzatory','Sada kondenzátorov',12,'Na výmenu nafúknutých kondenzátorov (treba spájkovačku). Na 3 použitia.',3],
-['ventilatory','Sada náhradných ventilátorov',28,'Na výmenu pokazených ventilátorov chladičov, grafík a zdrojov. Na 4 použitia.',4]
+['ventilatory','Sada náhradných ventilátorov',28,'Na výmenu pokazených ventilátorov chladičov, grafík a zdrojov. Na 4 použitia.',4],
+['kamera4k','Kamera 4K na statíve',220,'Ostrý obraz pri natáčaní skladania, opráv a setupu – videá s kamerou sú oveľa lepšie.',0],
+['mikrofon2','Štúdiový mikrofón s ramenom',160,'Profesionálny zvuk do videí aj streamov.',0],
+['svetlo','Štúdiové svetlá (sada)',70,'Lepšie svetlo na kamere – vyššia kvalita videí a streamov.',0],
+['zelene','Zelené plátno',45,'Pri gameplay a reakciách si dáš svoju tvár do videa bez pozadia.',0]
 ];
 // Hry v obchode Parník: [id, názov, GB, nárok CPU, nárok GPU, rok, cena]
 const GAMES = [

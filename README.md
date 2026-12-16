@@ -204,6 +204,27 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Panel úloh: teplota procesora, prehrávaná skladba, oznámenia a rýchle nastavenia (zvuk, tmavý režim, výkonový profil)
 - Reálnejšie teploty výkonných grafík
 
+## Verzia 27 – tvorca obsahu, nové aplikácie a reálne náklady
+- Oprava: pri preskakovaní dní sa už nepripisujú peniaze zadarmo – nájom, energie a internet sa strhávajú každý deň (aj pri preskočení týždňa), e-shop zarába len keď v ňom máš tovar
+- Vyšší nájom (od 380 €/mes., rastie s rokmi), energie a voda, elektrina podľa hrania a streamovania; súhrn nákladov v ranom prehľade
+- Dielňa: Otvorené / Zatvorené / Dovolenka – keď je zatvorené, nechodia zákazky a môžeš len hrať, natáčať a streamovať
+- Pošta 2.0: filtre (Zákazky, Osobné, Neprečítané), výber viacerých správ, Označiť ako prečítané, Všetko prečítané, Zmazať, Zmazať staré zákazky
+- VideoTub 2.0: natáčanie podľa typu (gameplay z nainštalovanej hry, skladanie PC, návod/oprava, unboxing, recenzia, setup, reakcia), dĺžka (Shorts / video / dlhé), výber názvu (aj clickbait) a miniatúry (aj vlastnej z Maľovania)
+- Streamy: hranie hry, pokec, reakcie, skladanie naživo – chat divákov, dary, rekord divákov
+- Objavuj: 10 ďalších tvorcov s ich videami, rebríček kanálov, pozeranie videí, spolupráce
+- Speňaženie od 1 000 odberateľov, sponzori od 500, virálne videá, reklama na VideoTube a kúpa botov (zhliadnutia, odberatelia) s rizikom odhalenia
+- Nová výbava: Kamera 4K, štúdiový mikrofón, svetlá, zelené plátno
+- Fotogram: príspevky a reels, sledujúci, správy s kamarátmi (niekedy pošlú zákazníka), kúpa sledujúcich
+- Maľovanie: kreslenie štetcom, text, nálepky, šablóna miniatúry – obrázky použiješ na VideoTube aj Fotograme
+- AI Štúdio: vývoj vlastných hier (žánre, veľkosti), schopnosti programovanie/grafika/dizajn, kurzy, AI sa vyvíja podľa roku (od doplňovača kódu po AI agenta), demo pre ľudí, vydanie na Parníku alebo Hry.sk, predaj a aktualizácie
+- Kasíno: automat, ruleta, blackjack, stierky
+- Banka 2.0: mesačné náklady, sporiaci účet s úrokom, pôžička so splátkami
+- Burza: akcie fiktívnych firiem (grafiky, procesory, VideoTub, Parník, NeuroAI)
+- Mapa: výjazdy k zákazníkom po Zemplíne (cesta, benzín, odmena)
+- Hry.sk: nové minihry Penalty, Kocky a Had s rekordmi
+- Reality.sk: sťahovanie do garsónky, bytu alebo domu so štúdiom (lepšie videá, vyšší nájom)
+- Zriedkavý výpadok internetu, nové úspechy, správy o AI a burze v Zemplín24
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
