@@ -76,6 +76,14 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Predaj tovaru zo skladu cez vlastný e-shop s nastaviteľnou maržou; správca e-shopu zrýchľuje predaj
 - Živší chat: zákazník môže odpísať, že dnes nemôže a príde zajtra, reaguje na prijatie aj odmietnutie
 
+## Verzia 11 – Dizajn 2.0 (krok 1)
+- jednotný nový vzhľad: karty, tlačidlá, nadpisy sekcií, sklo na hornej a spodnej lište
+- miestnosti v spodnej lište: Dielňa, Predajňa, Sklad, Bazár, Zákazky, Môj PC (ikony namiesto znakov)
+- nová Predajňa (zostavy na predaj + firma) a Bazár (ponuky od ľudí + tvoje inzeráty) ako samostatné miestnosti
+- horná lišta: dátum, čas, reputácia, peniaze a tlačidlo Spať (mesiac)
+- pás s názvom miestnosti, pripravený na obrázky z Gemini (ROOMIMG v game.js – krok 2)
+- lepšie rozloženie pre iPhone na výšku aj šírku, safe-area okraje
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad

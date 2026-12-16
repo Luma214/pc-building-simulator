@@ -357,11 +357,31 @@ function note(t){ S.log.unshift(dstr()+' '+tstr()+' – '+t); S.log = S.log.slic
 const unreadMail = () => S.mail.filter(m=>!m.read).length;
 const unreadChat = () => Object.values(S.chats).filter(c=>!c.read).length;
 
+// ---------- ikony a miestnosti ----------
+const SV = d => '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';
+const RI = {
+  dielna: SV('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>'),
+  predajna: SV('<path d="M3 9l1.5-5h15L21 9M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8M10 21v-5h4v5"/>'),
+  sklad: SV('<path d="M3 21V8l9-5 9 5v13M7 21v-8h10v8M7 17h10"/>'),
+  bazar: SV('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
+  zakazky: SV('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>'),
+  moj: SV('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
+  moon: SV('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  star: SV('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),
+  plus: SV('<path d="M12 5v14M5 12h14"/>'), up: SV('<path d="M12 19V5M5 12l7-7 7 7"/>'), book: SV('<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/>'), gear: SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'), learn: SV('<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>')
+};
+// Krok 2: sem pribudnú obrázky miestností z Gemini, napr. {dielna:'img/dielna.jpg'}
+const ROOMIMG = {};
+const TABS = [['dielna','Dielňa'],['predajna','Predajňa'],['sklad','Sklad'],['bazar','Bazár'],['zakazky','Zákazky'],['moj','Môj PC']];
+function sceneH(id, t, sub, chips){
+  const img = ROOMIMG[id];
+  return '<div class="scene sc-'+id+'"'+(img?' style="background-image:linear-gradient(180deg,#0000 30%,#000c),url('+img+')"':'')+'><div class="scx"><span class="scico">'+RI[id]+'</span><div><h2>'+t+'</h2><p>'+sub+'</p></div></div>'+(chips&&chips.length?'<div class="scch">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div>':'')+'</div>';
+}
+
 function top(){
-  $('#top').innerHTML = '<b>'+DAYS[date().getDay()]+' '+dstr()+'</b><span class="chip">'+tstr()+'</span><span class="sp"></span><span class="chip">Rep. '+S.rep+'</span><button class="m'+(S.money<0?' neg':'')+'" data-a="fin">'+eur(S.money)+' ▾</button>';
-  const T = [['dielna','Dielňa'],['moj','Môj PC'],['sklad','Sklad'],['zakazky','Zákazky'],['spanok','Spať']];
+  $('#top').innerHTML = '<div class="tl"><b>'+DAYS[date().getDay()]+' '+dstr()+'</b><span class="clk">'+tstr()+'</span></div><span class="sp"></span><span class="chip rep" title="Reputácia">'+RI.star+S.rep+'</span><button class="m'+(S.money<0?' neg':'')+'" data-a="fin">'+eur(S.money)+'</button><button class="slp" data-a="sleepmenu" aria-label="Spať">'+RI.moon+'</button>';
   const badge = {moj: unreadMail()+unreadChat(), zakazky: S.jobs.length};
-  $('#tabs').innerHTML = T.map(([v,n])=>'<button class="'+(U.v===v||(v==='dielna'&&U.v==='bench')?'on':'')+'" data-a="tab" data-x="'+v+'"><i>'+({dielna:'⚒',moj:'▣',sklad:'▤',zakazky:'☰',spanok:'☾'}[v])+'</i>'+n+(badge[v]?'<span class="dot">'+badge[v]+'</span>':'')+'</button>').join('');
+  $('#tabs').innerHTML = TABS.map(([v,n])=>'<button class="'+(U.v===v||(v==='dielna'&&U.v==='bench')||(v==='moj'&&U.v==='screen')?'on':'')+'" data-a="tab" data-x="'+v+'"><i>'+RI[v]+'</i><span>'+n+'</span>'+(badge[v]?'<span class="dot">'+badge[v]+'</span>':'')+'</button>').join('');
 }
 function render(){
   top(); const a = $('#app'); tutCheck();
@@ -371,6 +391,8 @@ function render(){
   else if (U.v==='screen') a.innerHTML = vScreen(pcById(U.pc), false);
   else if (U.v==='sklad') a.innerHTML = vSklad();
   else if (U.v==='zakazky') a.innerHTML = vZakazky();
+  else if (U.v==='predajna') a.innerHTML = vPredajna();
+  else if (U.v==='bazar') a.innerHTML = vBazar();
   if (S.tut < TUT.length && !S.tutOff && U.v!=='moj' && U.v!=='screen') a.insertAdjacentHTML('afterbegin', tutH());
   if (S.tut < TUT.length && !S.tutOff && (U.v==='moj'||U.v==='screen')) a.insertAdjacentHTML('afterbegin', '<div class="tmini" data-a="tmore"><b>Výuka:</b> '+esc(TUT[S.tut].d)+'</div>');
   if (U.task) a.insertAdjacentHTML('beforeend', taskH());
@@ -390,12 +412,12 @@ function vDielna(){
   const here = S.pcs.filter(p=>p.own!=='me' || U.myOpen);
   let h = '';
   h += roomH();
-  h += '<div class="hero"><h2>Tvoja dielňa</h2><p class="mute">Opravuj, skladaj a predávaj počítače. Večer choď spať – objednávky prídu ráno.</p><div class="row"><button data-a="newpc">Nová zostava na predaj</button><button data-a="mybench">Upgradovať môj PC</button><button data-a="guide">Príručka</button><button data-a="gset">Nastavenia hry</button>'+(S.tutOff||S.tut>=TUT.length?'<button data-a="tuton">Výuka</button>':'')+'</div></div>';
-  h += '<h3>Počítače v dielni</h3>';
+  h += '<div class="hero"><h2>Tvoja dielňa</h2><p class="mute">Opravuj, skladaj a predávaj počítače. Večer choď spať – objednávky prídu ráno.</p><div class="acts"><button class="p" data-a="newpc">'+RI.plus+'Nová zostava</button><button data-a="mybench">'+RI.up+'Upgrade môjho PC</button><button data-a="guide">'+RI.book+'Príručka</button><button data-a="gset">'+RI.gear+'Nastavenia hry</button>'+(S.tutOff||S.tut>=TUT.length?'<button data-a="tuton">'+RI.learn+'Výuka</button>':'')+'</div></div>';
+  h += '<h3 class="sec">Počítače v dielni</h3>';
   const list = S.pcs.filter(p=>p.own!=='me' || p.onBench);
   h += list.length ? '<div class="grid">'+list.map(pcCard).join('')+'</div>' : '<p class="mute">Zatiaľ tu nič nie je. Prijmi zákazku v Pošte alebo Správach.</p>';
-  h += '<h3 style="margin-top:14px">Náradie</h3><div class="card">'+(Object.keys(S.tools).length ? Object.keys(S.tools).map(t=>'<span class="tag o">'+esc(TL[t].n)+(TL[t].uses?' ×'+S.tools[t]:'')+'</span>').join(' ') : '<span class="mute">Žiadne. Skrutky povoľuješ mincou (montáž 3× pomalšia).</span>')+'</div>';
-  if (S.log.length) h += '<h3>Denník</h3><div class="card mute">'+S.log.slice(0,6).map(esc).join('<br>')+'</div>';
+  h += '<h3 class="sec">Náradie</h3><div class="card">'+(Object.keys(S.tools).length ? Object.keys(S.tools).map(t=>'<span class="tag o">'+esc(TL[t].n)+(TL[t].uses?' ×'+S.tools[t]:'')+'</span>').join(' ') : '<span class="mute">Žiadne. Skrutky povoľuješ mincou (montáž 3× pomalšia).</span>')+'</div>';
+  if (S.log.length) h += '<h3 class="sec">Denník</h3><div class="card mute">'+S.log.slice(0,6).map(esc).join('<br>')+'</div>';
   return h;
 }
 function slotH(pc, k, cls, st, label){
@@ -463,13 +485,14 @@ function slotSheet(k){
 }
 function vSklad(){
   const g = {}; for (const p of S.inv) (g[p.k]=g[p.k]||[]).push(p);
-  let h = '<h2>Sklad</h2>';
+  const val = S.inv.reduce((a,p)=>a+(p.b?0:price(dd(p))),0);
+  let h = sceneH('sklad','Sklad','Diely, monitory a tovar na predaj',[S.inv.length+' ks', 'hodnota '+eur(val), S.inv.filter(p=>p.b).length+' pokazených']);
   if (!S.inv.length) h += '<p class="mute">Sklad je prázdny. Diely objednávaš v E-shope na svojom počítači.</p>';
-  for (const k in g) h += '<h3>'+KN[k]+'</h3><div class="card list">'+g[k].map(p=>'<div class="it"><div><b>'+esc(dd(p).n)+'</b>'+(p.b?' <span class="tag b">pokazený</span>':'')+'<br><span class="mute">Hodnota '+eur(p.b?0:price(dd(p)))+'</span></div>'+(k==='mon'?'<button data-a="setmon" data-y="'+p.u+'">Pripojiť k môjmu PC</button>':'')+(p.b && p.nw!=null && S.day-p.nw<=14?'<button class="g" data-a="rma" data-y="'+p.u+'">Reklamovať ('+eur(p.paid||0)+')</button>':'')+(p.b && REP[k]!=null?'<button data-a="repair" data-y="'+p.u+'">Opraviť</button>':'')+(!p.b && S.biz && S.biz.esh?'<button data-a="list" data-y="'+p.u+'">'+(p.list?'V e-shope za '+eur(p.list):'Do e-shopu')+'</button>':'')+'<button data-a="sellpart" data-y="'+p.u+'">'+(p.b?'Vyhodiť':'Predať za '+eur(Math.round(price(dd(p))*0.5)))+'</button></div>').join('')+'</div>';
+  for (const k in g) h += '<h3 class="sec">'+KN[k]+' ('+g[k].length+')</h3><div class="card list">'+g[k].map(p=>'<div class="it"><div><b>'+esc(dd(p).n)+'</b>'+(p.b?' <span class="tag b">pokazený</span>':'')+'<br><span class="mute">Hodnota '+eur(p.b?0:price(dd(p)))+'</span></div>'+(k==='mon'?'<button data-a="setmon" data-y="'+p.u+'">Pripojiť k môjmu PC</button>':'')+(p.b && p.nw!=null && S.day-p.nw<=14?'<button class="g" data-a="rma" data-y="'+p.u+'">Reklamovať ('+eur(p.paid||0)+')</button>':'')+(p.b && REP[k]!=null?'<button data-a="repair" data-y="'+p.u+'">Opraviť</button>':'')+(!p.b && S.biz && S.biz.esh?'<button data-a="list" data-y="'+p.u+'">'+(p.list?'V e-shope za '+eur(p.list):'Do e-shopu')+'</button>':'')+'<button data-a="sellpart" data-y="'+p.u+'">'+(p.b?'Vyhodiť':'Predať za '+eur(Math.round(price(dd(p))*0.5)))+'</button></div>').join('')+'</div>';
   return h;
 }
 function vZakazky(){
-  let h = '<h2>Zákazky</h2>';
+  let h = sceneH('zakazky','Zákazky','Rozrobená práca, termíny a úspechy',[S.jobs.length+' rozrobených', 'hotových '+S.stats.done, 'reputácia '+S.rep]);
   if (!S.jobs.length) h += '<p class="mute">Nemáš žiadne rozrobené zákazky. Ponuky chodia do Pošty a Správ na tvojom PC.</p>';
   for (const j of S.jobs) h += '<div class="card"><h3>'+esc(j.cust)+'</h3><p>'+esc(j.txt)+'</p><p class="mute">Termín: '+dstr(j.due)+' · Odmena za prácu '+eur(j.fee)+(j.budget?' · rozpočet '+eur(j.budget):'')+(j.parts?' · + diel '+eur(j.parts):'')+'</p>'+(j.type==='skola'?'<span class="tag o">Sprav v Kancelárii na svojom PC</span>':j.wait?'<span class="tag o">Príde zajtra ráno</span>':'<button class="p" data-a="bench" data-x="'+j.pc+'">Otvoriť na stole</button>')+'</div>';
   const pend = S.offers.filter(o=>!o.state);
@@ -478,6 +501,17 @@ function vZakazky(){
 }
 
 // ---------- obrazovka PC ----------
+function vPredajna(){
+  const b = biz(), st = S.pcs.filter(p=>p.own==='stock'), sale = st.filter(p=>p.sale);
+  let h = sceneH('predajna','Predajňa', b.shop?(b.emp.predavac?'Otvorené – predavač obsluhuje zákazníkov':'Predajňa stojí, chýba predavač'):'Zatiaľ predávaš len cez Bazár', ['v predaji '+sale.length, 'zostáv '+st.length, 'e-shop '+(b.esh?'beží':'nie')]);
+  h += '<h3 class="sec">Zostavy na predaj</h3>'+(st.length?'<div class="grid">'+st.map(pcCard).join('')+'</div>':'<p class="mute">Nemáš žiadne zostavy. Poskladaj PC, nainštaluj systém a daj ho na predaj.</p>');
+  h += '<div class="acts one"><button class="p" data-a="newpc">'+RI.plus+'Nová zostava na predaj</button></div>';
+  return h + '<h3 class="sec">Firma</h3>' + firmaH();
+}
+function vBazar(){
+  const body = bazarH(), st = S.pcs.filter(p=>p.own==='stock' && p.sale);
+  return sceneH('bazar','Bazár','Kúp lacno, oprav a predaj so ziskom',['ponuky dnes '+(S.bz||[]).length, 'tvoje inzeráty '+st.length]) + '<div class="card list bz">'+body+'</div>';
+}
 function vScreen(pc, mine){
   if (!pc) return '<p>PC nenájdené.</p>';
   let h = mine ? '' : '<div class="row" style="justify-content:space-between"><h2>'+esc(pc.nm)+'</h2><button data-a="bench" data-x="'+pc.id+'">Späť k skrinke</button></div>';
@@ -850,7 +884,7 @@ function gpLoop(){
       if (once('dn')||once('rt')||once('up')||once('lf')){ it.forEach(e=>e.style.outline=''); const e = it[Math.max(0,gpI)]; e.style.outline='3px solid #ff7a1a'; e.scrollIntoView({block:'nearest'}); }
       if (once('a') && it[gpI]) it[gpI].click(); }
     if (once('b')){ if (!$('#sheet').hidden) closeSheet(); else if (U.app) A.app(''); else A.tab('dielna'); gpI = -1; }
-    if (once('rb')||once('lb')){ const T = ['dielna','moj','sklad','zakazky']; const c = Math.max(0,T.indexOf(U.v)); A.tab(T[(c+(once('rb')?1:3))%4]); gpI = -1; }
+    if (once('rb')||once('lb')){ const T = TABS.map(t=>t[0]); const c = Math.max(0,T.indexOf(U.v)); A.tab(T[(c+(once('rb')?1:T.length-1))%T.length]); gpI = -1; }
     gpPrev = st; }
   requestAnimationFrame(gpLoop);
 }
