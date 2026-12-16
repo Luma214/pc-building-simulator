@@ -822,3 +822,35 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 .wkend{background:#0006;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:600}
 .card.walk.end{animation:none}
 @media (orientation:landscape) and (max-height:540px){.ava.xl{width:64px;height:64px}}
+/* v18: Bazár.sk ako Bazoš */
+.bzs{background:#fff;color:#1d2733;border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 4px 16px #0003}
+.bzhd{display:flex;align-items:baseline;gap:10px;padding:12px 14px;background:linear-gradient(90deg,#1f5fa8,#2b78c9);color:#fff;flex-wrap:wrap}
+.bzhd b{font:800 22px Inter,sans-serif;letter-spacing:-.5px}.bzhd b span{color:#ffd400}.bzhd small{opacity:.85;font-size:12px}
+.bzs button.bzback,.win .bd .bzs button.bzback{background:none;color:#fff;min-height:36px;padding:2px 0;margin:0;font-weight:700}
+.bzsearch{padding:10px 12px 0}
+.bzsearch input{width:100%;box-sizing:border-box;border:2px solid #2b78c9;border-radius:10px;padding:10px 12px;font-size:16px;background:#fff;color:#1d2733}
+.bzcats{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+.bzs .bzcats button,.win .bd .bzs .bzcats button{flex:none;min-height:34px;padding:4px 12px;margin:0;border-radius:17px;background:#eef3f9;color:#1f5fa8;border:1px solid #d3e0ef;font-size:13px;font-weight:600}
+.bzs .bzcats button.on,.win .bd .bzs .bzcats button.on{background:#1f5fa8;color:#fff;border-color:#1f5fa8}
+.bzfilt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px 10px;border-bottom:1px solid #e6ebf1}
+.bzfilt label{font-size:11px;font-weight:700;color:#5c6878;display:flex;flex-direction:column;gap:3px}
+.bzfilt select{width:100%;min-height:36px;border:1px solid #cfd8e3;border-radius:8px;background:#fff;color:#1d2733;font-size:13px;padding:0 6px}
+.bzad{display:flex;gap:10px;padding:12px;border-bottom:1px solid #eef1f5;cursor:pointer;align-items:flex-start}
+.bzad:active{background:#f3f7fc}.bzad.top{background:#fffbe6}
+.bzth{width:72px;flex:none;border-radius:8px;overflow:hidden;background:#f3f5f8;border:1px solid #e3e8ef}
+.bzt{flex:1;min-width:0}.bzt b{display:block;color:#1f5fa8;font-size:14.5px;line-height:1.3}
+.bzt em{font-style:normal;font-size:10px;font-weight:800;background:#ffd400;color:#3a3000;border-radius:4px;padding:1px 5px;margin-right:4px;vertical-align:1px;float:left;margin-top:2px}
+.bzt p{margin:3px 0;font-size:12.5px;color:#4a5564;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bzt span{font-size:11.5px;color:#7a8594}
+.bzp{flex:none;font:800 16px Inter,sans-serif;color:#d11a2a;white-space:nowrap}
+.bzempty{padding:24px;text-align:center;color:#5c6878}
+.bzdet{padding:14px}.bzdet h3{margin:10px 0 4px;color:#1d2733;font-size:19px}
+.bzimg{max-width:240px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid #e3e8ef}
+.bzpr{font:800 24px Inter,sans-serif;color:#d11a2a}
+.bzmeta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.bzmeta span{font-size:12px;background:#eef3f9;color:#3c4858;border-radius:6px;padding:3px 8px}
+.bzq2{font-style:italic;color:#3c4858;margin:8px 0}.bzdet p{color:#2b3644;line-height:1.5}
+.bzspec{font-size:12.5px;background:#f6f8fb;border-radius:8px;padding:8px 10px}
+.bzs button.bzbuy,.win .bd .bzs button.bzbuy{width:100%;min-height:48px;background:#2fa84f;color:#fff;border-radius:10px;font-weight:800;margin:6px 0 0}
+.bzwarn{font-size:12px;text-align:center}
+.card.bz>.bzs:first-child{margin:-14px -14px 14px}
+@media (max-width:380px){.bzfilt{grid-template-columns:1fr 1fr}}

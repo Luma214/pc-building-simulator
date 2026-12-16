@@ -1043,25 +1043,50 @@ function instApp(id){
   const t = Math.max(3, Math.round(a.t * 4 / (3 + dd(d).spd)));
   runTask({title:'Inštalácia: '+a.n, min:t, lines:['Sťahujem inštalačné súbory…','Rozbaľujem '+a.gb+' GB…','Inštalujem súčasti…','Vytváram odkazy…','Dokončujem…'], done:()=>{ if (id==='drv') d.drv = pc.gpu.i; else { d.apps = d.apps||{}; d.apps[id] = 1; } toast(a.n+' nainštalované.'); }});
 }
+const BZLOC = ['Michalovce','Michalovce','Sobrance','Humenné','Trebišov','Strážske','Vranov n. T.','Košice','Veľké Kapušany','Snina'];
+const BZSELL = ['Jano','Peťo M.','Majka','Rasťo','Ferko77','Lukáš','Dano','Miška','Ondrej K.','Gabo','Zdeno','Vlado','Kika','Marcel'];
+const BZCAT = [['','Všetko'],['pc','PC zostavy'],['cpu','Procesory'],['gpu','Grafiky'],['ram','RAM'],['mobo','Dosky'],['psu','Zdroje'],['disk','Disky'],['cool','Chladiče'],['case','Skrinky']];
+const BZOK = ['Plne funkčné, vymenil som za lepšie.','Funguje bez problémov, nikdy nepretaktované.','Používané 2 roky na kancelársku prácu, ide ako hodinky.','Fungoval do poslednej chvíle, vyberal som ho sám.'];
+const BZBAD = ['Netestované, predávam ako je.','Neviem, či ide – ostalo po synovi.','Zapína sa, ale niečo s ním nie je v poriadku.','Predávam bez záruky, na diely alebo opravu.'];
+const BZWHY = ['Prechádzam na novší model.','Upratujem pivnicu, nech to nezavadzia.','Potrebujem peniaze na niečo iné.','Ostalo mi po upgrade.','Už to nepotrebujem.'];
+const BZPICK = l => pick(['Osobný odber v '+l+'.','Osobne v '+l+', poštou nezasielam.','Pošlem aj na dobierku, alebo osobne v '+l+'.']);
+const BZDEAL = ['Cena dohodou pri rýchlom jednaní.','Cena je konečná, nepíšte ponuky.','Pri rýchlom odbere spustím.','Volajte radšej večer.'];
 function genBz(){
-  S.bz = [];
-  for (let i=0;i<3;i++){
-    if (Math.random()<0.5){ const pc = randomPC('stock', 9); S.pcs = S.pcs.filter(x=>x!==pc); pc.dust = R(30,95); if (Math.random()<0.6){ const k = pick(['psu','ram','disk', pc.gpu?'gpu':'ram']); const p = k==='ram'?pc.ram[0]:k==='disk'?pc.disk[0]:pc[k]; p.b = 1; if (k==='disk') p.os = null; }
+  S.bz = []; const n = R(9,15);
+  for (let i=0;i<n;i++){ const loc = pick(BZLOC), seller = pick(BZSELL), base = {id:S.n++, loc, seller, h:R(1,22), views:R(8,420), top:Math.random()<0.12};
+    if (Math.random()<0.35){ const pc = randomPC('stock', 9); S.pcs = S.pcs.filter(x=>x!==pc); pc.dust = R(30,95); let bad = 0; if (Math.random()<0.6){ bad = 1; const k = pick(['psu','ram','disk', pc.gpu?'gpu':'ram']); const p = k==='ram'?pc.ram[0]:k==='disk'?pc.disk[0]:pc[k]; p.b = 1; if (k==='disk') p.os = null; }
       if (Math.random()<0.4) osDisk(pc) && (osDisk(pc).vir = R(3,10));
-      S.bz.push({id:S.n++, pc, nm:'Použitý PC – '+dd(pc.cpu).n+(pc.gpu?' + '+dd(pc.gpu).n:''), pr:Math.max(30, Math.round(pcValue(pc)*0.45)), note:pick(['Neviem, či funguje, ostal po dedovi.','Zapína sa, ale niečo s ním nie je v poriadku.','Predávam lacno, nemám čas sa s tým hrať.','Išiel, keď som ho naposledy zapínal.'])}); }
-    else { const k = pick(['cpu','gpu','gpu','ram','psu','mobo','disk']); const d = pick(DB[k].filter(x=>released(x) && age(x)<7)); const p = mk(k, d.i, Math.random()<0.35?1:0);
-      S.bz.push({id:S.n++, part:p, nm:d.n+' (použitý)', pr:Math.max(5, Math.round(price(d)*0.4)), note:pick(['Funkčný, vymenil som za lepší.','Netestované.','Fungoval do poslednej chvíle.','Predávam bez záruky.'])}); }
+      const spec = dd(pc.cpu).n+', '+ramGb(pc)+' GB RAM, '+(pc.gpu?dd(pc.gpu).n:'integrovaná grafika')+', '+dd(pc.disk[0]).n;
+      S.bz.push(Object.assign(base, {k:'pc', pc, nm:pick(['Predám PC – ','Herný počítač ','Počítač zostava ','PC ','Stolový počítač '])+dd(pc.cpu).n+(pc.gpu?' + '+dd(pc.gpu).n:''), pr:Math.max(30, Math.round(pcValue(pc)*(0.38+Math.random()*0.18))),
+        note:pick(bad && Math.random()<0.7 ? BZBAD : BZOK), desc:'Zostava: '+spec+'. '+pick(BZWHY)+' Skrinka má pár škrabancov, vnútri '+(pc.dust>60?'dosť prachu':'trochu prachu')+'. '+BZPICK(loc)+' '+pick(BZDEAL)})); }
+    else { const k = pick(['cpu','gpu','gpu','ram','psu','mobo','disk','cool','case']); const L = DB[k].filter(x=>released(x) && age(x)<7); if (!L.length) continue; const d = pick(L); const bad = k!=='case' && k!=='cool' && Math.random()<0.35; const p = mk(k, d.i, bad?1:0);
+      S.bz.push(Object.assign(base, {k, part:p, nm:pick(['','Predám ','Predám ',''])+d.n+pick([' (použitý)',' – lacno',' – plne funkčný','',' použitý']), pr:Math.max(5, Math.round(price(d)*(0.32+Math.random()*0.25))),
+        note:pick(bad && Math.random()<0.7 ? BZBAD : BZOK), desc:pick(BZWHY)+' '+(Math.random()<0.5?'Pôvodná krabica nie je. ':'Aj s krabicou. ')+BZPICK(loc)+' '+pick(BZDEAL)})); }
   }
 }
+const bzItem = b => b.part ? dd(b.part) : b.pc && b.pc.case ? dd(b.pc.case) : null;
+const BZPR = [['','Akákoľvek'],['0-50','do 50 €'],['50-150','50 – 150 €'],['150-400','150 – 400 €'],['400-99999','nad 400 €']];
 function bzBuyH(){
-  if (!S.bz) genBz();
-  return '<h3>Ponuky od ľudí</h3><p class="mute">Lacné použité PC a diely – niektoré sú pokazené. Opravíš, vyčistíš a predáš so ziskom. Nové ponuky každé ráno.</p>'
-    + (S.bz.length ? '<div class="list">'+S.bz.map(b=>'<div class="it"><div class="thumb">'+(b.part?prodImg(dd(b.part)):b.pc&&b.pc.case?prodImg(dd(b.pc.case)):'')+'</div><div><b>'+esc(b.nm)+'</b><br><span class="mute">„'+esc(b.note)+'“</span></div><button data-a="bzbuy" data-x="'+b.id+'">'+eur(b.pr)+'</button></div>').join('')+'</div>' : '<p>Dnes už nič.</p>');
+  if (!S.bz || (S.bz[0] && !S.bz[0].loc)) genBz();
+  if (U.bzd){ const b = S.bz.find(x=>x.id==U.bzd); if (b){ const it = bzItem(b);
+    return '<div class="bzs"><div class="bzhd"><button class="bzback" data-a="bzd" data-x="">‹ Späť na inzeráty</button></div><div class="bzdet"><div class="bzimg">'+(it?prodImg(it):'')+'</div><h3>'+esc(b.nm)+'</h3><div class="bzpr">'+eur(b.pr)+'</div>'
+      +'<div class="bzmeta"><span>📍 '+esc(b.loc)+'</span><span>👤 '+esc(b.seller)+'</span><span>👁 '+b.views+'×</span><span>🕒 pred '+b.h+' h</span></div><p class="bzq2">„'+esc(b.note)+'“</p><p>'+esc(b.desc||'')+'</p>'
+      +(b.pc?'<p class="bzspec">'+allParts(b.pc).map(p=>esc(dd(p).n)).join(' · ')+'</p>':'')
+      +'<button class="p bzbuy" data-a="bzbuy" data-x="'+b.id+'">Kúpiť za '+eur(b.pr)+' a vyzdvihnúť (30 min)</button><p class="mute bzwarn">Bazár je bez záruky – diel môže byť pokazený.</p></div></div>'; } U.bzd = null; }
+  const q = (U.bzq||'').toLowerCase(), pr = (U.bzp||'').split('-').map(Number), so = U.bzs||'new';
+  let L = S.bz.filter(b=>(!U.bzc || b.k===U.bzc) && (!U.bzl || b.loc===U.bzl) && (!q || b.nm.toLowerCase().includes(q)) && (!U.bzp || (b.pr>=pr[0] && b.pr<=pr[1])));
+  L.sort((a,b)=> (b.top-a.top) || (so==='pa' ? a.pr-b.pr : so==='pd' ? b.pr-a.pr : a.h-b.h));
+  const locs = [...new Set(S.bz.map(b=>b.loc))];
+  return '<div class="bzs"><div class="bzhd"><b>Bazár<span>.sk</span></b><small>'+S.bz.length+' inzerátov · nové každé ráno</small></div>'
+    +'<div class="bzsearch"><input type="search" data-ch="bzq" placeholder="Hľadať, napr. GeForce…" value="'+esc(U.bzq||'')+'" enterkeyhint="search"></div>'
+    +'<div class="bzcats">'+BZCAT.map(c=>'<button class="'+((U.bzc||'')===c[0]?'on':'')+'" data-a="bzc" data-x="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'
+    +'<div class="bzfilt"><label>Cena<select data-ch="bzp">'+BZPR.map(o=>'<option value="'+o[0]+'"'+((U.bzp||'')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label><label>Lokalita<select data-ch="bzl"><option value="">Všade</option>'+locs.map(l=>'<option'+(U.bzl===l?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label><label>Zoradiť<select data-ch="bzs">'+[['new','Najnovšie'],['pa','Najlacnejšie'],['pd','Najdrahšie']].map(o=>'<option value="'+o[0]+'"'+(so===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div>'
+    +(L.length ? L.map(b=>{ const it = bzItem(b); return '<div class="bzad'+(b.top?' top':'')+'" data-a="bzd" data-x="'+b.id+'"><div class="bzth">'+(it?prodImg(it):'')+'</div><div class="bzt">'+(b.top?'<em>TOP</em>':'')+'<b>'+esc(b.nm)+'</b><p>„'+esc(b.note)+'“ '+esc((b.desc||'').slice(0,70))+'…</p><span>📍 '+esc(b.loc)+' · pred '+b.h+' h · '+b.views+'×</span></div><div class="bzp">'+eur(b.pr)+'</div></div>'; }).join('') : '<p class="bzempty">Nič sa nenašlo. Skús zmeniť filtre.</p>')+'</div>';
 }
 function bzBuy(id){
   const b = S.bz.find(x=>x.id==id); if (!b) return; if (S.money < b.pr) return toast('Nemáš dosť peňazí.');
   if (!act(30)) return; S.money -= b.pr; S.bz = S.bz.filter(x=>x!==b);
-  if (b.pc){ b.pc.own = 'stock'; b.pc.nm = 'Bazárový PC #'+(S.pcs.filter(x=>x.own==='stock').length+1); S.pcs.push(b.pc); toast('Kúpené – PC je v dielni.'); }
+  U.bzd = null; if (b.pc){ b.pc.own = 'stock'; b.pc.nm = 'Bazárový PC #'+(S.pcs.filter(x=>x.own==='stock').length+1); S.pcs.push(b.pc); toast('Kúpené – PC je v dielni.'); }
   else { S.inv.push(b.part); toast('Kúpené – diel je v sklade.'); }
   render();
 }
@@ -1240,6 +1265,8 @@ const A = {
   walkno(){ const w = S.walk, o = w && offerById(w.id); if (!o) return; o.state = 'dec'; w.end = 1; w.log.push({me:1,t:'Prepáčte, teraz to nestíham.'}); w.log.push({me:0,t:'Nevadí, dovidenia.'}); render(); },
   walkask(x){ walkAsk(+x); },
   walkx(){ S.walk = null; render(); },
+  bzd(x){ U.bzd = x ? +x : null; render(); },
+  bzc(x){ U.bzc = x; render(); },
   fin(){ sheet(finH()); },
   newyear(y){ sheet('<h3>Nová hra od roku '+y+'?</h3><p>Súčasná hra sa prepíše. Ak si ju chceš nechať, najprv si skopíruj zálohu v Nastaveniach hry.</p><div class="row"><button class="r" data-a="newyear2" data-x="'+y+'">Začať od '+y+'</button><button data-a="fin">Späť</button></div>'); },
   newyear2(y){ newYear(+y); },

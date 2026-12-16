@@ -128,6 +128,10 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Dohadovanie ceny: prijmeš, odmietneš alebo pýtaš +15/30/50 %; zákazník súhlasí, dá protiponuku alebo odíde (bez straty reputácie)
 - Odznak na karte Dielňa, kým zákazník čaká; večer odchádza
 
+## Verzia 18 – Bazár.sk ako Bazoš
+- 9–15 inzerátov denne (PC zostavy aj všetky druhy dielov), dlhšie texty, predajca, lokalita, počet zobrazení, TOP inzeráty
+- Vyhľadávanie, kategórie, filtre ceny a lokality, zoradenie; detail inzerátu s kúpou
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
