@@ -727,3 +727,75 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 .pkg2{font-size:11px;font-weight:700;color:#66c0f4;letter-spacing:.3px;text-transform:uppercase}
 .pk.playres{display:flex;gap:14px;align-items:center;background:none;min-height:0;margin-bottom:6px}
 .pk.playres h3{margin:0 0 4px;color:var(--ink)}
+/* 6) POST, BIOS, štart a inštalácia systému */
+.scr.post{background:radial-gradient(120% 90% at 50% 40%,#0b0b0b,#000);color:#c8c8c8;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:16px}
+.scr.post::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px)}
+.phd{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.plogo{font:700 20px 'Chakra Petch',Inter,sans-serif;letter-spacing:1px;padding:4px 10px;border:2px solid #e2401b;color:#ff6a3d;border-radius:4px;background:#e2401b14;white-space:nowrap}
+.phd span{color:#8a8a8a;font-size:12px;line-height:1.35}
+.post2 .pl>div{opacity:0;animation:pline .12s steps(1) forwards}
+@keyframes pline{to{opacity:1}}
+.pok{color:#5dff9a;font-weight:700}
+.pft{position:absolute;left:16px;right:16px;bottom:12px;color:#8a8a8a;font-size:12px;border-top:1px solid #ffffff14;padding-top:8px}
+.phot{color:#ff6b6b;font-weight:700}
+.perr{display:flex;flex-direction:column;gap:10px;white-space:pre-wrap;max-width:560px}
+.perr b{display:flex;align-items:center;gap:8px;color:#ffb347;font-family:Inter,sans-serif;font-size:16px}
+.perr svg{width:22px;height:22px;fill:none;stroke:#ffb347;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.biosbtn{background:#141414;color:#e8e8e8;border:1px solid #555;bottom:44px;font-size:13px;box-shadow:0 0 0 1px #000}
+.scr.oslogo{background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:fadein .5s}
+.oslogo .logo{grid-template-columns:30px 30px;gap:4px;margin:0 0 6px;animation:lpop .6s cubic-bezier(.2,.8,.2,1)}
+.oslogo .logo i{width:30px;height:30px;background:linear-gradient(135deg,#5fd0ff,#1a73e8)}
+.oslogo b{font:600 20px Inter,sans-serif;letter-spacing:.3px}.oslogo p{margin:0;font-size:13px;color:#aab3c0}
+@keyframes lpop{from{transform:scale(.7);opacity:0}}@keyframes fadein{from{opacity:0}}
+.dots{position:relative;width:38px;height:38px;margin:16px 0 4px}
+.dots i{position:absolute;inset:0;animation:orbit 2.2s cubic-bezier(.5,.15,.5,.85) infinite}
+.dots i::before{content:'';position:absolute;left:50%;top:0;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fff}
+.dots i:nth-child(2){animation-delay:.12s}.dots i:nth-child(3){animation-delay:.24s}.dots i:nth-child(4){animation-delay:.36s}.dots i:nth-child(5){animation-delay:.48s}
+@keyframes orbit{0%{transform:rotate(0);opacity:1}75%{transform:rotate(720deg);opacity:1}76%,100%{transform:rotate(720deg);opacity:0}}
+/* BIOS UEFI */
+.scr.bios{background:linear-gradient(180deg,#0d1424,#05080f);color:#cfd8ea;font:13px/1.5 Inter,system-ui,sans-serif;padding:16px}
+.scr.bios .bt1{font:700 18px 'Chakra Petch',Inter,sans-serif;color:#ff6a3d;letter-spacing:.5px}
+.scr.bios button{background:linear-gradient(180deg,#e2401b,#b8300f);color:#fff;border:0;border-radius:8px;min-height:44px;padding:8px 16px;font-weight:700}
+.bios2{display:flex;flex-direction:column;background:linear-gradient(180deg,#0e1628,#070b14);padding:0!important;overflow:hidden!important}
+.bhd{display:flex;align-items:baseline;gap:10px;padding:10px 14px;background:linear-gradient(90deg,#2a0f08,#0e1628 60%);border-bottom:2px solid #e2401b;flex:none;flex-wrap:wrap}
+.bhd b{font:700 18px 'Chakra Petch',Inter,sans-serif;color:#ff6a3d;letter-spacing:1px}.bhd span{font-size:12px;color:#9fb0cc}
+.bhd em{margin-left:auto;font-style:normal;font-size:12px;color:#cfd8ea;font-variant-numeric:tabular-nums}
+.bnav{display:flex;gap:2px;overflow-x:auto;background:#0a101d;padding:0 8px;flex:none;scrollbar-width:none}
+.scr .bnav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#8fa0bd;min-height:42px;padding:6px 9px;font-size:12.5px;font-weight:700}
+.scr .bnav button.on{color:#fff;border-bottom-color:#ff6a3d;background:linear-gradient(180deg,#0000,#ff6a3d1a)}
+.bios2 .bb{flex:1;overflow:auto;padding:12px 14px;-webkit-overflow-scrolling:touch}
+.bcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.bcards>div{background:#ffffff0a;border:1px solid #ffffff12;border-radius:10px;padding:8px 10px}
+.bcards span{display:block;font-size:11px;color:#8fa0bd;text-transform:uppercase;letter-spacing:.5px}.bcards b{font:700 18px 'Chakra Petch',Inter,sans-serif;color:#fff}.bcards small{display:block;color:#8fa0bd;font-size:11px}
+.bsec{background:#ffffff06;border:1px solid #ffffff10;border-radius:10px;padding:4px 12px;margin-bottom:10px}
+.br{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff0c}.br:last-child{border:0}
+.br span{color:#8fa0bd}.br b{color:#fff;text-align:right;font-weight:600}.br.bad b{color:#ff6b6b}.br.okc b{color:#5dff9a}
+.gg{height:6px;border-radius:3px;background:#ffffff14;overflow:hidden;margin:6px 0 4px}.gg i{display:block;height:100%;border-radius:3px;transition:width .4s}
+.bnote{color:#9fb0cc;font-size:12.5px;margin:8px 0}
+.bopts{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 10px}
+.scr .bopts button{background:#1b2740;border:1px solid #2e3f63;color:#cfd8ea;min-height:40px;padding:6px 12px;border-radius:8px}
+.scr .bopts button.on{background:linear-gradient(180deg,#e2401b,#b8300f);border-color:#ff6a3d;color:#fff}
+.bboot{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;margin:4px 0;background:#ffffff08}
+.bboot.on{background:#ff6a3d1f;outline:1px solid #ff6a3d66}
+.bboot>span{width:20px;text-align:center;color:#ff6a3d;font-weight:700}.bboot>div{flex:1;min-width:0;color:#fff}.bboot small{display:block;color:#8fa0bd}
+.scr .bboot button{min-height:36px;padding:4px 10px;font-size:12px}
+.bft{flex:none;padding:7px 14px;font-size:11.5px;color:#7f8fab;background:#0a101d;border-top:1px solid #ffffff10}
+/* inštalácia systému */
+.inst2{display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(100% 80% at 30% 20%,#2b6fd6,#0a3d8f 55%,#062a66);color:#16202e}
+.ibox{width:min(100%,520px);background:#fff;border-radius:10px;padding:18px;box-shadow:0 20px 50px #0007;animation:lpop .4s cubic-bezier(.2,.8,.2,1)}
+.ih{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ih b{display:block;font-size:17px}.ih span{font-size:12px;color:#5c6878}
+.ibox .logo{grid-template-columns:14px 14px;gap:2px;margin:0}.ibox .logo i{width:14px;height:14px;background:linear-gradient(135deg,#5fd0ff,#1a73e8)}
+.isteps>div{display:flex;align-items:center;gap:10px;padding:6px 0;color:#9aa6b8;font-size:14px;transition:color .2s}
+.isteps>div>i{width:16px;height:16px;border-radius:50%;border:2px solid #c9d0da;flex:none;box-sizing:border-box}
+.isteps>div em{margin-left:auto;font-style:normal;font-weight:700;color:#1a73e8;font-variant-numeric:tabular-nums}
+.isteps>div.cur{color:#16202e;font-weight:600}.isteps>div.cur>i{border-color:#1a73e8;border-top-color:transparent;animation:rot .8s linear infinite}
+.isteps>div.ok{color:#16202e}.isteps>div.ok>i{border:0;background:#22a06b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") center/12px no-repeat}
+.isteps svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;background:#22a06b;border-radius:50%;padding:2px;box-sizing:border-box;flex:none}
+.ibar{height:6px;border-radius:3px;background:#e3e8ef;overflow:hidden;margin:14px 0 8px}.ibar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1a73e8,#5fd0ff);transition:width .12s linear}
+.ipct{margin:0;font-size:12px;color:#5c6878}.ipct b{color:#16202e}
+.inst2.done .ibox{text-align:center}.inst2.done .logo{margin:0 auto 10px;width:max-content}.inst2.done h3{margin:0 0 4px;color:#16202e}.inst2.done p{color:#5c6878;margin:0 0 10px}
+.inst2.done .isteps{text-align:left;margin-bottom:12px}
+.scr .inst2 button{background:#1a73e8;color:#fff;border:0;border-radius:8px;min-height:44px;padding:8px 22px;font-weight:700}
+@media (orientation:landscape) and (max-height:540px){.ibox{padding:12px}.isteps>div{padding:3px 0;font-size:13px}.ih{margin-bottom:6px}.bcards b{font-size:15px}.pft{display:none}}
+.inst2{overflow:auto;align-items:safe center}
+@media (orientation:landscape) and (max-height:540px){.inst2.done .isteps{display:none}.inst2{padding:8px}.ibox{padding:10px 14px}.ibar{margin:8px 0 4px}}

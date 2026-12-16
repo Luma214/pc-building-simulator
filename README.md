@@ -115,6 +115,14 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - nové Nastavenia: Systém, Obrazovka (rozlíšenie – nižšie pridá FPS, Hz, nočné svetlo), Prispôsobenie (tapety, farba zvýraznenia, svetlý/tmavý režim), Úložisko (graf obsadenia), Sieť a internet (test rýchlosti, tarify), Zabezpečenie, Aplikácie, Aktualizácie, Zvuk (hlasitosť), Napájanie a výkon, Účty
 - obrázky z Gemini zmenšené do WebP: img/ui (textúry), img/wp (tapety), img/faces (tváre), img/web (bannery), img/games (obaly hier) – zapracujú sa v časti B
 
+## Verzia 16 – Dizajn 2.0: grafika (časť B)
+- Horná lišta z brúseného kovu: ikona dennej doby (slnko / večer / mesiac), dátum a čas, reputácia, peňaženka s animáciou zmeny peňazí (+/− suma), spánok a tenký pásik priebehu dňa
+- Textúry: karty a panely z karbónu, menu so svetlami, podložka s mriežkou na pracovnom stole
+- Nový vzhľad aplikácií: Pošta (zoznam ako Gmail, ponuka zákazky v karte), Správy (moderný chat s bublinami), Prehliadač (karta a adresný riadok), Parník (tmavý obchod), Kancelária (pás ako Word, prepínače a náhľad dokumentu)
+- Tváre zákazníkov v Pošte, Správach, zákazkách a pri počítači na stole
+- Bannery na weboch (Komponenty.sk, Bazár.sk, VideoTub, Banka24, KryptoBurza) a obaly hier v Parníku podľa žánru
+- Realistickejší štart: POST s postupne naskakujúcimi riadkami, BIOS ako UEFI (karty s teplotou, záložky), štart WinOS s točiacimi sa bodkami, inštalácia s krokmi a percentami
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
