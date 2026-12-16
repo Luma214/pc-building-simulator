@@ -528,7 +528,7 @@ function rigH(pc){
 function vBench(){ setTimeout(()=>{ U.pop = null; U.dusted = 0; }, 0);
   const pc = pcById(U.pc); if (!pc){ U.v='dielna'; return vDielna(); }
   const j = S.jobs.find(x=>x.pc==pc.id), t = temps(pc);
-  let h = '<div class="bhead"><button class="back" data-a="tab" data-x="dielna" aria-label="Späť">‹</button><div><h2>'+esc(pc.nm)+'</h2><span class="mute">'+(pc.own==='me'?'Tvoj počítač':pc.own==='stock'?'Zostava na predaj':'Zákazka · '+esc(j?j.cust:''))+'</span></div></div>';
+  let h = '<div class="bhead"><button class="back" data-a="tab" data-x="dielna" aria-label="Späť">‹</button><div><h2>'+esc(pc.nm)+'</h2><span class="mute">'+(pc.own==='me'?'Tvoj počítač':pc.own==='stock'?'Zostava na predaj':'Zákazka · '+esc(j?j.cust:''))+'</span></div>'+(j?ava(j.cust,'bh'):'')+'</div>';
   h += '<div class="bwrap"><div class="bh">';
   if (j) h += '<div class="hint"><b>Zákazka:</b> '+esc(j.txt)+'<br><span class="mute">Termín do '+dstr(j.due)+(j.budget?' · rozpočet '+eur(j.budget):'')+'</span><br><b>Postup:</b> '+HINT[j.type].join(' → ')+'</div>';
   if (pc.own==='me') h += '<div class="hint">Toto je tvoj počítač. Keď skončíš s upgradom, zapni ho – ak funguje, vráti sa na tvoj stôl.</div>';
@@ -586,7 +586,7 @@ function vSklad(){
 function vZakazky(){
   let h = sceneH('zakazky','Zákazky','Rozrobená práca, termíny a úspechy',[S.jobs.length+' rozrobených', 'hotových '+S.stats.done, 'reputácia '+S.rep]);
   if (!S.jobs.length) h += '<p class="mute">Nemáš žiadne rozrobené zákazky. Ponuky chodia do Pošty a Správ na tvojom PC.</p>';
-  for (const j of S.jobs) h += '<div class="card"><h3>'+esc(j.cust)+'</h3><p>'+esc(j.txt)+'</p><p class="mute">Termín: '+dstr(j.due)+' · Odmena za prácu '+eur(j.fee)+(j.budget?' · rozpočet '+eur(j.budget):'')+(j.parts?' · + diel '+eur(j.parts):'')+'</p>'+(j.type==='skola'?'<span class="tag o">Sprav v Kancelárii na svojom PC</span>':j.wait?'<span class="tag o">Príde zajtra ráno</span>':'<button class="p" data-a="bench" data-x="'+j.pc+'">Otvoriť na stole</button>')+'</div>';
+  for (const j of S.jobs) h += '<div class="card job"><div class="jh">'+ava(j.cust,'big')+'<div><h3>'+esc(j.cust)+'</h3><span>Termín '+dstr(j.due)+(j.due<=S.day?' · <b class="late">dnes!</b>':'')+'</span></div><b class="jfee">'+eur(j.fee)+'</b></div><p class="jtx">'+esc(j.txt)+'</p><p class="mute">Odmena za prácu '+eur(j.fee)+(j.budget?' · rozpočet '+eur(j.budget):'')+(j.parts?' · + diel '+eur(j.parts):'')+'</p>'+(j.type==='skola'?'<span class="tag o">Sprav v Kancelárii na svojom PC</span>':j.wait?'<span class="tag o">Príde zajtra ráno</span>':'<button class="p" data-a="bench" data-x="'+j.pc+'">Otvoriť na stole</button>')+'</div>';
   const pend = S.offers.filter(o=>!o.state);
   if (pend.length) h += '<p class="mute">Nevybavené ponuky: '+pend.length+' – nájdeš ich v Pošte a Správach na svojom PC.</p>';
   return h + achH() + '<h3>Štatistika</h3><div class="card"><dl class="stat"><dt>Hotové zákazky</dt><dd>'+S.stats.done+'</dd><dt>Zarobené</dt><dd>'+eur(S.stats.earned)+'</dd><dt>Reputácia</dt><dd>'+S.rep+'</dd><dt>Zľava v obchode</dt><dd>'+Math.round(S.disc*100)+' %</dd></dl></div>';
@@ -796,7 +796,7 @@ function setPage(p, pc, mine){
       +'<h4 class="sst">Zdroj</h4><div class="scard"><div class="stb"><b>'+need(pc)+' W</b> z '+dd(pc.psu).w+' W<span>'+ld+' %</span></div><div class="sbar"><i style="width:'+Math.min(100,ld)+'%;background:'+(ld>100?'#e0533d':ld>80?'#f39c12':'#0f9d58')+'"></i></div><p class="mute">'+(ld>100?'Zdroj nestačí – pri záťaži sa PC vypne.':ld>80?'Zdroj je na hrane.':'Zdroj má rezervu.')+'</p></div>'
       +(T?'<h4 class="sst">Teploty</h4><div class="scard">'+srow('Procesor', '<span class="'+(T.cpu>85?'bad':'')+'">'+T.cpu+' °C</span>')+srow('Ventilátor CPU', T.fan+' %')+srow('Prach v PC', pc.dust+' %')+'</div>':'');
   }
-  if (p==='acc'){ if (!mine){ const j = S.jobs.find(x=>x.pc==pc.id); return '<div class="scard shero"><i class="avt big">'+esc((j?j.cust:'U')[0])+'</i><div><b>'+esc(j?j.cust:'Používateľ')+'</b><span>Miestny účet</span></div></div>'; }
+  if (p==='acc'){ if (!mine){ const j = S.jobs.find(x=>x.pc==pc.id); return '<div class="scard shero">'+(j?ava(j.cust,'big'):'<i class="avt big">U</i>')+'<div><b>'+esc(j?j.cust:'Používateľ')+'</b><span>Miestny účet</span></div></div>'; }
     return '<div class="scard shero"><img class="sava" src="img/faces/f1.webp?v=1" alt=""><div><b>Michal</b><span>michal@posta.sk · správca</span><em>Majiteľ servisu PC</em></div></div><div class="scard">'+srow('Reputácia', S.rep+' ★')+srow('Hotové zákazky', S.stats.done)+srow('Zarobené celkovo', eur(S.stats.earned))+srow('Zostatok na účte', eur(S.money))+'</div><div class="row"><button data-a="app" data-x="web">Otvoriť Banku24 v prehliadači</button></div>';
   }
   return '';
@@ -841,7 +841,14 @@ function specChips(d){ const c = ({cpu:[d.sock,d.c+' jadier',d.ghz+' GHz','výko
 function shortSpec(d){ return ({cpu:d.sock+' · '+d.c+'j/'+d.t+'v · výkon '+d.sc, gpu:d.vram+' GB · '+d.tdp+' W · výkon '+d.sc, mobo:d.sock+' · '+d.ram+' · '+d.form, ram:d.type+' · '+d.mhz+' MHz', psu:d.w+' W', disk:d.type+' · '+d.gb+' GB', cool:'do '+d.w+' W', case:d.form, mon:d.inch+' · '+d.res+' · '+d.hz+' Hz'})[d.k]+' · '+d.y; }
 const hashS = t => { let h = 7; for (const c of String(t)) h = (h*31 + c.charCodeAt(0)) >>> 0; return h; };
 const ini = n => String(n).replace(/^(Pán|Pani|Strýko|Teta)\s+/,'').replace(/[()–-].*$/,'').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase() || '?';
-function ava(n, cls){ return '<i class="ava'+(cls?' '+cls:'')+'" style="background:hsl('+(hashS(n)%360)+',42%,40%)">'+esc(ini(n))+'</i>'; }
+const FIRM = /Komponenty|Správca|Banka|\.sk|úrad|Kuriér|VideoTub|Parník|Bazár/i;
+function faceOf(n){ n = String(n); if (n==='Ja' || n==='Michal') return 1; if (/pizzer/i.test(n)) return 8; if (/Fero/.test(n)) return 3; if (FIRM.test(n)) return 0;
+  if (STUD.includes(n)) return /^(Nina|Laura|Ema)/.test(n) ? 5 : 4;
+  const f = n.split(/\s+/)[0], fem = /ová$/.test(n) || (/a$/.test(f) && !/^(Pán|Kuba)$/.test(f)) || /^Pani/.test(n);
+  return (fem ? [2,5,7] : [3,6,4])[hashS(n)%3]; }
+function ava(n, cls){ const f = faceOf(n);
+  if (f) return '<i class="ava'+(cls?' '+cls:'')+'"><img src="img/faces/f'+f+'.webp?v=1" alt="" loading="lazy" decoding="async"></i>';
+  return '<i class="ava firm'+(cls?' '+cls:'')+'" style="background:hsl('+(hashS(n)%360)+',42%,40%)">'+esc(ini(n))+'</i>'; }
 const dshort = d => d===S.day ? 'dnes' : d===S.day-1 ? 'včera' : (x => x.getDate()+'. '+(x.getMonth()+1)+'.')(date(d));
 const snip = t => String(t).replace(/^(Ahoj|Dobrý deň|Zdravím)[^\n]*\n+/,'').replace(/\s+/g,' ').slice(0,90);
 function offerBox(o, chat){
