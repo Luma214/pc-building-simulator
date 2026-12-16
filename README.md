@@ -139,6 +139,13 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - VideoTub ako YouTube: kanál s profilom, Štúdio so štatistikami, mriežka videí s náhľadmi, komentáre divákov
 - Nová sociálna sieť Kamoši (na ploche aj v Prehliadači): príspevky za dielňu raz denne (+sledujúci, niekedy nová zákazka ďalšie ráno), recenzie spokojných zákazníkov, príspevky ľudí z okolia
 
+## Verzia 21 – realistickejší WinOS
+- Prieskumník súborov (na ploche aj v Štarte): Tento počítač s diskami a voľným miestom, Dokumenty, Obrázky, Videá (videá z VideoTubu v cloude), Stiahnuté, Hry, Programy a Kôš – mazanie do koša, obnovenie, vyprázdnenie, odinštalovanie hier a programov
+- Čistenie disku: dočasné súbory pribúdajú každý deň, stiahnuté inštalačky (aj podozrivé cracky z warezu) zaberajú miesto
+- Správca úloh: Procesy (CPU a pamäť, ukončenie úlohy, vírusy a ťažiar kryptomien ako podozrivé procesy), Výkon (živé grafy CPU, pamäte, disku, GPU a siete), Spúšťanie (programy po štarte predlžujú zapnutie PC, dajú sa vypnúť)
+- WinOS Update: mesačné kumulatívne aktualizácie, definície antivírusu, voliteľný ovládač grafiky, stiahnutie a inštalácia s priebehom, história; automatické aktualizácie v noci; inovácia na nový WinOS bez straty programov a hier
+- Systém bez záplat 3+ mesiace = väčšie riziko vírusov z warezu; zákaznícke PC prichádzajú často neaktualizované, s ich vlastnými fotkami a dokumentmi
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
