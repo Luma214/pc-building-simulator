@@ -89,6 +89,13 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - dielňa: ťukacie miesta (dvere, pracovný stôl, môj PC, police, posteľ) sedia na fotke, monitor svieti, keď PC funguje, večer a v noci sa miestnosť stmavne
 - predajňa, bazár a sklad majú fotku v hornom páse
 
+## Verzia 13 – Dizajn 2.0 (krok 3)
+- realistické fotky dielov z Gemini v img/parts (17 vzorov: grafiky, dosky, zdroje, chladiče, skrinky, monitory)
+- každý diel dostane vzor automaticky podľa typu, výkonu, formátu a roku (funkcia partPic v game.js)
+- grafiky sú jemne dofarbené podľa značky (NVIDIA, AMD, Intel) a majú štítok
+- procesory, RAM, HDD, SSD a NVMe sú realisticky nakreslené v kóde s názvom, kapacitou a typom
+- obrázky v e-shope Komponenty.sk, v sklade (pokazené diely prečiarknuté) a na bazári
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad

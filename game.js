@@ -488,7 +488,7 @@ function vSklad(){
   const val = S.inv.reduce((a,p)=>a+(p.b?0:price(dd(p))),0);
   let h = sceneH('sklad','Sklad','Diely, monitory a tovar na predaj',[S.inv.length+' ks', 'hodnota '+eur(val), S.inv.filter(p=>p.b).length+' pokazených']);
   if (!S.inv.length) h += '<p class="mute">Sklad je prázdny. Diely objednávaš v E-shope na svojom počítači.</p>';
-  for (const k in g) h += '<h3 class="sec">'+KN[k]+' ('+g[k].length+')</h3><div class="card list">'+g[k].map(p=>'<div class="it"><div><b>'+esc(dd(p).n)+'</b>'+(p.b?' <span class="tag b">pokazený</span>':'')+'<br><span class="mute">Hodnota '+eur(p.b?0:price(dd(p)))+'</span></div>'+(k==='mon'?'<button data-a="setmon" data-y="'+p.u+'">Pripojiť k môjmu PC</button>':'')+(p.b && p.nw!=null && S.day-p.nw<=14?'<button class="g" data-a="rma" data-y="'+p.u+'">Reklamovať ('+eur(p.paid||0)+')</button>':'')+(p.b && REP[k]!=null?'<button data-a="repair" data-y="'+p.u+'">Opraviť</button>':'')+(!p.b && S.biz && S.biz.esh?'<button data-a="list" data-y="'+p.u+'">'+(p.list?'V e-shope za '+eur(p.list):'Do e-shopu')+'</button>':'')+'<button data-a="sellpart" data-y="'+p.u+'">'+(p.b?'Vyhodiť':'Predať za '+eur(Math.round(price(dd(p))*0.5)))+'</button></div>').join('')+'</div>';
+  for (const k in g) h += '<h3 class="sec">'+KN[k]+' ('+g[k].length+')</h3><div class="card list">'+g[k].map(p=>'<div class="it"><div class="thumb'+(p.b?' bk':'')+'">'+prodImg(dd(p))+'</div><div><b>'+esc(dd(p).n)+'</b>'+(p.b?' <span class="tag b">pokazený</span>':'')+'<br><span class="mute">Hodnota '+eur(p.b?0:price(dd(p)))+'</span></div>'+(k==='mon'?'<button data-a="setmon" data-y="'+p.u+'">Pripojiť k môjmu PC</button>':'')+(p.b && p.nw!=null && S.day-p.nw<=14?'<button class="g" data-a="rma" data-y="'+p.u+'">Reklamovať ('+eur(p.paid||0)+')</button>':'')+(p.b && REP[k]!=null?'<button data-a="repair" data-y="'+p.u+'">Opraviť</button>':'')+(!p.b && S.biz && S.biz.esh?'<button data-a="list" data-y="'+p.u+'">'+(p.list?'V e-shope za '+eur(p.list):'Do e-shopu')+'</button>':'')+'<button data-a="sellpart" data-y="'+p.u+'">'+(p.b?'Vyhodiť':'Predať za '+eur(Math.round(price(dd(p))*0.5)))+'</button></div>').join('')+'</div>';
   return h;
 }
 function vZakazky(){
@@ -647,7 +647,7 @@ function chatH(){
 }
 function bazarH(){
   const st = S.pcs.filter(p=>p.own==='stock');
-  return bzBuyH() + '<h3>Bazár – tvoje inzeráty</h3><p class="mute">Poskladaj PC v dielni (Nová zostava), nainštaluj systém a daj ho na predaj. Kupec sa ozve väčšinou do pár dní.</p>'+(st.length ? '<div class="list">'+st.map(p=>'<div class="it"><div><b>'+esc(p.nm)+'</b><br><span class="mute">Hodnota dielov '+eur(pcValue(p))+(p.sale?' · inzerát za '+eur(p.sale):' · nie je v predaji')+'</span></div></div>').join('')+'</div>' : '<p>Nemáš žiadne zostavy.</p>');
+  return bzBuyH() + '<h3>Bazár – tvoje inzeráty</h3><p class="mute">Poskladaj PC v dielni (Nová zostava), nainštaluj systém a daj ho na predaj. Kupec sa ozve väčšinou do pár dní.</p>'+(st.length ? '<div class="list">'+st.map(p=>'<div class="it"><div class="thumb">'+(p.case?prodImg(dd(p.case)):'')+'</div><div><b>'+esc(p.nm)+'</b><br><span class="mute">Hodnota dielov '+eur(pcValue(p))+(p.sale?' · inzerát za '+eur(p.sale):' · nie je v predaji')+'</span></div></div>').join('')+'</div>' : '<p>Nemáš žiadne zostavy.</p>');
 }
 function parnikH(pc){
   const d = osDisk(pc), has = d.games||{};
@@ -778,7 +778,7 @@ function genBz(){
 function bzBuyH(){
   if (!S.bz) genBz();
   return '<h3>Ponuky od ľudí</h3><p class="mute">Lacné použité PC a diely – niektoré sú pokazené. Opravíš, vyčistíš a predáš so ziskom. Nové ponuky každé ráno.</p>'
-    + (S.bz.length ? '<div class="list">'+S.bz.map(b=>'<div class="it"><div><b>'+esc(b.nm)+'</b><br><span class="mute">„'+esc(b.note)+'“</span></div><button data-a="bzbuy" data-x="'+b.id+'">'+eur(b.pr)+'</button></div>').join('')+'</div>' : '<p>Dnes už nič.</p>');
+    + (S.bz.length ? '<div class="list">'+S.bz.map(b=>'<div class="it"><div class="thumb">'+(b.part?prodImg(dd(b.part)):b.pc&&b.pc.case?prodImg(dd(b.pc.case)):'')+'</div><div><b>'+esc(b.nm)+'</b><br><span class="mute">„'+esc(b.note)+'“</span></div><button data-a="bzbuy" data-x="'+b.id+'">'+eur(b.pr)+'</button></div>').join('')+'</div>' : '<p>Dnes už nič.</p>');
 }
 function bzBuy(id){
   const b = S.bz.find(x=>x.id==id); if (!b) return; if (S.money < b.pr) return toast('Nemáš dosť peňazí.');
@@ -801,18 +801,54 @@ function webH(pc, mine){
 function appsH(pc, mine){ const ap = ['office','inst','bench','av','set']; return '<p class="mute">Programy nainštalované v tomto počítači.</p><div class="tiles">'+ap.map(k=>'<button class="tile" data-a="app" data-x="'+k+'">'+ico(k)+'<b>'+DA.find(a=>a[0]===k)[1]+'</b></button>').join('')+'</div>'; }
 // obrázky produktov
 const BRC = {Intel:'#0071c5',AMD:'#e2401b',NVIDIA:'#76b900'};
+// Krok 3: fotky dielov z Gemini (img/parts) + realistické CPU, RAM a disky kreslené kódom
+function partPic(d){
+  const k = d.k, n = d.n || '';
+  if (k==='gpu') return d.tdp<=75 ? 'gpu1' : d.y<2014 ? 'gpub' : d.tdp>=250 ? 'gpu3' : 'gpu2';
+  if (k==='mobo') return d.form==='ITX'||/ITX/i.test(n) ? 'moboitx' : d.form==='mATX' ? 'mobomatx' : 'moboatx';
+  if (k==='psu') return d.q==='A' ? 'psumod' : 'psu';
+  if (k==='cool') return /Liquid|Kraken|AIO/i.test(n) ? 'coolaio' : d.w<=70 ? 'coolbox' : 'cooltower';
+  if (k==='case') return /béžov/i.test(n) || d.y<2005 ? 'casebeige' : d.y>=2019 ? 'caseglass' : 'caseblack';
+  if (k==='mon') return d.y<2009 || /×1024/.test(d.res) ? 'monold' : 'monnew';
+  return null;
+}
 function prodImg(d){
-  const c = BRC[d.br] || '#7d8aa0', k = d.k; let g = '';
-  if (k==='cpu') g = '<rect x="22" y="8" width="44" height="44" rx="3" fill="#c9ced6"/><rect x="30" y="16" width="28" height="28" rx="2" fill="'+c+'"/><text x="44" y="34" font-size="8" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="700">'+(d.br==='AMD'?'AMD':'intel')+'</text>';
-  else if (k==='gpu') g = '<rect x="4" y="14" width="80" height="32" rx="4" fill="#23272f"/><rect x="4" y="14" width="80" height="4" fill="'+c+'"/><circle cx="26" cy="31" r="11" fill="#111" stroke="#555"/><circle cx="58" cy="31" r="11" fill="#111" stroke="#555"/><circle cx="26" cy="31" r="3" fill="'+c+'"/><circle cx="58" cy="31" r="3" fill="'+c+'"/><rect x="10" y="46" width="44" height="4" fill="#d4a32a"/>';
-  else if (k==='ram') g = '<rect x="6" y="20" width="76" height="20" rx="2" fill="'+({DDR:'#2e7d32',DDR2:'#1565c0',DDR3:'#1d3a7a',DDR4:'#222',DDR5:'#3a3f4a'}[d.type])+'"/>'+[0,1,2,3,4,5].map(i=>'<rect x="'+(11+i*12)+'" y="24" width="9" height="10" fill="#111"/>').join('')+'<rect x="6" y="40" width="76" height="4" fill="#d4a32a"/>';
-  else if (k==='mobo') g = '<rect x="10" y="4" width="68" height="52" rx="2" fill="#1b3a2a"/><rect x="22" y="12" width="16" height="16" fill="#c9ced6"/><rect x="46" y="10" width="4" height="22" fill="#2a5ad0"/><rect x="54" y="10" width="4" height="22" fill="#2a5ad0"/><rect x="16" y="38" width="50" height="4" fill="#444"/><rect x="16" y="46" width="50" height="3" fill="#444"/>';
-  else if (k==='psu') g = '<rect x="14" y="10" width="60" height="40" rx="3" fill="#2b2b2b"/><circle cx="44" cy="30" r="14" fill="#111" stroke="#666"/><path d="M34 30h20M44 20v20" stroke="#555"/>';
-  else if (k==='disk') g = d.type==='HDD' ? '<rect x="18" y="8" width="52" height="44" rx="3" fill="#9aa3ad"/><circle cx="44" cy="30" r="14" fill="#c8ced6" stroke="#6b7480"/><circle cx="44" cy="30" r="3" fill="#6b7480"/>' : d.type==='SSD' ? '<rect x="16" y="12" width="56" height="36" rx="3" fill="#2d2f36"/><rect x="24" y="20" width="40" height="14" rx="2" fill="#1a73e8"/>' : '<rect x="6" y="24" width="76" height="14" rx="2" fill="#111"/><rect x="14" y="27" width="20" height="8" fill="#444"/><rect x="40" y="27" width="16" height="8" fill="#444"/><rect x="6" y="24" width="6" height="14" fill="#d4a32a"/>';
-  else if (k==='cool') g = d.n.includes('Liquid')||d.n.includes('Kraken') ? '<rect x="8" y="10" width="72" height="20" rx="2" fill="#222"/><circle cx="26" cy="20" r="8" fill="#111" stroke="#666"/><circle cx="62" cy="20" r="8" fill="#111" stroke="#666"/><path d="M30 30q4 14 14 18" stroke="#333" stroke-width="3" fill="none"/><circle cx="48" cy="48" r="7" fill="#333"/>' : '<rect x="26" y="6" width="36" height="46" fill="#b8bec7"/>'+[0,1,2,3,4,5,6,7].map(i=>'<rect x="26" y="'+(8+i*5.5)+'" width="36" height="1.5" fill="#8a919b"/>').join('')+'<circle cx="44" cy="29" r="13" fill="#5b3b1d" opacity=".85"/>';
-  else if (k==='case') g = '<rect x="26" y="4" width="36" height="52" rx="3" fill="#1d2129" stroke="#444"/><rect x="30" y="8" width="28" height="40" fill="#0b0d11" stroke="#333"/><circle cx="44" cy="20" r="6" fill="none" stroke="#3a8dff"/><circle cx="44" cy="36" r="6" fill="none" stroke="#3a8dff"/>';
-  else if (k==='mon') g = '<rect x="8" y="6" width="72" height="40" rx="2" fill="#111"/><rect x="11" y="9" width="66" height="34" fill="'+(d.hz>=144?'#1b6fd6':'#3a6ea5')+'"/><rect x="40" y="46" width="8" height="6" fill="#333"/><rect x="30" y="52" width="28" height="3" fill="#333"/>';
-  return '<svg class="pimg" viewBox="0 0 88 60">'+g+'</svg>';
+  const c = BRC[d.br] || null, k = d.k, pic = partPic(d);
+  if (pic) return '<div class="pimg ph"><img src="img/parts/'+pic+'.webp?v=1" alt="" loading="lazy" decoding="async">'+(k==='gpu'&&c?'<i class="tint" style="background:'+c+'"></i><b class="brb" style="background:'+c+'">'+esc(d.br)+'</b>':'')+'</div>';
+  let g = '';
+  const defs = '<defs><linearGradient id="gIhs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#b9c0c9"/><stop offset="1" stop-color="#dfe3e8"/></linearGradient><linearGradient id="gHdd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde2"/><stop offset="1" stop-color="#9aa3ad"/></linearGradient><filter id="gSh"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-opacity=".35"/></filter></defs>';
+  if (k==='cpu'){
+    const amd = d.br==='AMD', mdl = esc(d.n.replace(/^(Intel |AMD )/,'').slice(0,18));
+    g = '<g filter="url(#gSh)"><rect x="20" y="6" width="48" height="48" rx="2.5" fill="'+(amd?'#2c5b3a':'#1f5a3c')+'"/>'
+      + (amd?'':'<path d="M20 20h3M20 30h3M20 40h3M65 20h3M65 30h3M65 40h3" stroke="#d4a32a" stroke-width="1"/>')
+      + '<rect x="25" y="11" width="38" height="38" rx="3" fill="url(#gIhs)" stroke="#8a929c" stroke-width=".6"/></g>'
+      + '<text x="44" y="25" font-size="7.5" fill="'+(amd?'#222':'#0071c5')+'" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800">'+(amd?'AMD':'intel')+'</text>'
+      + '<text x="44" y="33" font-size="3.6" fill="#3b424c" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700">'+mdl+'</text>'
+      + '<text x="44" y="39" font-size="3" fill="#59616c" text-anchor="middle" font-family="monospace">'+esc(d.sock)+' · '+d.ghz+'GHz</text>'
+      + '<path d="M27 46l3-3" stroke="#d4a32a" stroke-width="1.4"/>';
+  } else if (k==='ram'){
+    const old = d.type==='DDR'||d.type==='DDR2', hs = old ? null : ({DDR3:'#1d3a7a',DDR4:'#2a2d33',DDR5:'#3a3f4a'}[d.type]);
+    g = '<g filter="url(#gSh)"><rect x="5" y="14" width="78" height="26" rx="1.5" fill="#1f6b3a"/>'
+      + [0,1,2,3,4,5,6,7].map(i=>'<rect x="'+(9+i*9.2)+'" y="20" width="7" height="10" fill="#15171b"/>').join('')
+      + (hs?'<path d="M5 12h78v20l-4 3H9l-4-3z" fill="'+hs+'"/><path d="M5 12h78v4H5z" fill="#ffffff22"/><path d="M12 22h30" stroke="#ffffff33" stroke-width="1.2"/>':'')
+      + '<rect x="5" y="40" width="78" height="5" fill="#d4a32a"/><rect x="38" y="40" width="2.5" height="5" fill="#fff"/></g>'
+      + '<rect x="50" y="'+(hs?18:31)+'" width="28" height="8" rx="1" fill="#fff" opacity=".92"/>'
+      + '<text x="64" y="'+(hs?23.6:36.6)+'" font-size="3.6" fill="#222" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700">'+esc(d.type)+' '+d.gb+'GB '+d.mhz+'</text>';
+  } else if (k==='disk'){
+    const cap = d.gb>=1000 ? (d.gb/1000)+'TB' : d.gb+'GB';
+    if (d.type==='HDD') g = '<g filter="url(#gSh)"><rect x="18" y="5" width="52" height="50" rx="3" fill="url(#gHdd)"/><rect x="23" y="10" width="42" height="28" rx="2" fill="#fff"/><rect x="23" y="10" width="42" height="7" rx="2" fill="#2b3a55"/></g>'
+      + '<text x="44" y="15.4" font-size="4" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700">HARD DRIVE</text>'
+      + '<text x="44" y="27" font-size="8" fill="#222" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800">'+cap+'</text>'
+      + '<text x="44" y="34" font-size="3.2" fill="#555" text-anchor="middle" font-family="monospace">SATA · 7200 RPM</text>'
+      + [24,34,44,54,64].map(x=>'<circle cx="'+x+'" cy="47" r="1.3" fill="#7d8690"/>').join('');
+    else if (d.type==='SSD') g = '<g filter="url(#gSh)"><rect x="14" y="10" width="60" height="40" rx="3" fill="#2a2d33"/><rect x="14" y="10" width="60" height="40" rx="3" fill="none" stroke="#4a4f58"/><rect x="20" y="16" width="48" height="16" rx="2" fill="#e8ebef"/></g>'
+      + '<text x="44" y="23" font-size="4" fill="#222" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800">SSD '+cap+'</text>'
+      + '<text x="44" y="29" font-size="3" fill="#555" text-anchor="middle" font-family="monospace">2.5" SATA III</text>';
+    else g = '<g filter="url(#gSh)"><rect x="4" y="22" width="80" height="16" rx="1.5" fill="#1b3d2a"/><rect x="18" y="25" width="16" height="10" rx="1" fill="#15171b"/><rect x="38" y="25" width="16" height="10" rx="1" fill="#15171b"/><rect x="60" y="26" width="10" height="8" rx="1" fill="#2a2d33"/>'
+      + '<rect x="4" y="23" width="7" height="14" fill="#d4a32a"/><circle cx="81" cy="30" r="2" fill="#c9ced6"/></g>'
+      + '<text x="36" y="44" font-size="3.6" fill="#3b424c" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700">NVMe M.2 '+cap+'</text>';
+  }
+  return '<svg class="pimg" viewBox="0 0 88 60">'+defs+g+'</svg>';
 }
 function toolImg(){ return '<svg class="pimg" viewBox="0 0 88 60"><path d="M30 46l20-20M52 18a8 8 0 1 0 6 6l-6-6z" stroke="#ff7a1a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'; }
 
