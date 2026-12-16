@@ -175,6 +175,19 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Ťažba kryptomien cez noc na tvojej grafike: zisk podľa obdobia, elektrina, opotrebenie grafiky
 - Presun systému: skopíruje WinOS, programy a hry na iný disk (napr. nové SSD) a nastaví z neho štart, aj na zákazníckych PC
 
+## Verzia 25 – bazár 2.0, sklad 2.0 a poruchy
+- Väčší Bazár: okolo 25 inzerátov denne aj s monitormi a retro dielmi, karty Kúpiť / Moje inzeráty / Pridať inzerát
+- Zjednávanie s predajcom (ponuky −10 / −20 / −35 %, predajca sa môže uraziť), skúšanie dielu alebo PC pred kúpou, posielanie kuriérom s Bezpečnou platbou
+- Hodnotenie predajcov (hviezdičky, recenzie, overení predajcovia) a podvodníci: nové účty, podozrivo nízke ceny, platba vopred – varovania v inzeráte, nahlásenie podvodu a šanca, že banka vráti peniaze
+- Vlastné inzeráty s fotkou: na stole, v krabici alebo vlastná fotka z mobilu, stav v popise, cena podľa trhu, ponuky od kupcov, topovanie; tvoje hodnotenie predajcu (za pokazený diel predaný ako funkčný kupec vráti peniaze a dá 1 ★)
+- ~300 nových dielov 2002 – 2026: procesory, grafiky, dosky (aj FM2, FM2+, AM3+, LGA2011, ITX), RAM, zdroje, disky (aj PCIe 5.0), chladiče, skrinky, monitory; nové náradie: multimeter, programátor BIOS, kondenzátory, ventilátory
+- Sklad 2.0: hodnota skladu, regál s krabicami podľa kategórií, hľadanie, filtre (funkčné, pokazené, v predaji, staré, opotrebované), triedenie, karta dielu so zdravím a cenami
+- Presun tovaru do predajne (vlastná cena, šanca predaja), do e-shopu a na Bazár; výpredaj starých dielov (výkupca, predajňa, e-shop, hromadné inzeráty) a pokazené do šrotu
+- Predajňa: animovaný výklad s tovarom, neónom a zákazníkmi, regál predajne a graf tržieb
+- Nové poruchy pri zákazkách: nafúknuté kondenzátory, vyschnutá pasta na grafike, zlomený konektor, mŕtvy pixel, odpojený kábel, poškodený BIOS, pokazený ventilátor – Diagnostika na stole (vizuálna kontrola, POST, napätia, záťažový test, test monitora) a oprava; poruchy majú aj niektoré PC z Bazáru
+- Grafika a animácie: prechody medzi miestnosťami, svetlo a prach v dielni, záblesk pri montáži dielu, animácie opráv a diagnostiky, počítadlá hodnôt
+- Opravy: zákaznícke PC už nemajú vždy tú istú starú béžovú skrinku, chladič a zdroj; predaj dielu výkupcovi sa počíta do zarobených peňazí
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
