@@ -188,6 +188,22 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Grafika a animácie: prechody medzi miestnosťami, svetlo a prach v dielni, záblesk pri montáži dielu, animácie opráv a diagnostiky, počítadlá hodnôt
 - Opravy: zákaznícke PC už nemajú vždy tú istú starú béžovú skrinku, chladič a zdroj; predaj dielu výkupcovi sa počíta do zarobených peňazí
 
+## Verzia 26 – Parník 3.0, reálne FPS, pády a nové aplikácie
+- Parník má vyše 200 hier z rokov 2003 – 2026 (nové pribúdajú podľa roku v hre): hľadanie, žánre, zľavy, hry zadarmo, triedenie aj podľa FPS na tvojom PC
+- Stránka hry: odhad FPS a zážitku, požiadavky vs. tvoj PC (grafika, procesor, RAM, VRAM, SSD), tvoje posledné hranie, úspechy, obchod v hre, rank
+- Knižnica: odohraté hodiny, naposledy hrané, odinštalovaná hra ostáva tvoja a dá sa znova nainštalovať; pirátske kópie z warezu nemajú úspechy ani online
+- Hranie: vyberieš si, ako dlho chceš hrať (15 min – 6 h), nastavíš rozlíšenie, detaily, ray tracing a upscaling (FSR, DLSS len na RTX); po hraní graf FPS, 1 % low, sekanie
+- Reálnejší výkon: 4K a nové hry dajú zabrať aj silnej grafike, málo VRAM a RAM, hra na HDD, kompilácia shaderov, prehrievanie, slabý procesor a vírusy spôsobujú sekanie
+- Pády: hra spadne na plochu, modrá obrazovka (prehriatie, pretaktovanie, RAM, ovládač) alebo PC zhasne, keď nestíha zdroj; opotrebované diely padajú častejšie
+- Profil v Parníku: meno, avatar, pozadie, obľúbená hra, level a XP (hry, hodiny, úspechy), odznaky, priatelia online, história nákupov
+- Kompetitívne zápasy s rankami od Železa po Elitu – výhru ovplyvnia hodiny v hre, FPS a internet
+- Obchody v hrách: truhlice so skinmi (predaj na Trhu do peňaženky), body a balíčky s hráčmi, bojový pas, rozšírenia (DLC), Prémiový status pre ranky; Peňaženka Parník
+- Spoľahlivosť systému: index stability, udalosti (pády, SMART disku, ovládač grafiky, napätie zdroja), senzory (teploty, otáčky, +12 V, zdravie dielov), informácie o systéme
+- Filmflix (od 2016): seriály a filmy, plány Základný / Štandard / Prémium, kvalita podľa plánu, internetu a monitora
+- Zvukovka (od 2013): playlisty, prehrávač v paneli úloh, obľúbené skladby; zadarmo s reklamami a limitom preskakovania, Premium bez reklám
+- Panel úloh: teplota procesora, prehrávaná skladba, oznámenia a rýchle nastavenia (zvuk, tmavý režim, výkonový profil)
+- Reálnejšie teploty výkonných grafík
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
