@@ -1756,3 +1756,180 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 .v8price{font-size:16px;margin:6px 0}.v8price b{color:#d32f2f}
 .v8calc .seg{display:flex;margin:6px 0}.v8calc .seg button{flex:1;font-size:12px}
 .win .bd .seg.wrap button{flex:1 1 auto}
+
+/* ===== Verzia 29 – WinOS ako Windows ===== */
+.v29os{display:contents}
+.ic.img{background:none!important;padding:0;overflow:hidden;box-shadow:0 3px 8px #0006}
+.ic.img img{width:100%;height:100%;display:block;border-radius:inherit;object-fit:cover}
+.v29ii{width:100%;height:100%;border-radius:22%}
+.icons .ico .ic{width:52px;height:52px}
+.v29sbb{position:absolute;top:2px;right:2px}
+.sb{position:relative}
+.v29ti{display:flex;gap:6px;align-items:center;opacity:.9}
+.v29ti svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.v29tray{background:none;color:#fff;min-height:0;padding:4px 6px;border-radius:6px;font:inherit;font-size:11px;line-height:1.25;text-align:right}
+/* Štart */
+.startm.v29sm{width:min(440px,calc(100% - 16px));padding:14px 14px 10px}
+.v29srch{display:flex;gap:8px;align-items:center;background:#ffffff14;border:1px solid #ffffff1f;border-radius:20px;padding:8px 12px;font-size:12px;color:#ffffffb0;margin-bottom:4px}
+.v29srch svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2}
+.startm h5{margin:12px 4px 6px;font-size:12px;color:#ffffffb8;font-weight:700}
+.v29all{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.v29grp b{display:block;font-size:11px;color:#ffffff80;margin:6px 6px 2px;text-transform:uppercase;letter-spacing:.04em}
+.v29ar{display:flex;align-items:center;gap:9px;background:none;color:#fff;width:100%;padding:5px 6px;min-height:0;border-radius:8px;font-size:12.5px;font-weight:600;text-align:left}
+.v29ar .ic.s{width:24px;height:24px;border-radius:6px}.v29ar .ic.s svg{width:15px;height:15px}
+.v29ar:hover,.v29ar:focus-visible{background:#ffffff17}
+.v29sf{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff1a;margin-top:10px;padding-top:10px}
+.v29sf .su{margin:0}.v29sf .avt img,.su .avt img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+/* WinOS 7 */
+.os7 .task{background:linear-gradient(#36577fd9,#132439f0);border-top:1px solid #a9cdff59}
+.v29orb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 28%,#bfeaff,#2f83de 55%,#0b2a5e);box-shadow:0 0 10px #4aa8ff88,inset 0 1px 2px #fffa}
+.v29orb .logo4{grid-template-columns:7px 7px;gap:2px;transform:perspective(40px) rotateY(-12deg)}
+.v29orb .logo4 i{width:7px;height:7px;border-radius:1px}
+.v29orb .logo4 i:nth-child(1){background:#f35325}.v29orb .logo4 i:nth-child(2){background:#81bc06}.v29orb .logo4 i:nth-child(3){background:#05a6f0}.v29orb .logo4 i:nth-child(4){background:#ffba08}
+.os7 .sb{padding:2px 6px}
+.os7 .startm{border-radius:8px;background:linear-gradient(160deg,#27466ef2,#0d1a2cf5);border-color:#a9cdff40}
+.os7 .win .tb{background:linear-gradient(#d7e6f7,#aec8e8);color:#10233f;border-color:#8fb0d8}
+.os7 .win .tb .wbtn svg{stroke:#10233f}
+.os7 .win{border-radius:8px}
+.os7 .tapp.on{background:#ffffff2e;box-shadow:inset 0 0 0 1px #ffffff40}
+/* WinOS 10 */
+.os10 .task{background:#121212f2;border-top:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.logo4.l10 i{background:#fff}
+.os10 .startm{border-radius:0;left:0;bottom:48px;background:#1f1f1ff7;border:0;border-top:1px solid #333}
+.os10 .win,.os10 .win.fl{border-radius:0}
+.os10 .win .tb{background:#fff;color:#111;border-color:#ddd}
+.os10 .win .tb .wbtn svg{stroke:#111}
+.os10 .tapp.on{box-shadow:inset 0 -2px 0 #4aa8ff;background:#ffffff14;border-radius:0}
+.os10 .v29srch,.os10 .startm .ico,.os10 .v29ar{border-radius:0}
+/* WinOS 11 */
+@media (min-width:600px){.os11 .task{justify-content:center}.os11 .tapps{flex:0 1 auto}.os11 .v29ti{margin-left:auto}.os11 .task .sb{margin-left:auto}.os11 .startm{left:calc(50% - min(220px,50% - 8px))}}
+/* pravý klik a kalendár */
+.v29ctx{position:absolute;z-index:170;width:200px;background:#1d2433f5;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #ffffff26;border-radius:10px;padding:5px;box-shadow:0 10px 30px #0009}
+.v29ctx button{display:block;width:100%;text-align:left;background:none;color:#fff;font-size:13px;font-weight:600;padding:8px 10px;min-height:0;border-radius:6px}
+.v29ctx button:hover{background:#ffffff1a}
+.v29cal{text-align:center}.v29ct{display:block;font-size:34px;font-family:'Chakra Petch',sans-serif}
+.v29cal h4{margin:14px 0 8px}
+.v29cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:320px;margin:0 auto}
+.v29cg em{font-style:normal;font-size:11px;opacity:.6}.v29cg span{padding:6px 0;border-radius:50%;font-size:13px}
+.v29cg span.on{background:var(--wa,#1a73e8);color:#fff;font-weight:700}
+.v29cal p{margin:4px 0;font-size:13px}
+/* Prehliadač */
+.btabs.v29bt{gap:2px;overflow-x:auto;scrollbar-width:none}
+.v29bt .btab{padding:0 4px 0 0;max-width:200px;background:#e8ecf2;opacity:.85}
+.v29bt .btab.on{background:#f4f6f9;opacity:1}
+.v29tb{display:flex;align-items:center;gap:7px;background:none;color:#16202e;min-height:0;padding:7px 6px 7px 10px;font-size:12.5px;font-weight:600;min-width:0;flex:1}
+.v29tb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v29tx{background:none;color:#5b6676;min-height:0;padding:2px 6px;font-size:16px;line-height:1;border-radius:6px}
+.v29tx:hover{background:#0001}
+.v29tn{background:none;color:#16202e;min-height:0;padding:4px 10px;font-size:18px;line-height:1;align-self:center}
+.v29bm{display:flex;gap:2px;padding:4px 8px;background:#f4f6f9;border-bottom:1px solid #dfe4eb;overflow-x:auto;scrollbar-width:none;position:sticky;top:45px;z-index:2}
+.v29bm button{display:flex;gap:6px;align-items:center;background:none;color:#16202e;font-size:12px;font-weight:600;padding:4px 8px;min-height:0;border-radius:6px;white-space:nowrap;flex:none}
+.v29bm button:hover{background:#0000000d}
+.v29bm .ic{width:16px!important;height:16px!important;border-radius:4px}
+.v29hg{margin:20px 0 8px;text-align:left;font-size:13px;color:#5b6676;font-weight:700}
+.tile{position:relative}.v29tib{position:absolute;top:8px;right:8px}
+.v29drv{background:var(--c);color:#fff;border-radius:12px;padding:16px;margin-bottom:12px}
+.v29drv b{display:block;font-size:17px}.v29drv span{font-size:12.5px;opacity:.9}
+.v29sm{font-size:12px;margin-top:8px}
+.v29soon{text-align:center;padding:40px 16px}.v29soon .ic{margin:0 auto 12px;width:64px;height:64px}
+/* nové aplikácie */
+.v29app{padding:12px;display:flex;flex-direction:column;gap:12px}
+.v29hd{display:flex;align-items:center;gap:12px}
+.v29hd b{display:block;font-size:17px}
+.avt.big{width:54px;height:54px}.avt.xl{width:72px;height:72px}
+.avt img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.v29bd{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:#8882;color:#5b6676}
+.v29bd.aff{background:#9146ff22;color:#7b3fe4}.v29bd.par{background:#9146ff;color:#fff}
+.v29kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.v29kpi>div{background:#8881;border-radius:10px;padding:10px 6px;text-align:center}
+.v29kpi b{display:block;font-size:16px}.v29kpi span{font-size:11px;opacity:.7}
+.v29card{background:#fff;border:1px solid #dde2e9;border-radius:12px;padding:12px;color:#16202e}
+.v29card h4{margin:0 0 8px}
+.v29card .p{margin-top:4px}
+.v29pg{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12.5px;margin-bottom:8px}
+.v29pg i{grid-column:1/-1;height:6px;background:#e4e8ee;border-radius:4px;overflow:hidden}
+.v29pg em{display:block;height:100%;background:linear-gradient(90deg,#9146ff,#c084fc)}
+.v29seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.v29seg button{min-height:0;padding:6px 10px;font-size:12px;background:#eef1f5;color:#16202e;border-radius:20px}
+.v29seg button.on{background:#9146ff;color:#fff}
+.v29sbx .row .p{background:#9146ff;border-color:#9146ff}
+.v29li{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:6px 0;border-top:1px solid #eef1f5}
+.v29tt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.v29tt button{min-height:0;padding:10px;font-size:12.5px;background:#111;color:#fff;border-radius:10px;text-align:left}
+.v29ttk .v29pg em{background:linear-gradient(90deg,#25f4ee,#fe2c55)}
+.v29ttk .p{background:#fe2c55;border-color:#fe2c55}
+.v29vg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.v29vt{aspect-ratio:9/14;border-radius:8px;background:linear-gradient(160deg,#2b2b2b,#111);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:6px;font-size:11px}
+.v29vt.vir{background:linear-gradient(160deg,#fe2c55,#25f4ee)}
+.v29vt span{opacity:.8}
+.v29kik{padding:0;gap:0;min-height:100%;background:#fff}
+.v29khd{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#21c063;color:#fff;position:sticky;top:0;z-index:1}
+.v29khd b{flex:1;font-size:16px}.v29khd img{width:32px;height:32px;border-radius:50%}
+.v29khd button{background:none;color:#fff;min-height:0;padding:2px 8px;font-size:20px}
+.v29khd .avt{width:32px;height:32px}
+.v29kc{display:flex;align-items:center;gap:10px;width:100%;background:none;color:#16202e;text-align:left;padding:10px 12px;border-bottom:1px solid #eef1f5;border-radius:0;min-height:0;position:relative}
+.v29kc img{width:44px;height:44px;border-radius:50%;flex:none}
+.v29kc div{min-width:0;flex:1}.v29kc b{display:block}.v29kc span{display:block;font-size:12.5px;color:#5b6676;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v29kc.unr span{color:#16202e;font-weight:700}.v29kc>i{width:10px;height:10px;border-radius:50%;background:#21c063;flex:none}
+.v29km{padding:12px;display:flex;flex-direction:column;gap:6px}
+.v29km p{margin:0;max-width:80%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:#eef1f5;color:#16202e;font-size:13.5px}
+.v29km p.me{align-self:flex-end;background:#21c063;color:#fff;border-radius:16px 16px 4px 16px}
+.v29ko{display:flex;flex-direction:column;gap:6px;padding:0 12px 12px}
+.v29ko button{background:#fff;color:#16202e;border:1px solid #21c063;font-size:13px;text-align:left;min-height:0;padding:9px 12px;border-radius:12px}
+.v29pad{padding:16px}
+/* Nastavenia */
+.v29acc{display:flex;align-items:center;gap:14px}
+.v29acc b{display:block;font-size:17px}.v29acc span{display:block;font-size:13px;opacity:.75}.v29acc em{font-style:normal;font-size:12px;opacity:.6}
+.v29up{display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:#1a73e8;color:#fff;font-weight:700;font-size:13px;padding:9px 14px;border-radius:10px}
+.v29up svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8}
+.v29up input{display:none}
+.v29sb{min-height:0;padding:6px 12px;font-size:12px}
+.sprof img{object-fit:cover}
+.v29crop{position:relative;width:240px;height:240px;margin:12px auto;border-radius:12px;overflow:hidden}
+.v29crop canvas{display:block}
+.v29crop i{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 200px #000a;pointer-events:none;outline:2px solid #fff8;outline-offset:-2px}
+.v29rng{display:block;font-size:13px;margin:8px 0}.v29rng input{width:100%}
+/* poruchy */
+.v29burn{text-align:center}
+.v29burn img{width:100%;max-width:520px;border-radius:12px;display:block;margin:0 auto 12px;box-shadow:0 8px 24px #0008}
+.v29burn b{display:block;font-size:19px;color:#ff6b5b;margin-bottom:6px}
+/* tmavý režim okien */
+.dk .v29card{background:#232a38;border-color:#ffffff14;color:#e8edf5}
+.dk .v29kpi>div{background:#ffffff0d}
+
+/* ===== Verzia 29 – rozloženie pre počítač (len široká obrazovka a myš) ===== */
+@media (hover:hover) and (pointer:fine){
+  .ico:hover{background:#ffffff1f!important}
+  .icons .ico:hover .ic{transform:scale(1.04)}
+  .tapp:hover,.sb:hover,.v29tray:hover{background:#ffffff1a}
+  .tile:hover{border-color:#1a73e8;box-shadow:0 4px 14px #1a73e822}
+  .win.fl{resize:both;min-width:420px;min-height:300px}
+  button{cursor:pointer}
+}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  html{zoom:.9}
+  #app{max-width:1280px}
+  #tabs{max-width:900px;margin:0 auto;border-radius:16px 16px 0 0}
+  .mon{max-width:1400px;max-height:none}
+  .win.fl{width:min(900px,74%);height:min(640px,calc(88% - 48px))}
+  .icons{grid-auto-columns:92px;grid-template-rows:repeat(auto-fill,96px);padding:14px 8px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  #sheet .in{max-width:640px}
+  .v29kpi b{font-size:18px}
+}
+/* v29: tlačidlá vnútri okien (prebíja .win .bd button) */
+.win .bd .v29tb{background:none;color:#16202e;min-height:0;padding:7px 6px 7px 10px;margin:0;box-shadow:none}
+.win .bd .v29tx{background:none;color:#5b6676;min-height:0;padding:2px 6px;margin:0;box-shadow:none}
+.win .bd .v29tn{background:none;color:#16202e;min-height:0;padding:4px 10px;margin:0 0 0 2px;box-shadow:none}
+.win .bd .v29bm button{background:none;color:#16202e;min-height:0;padding:4px 8px;margin:0;box-shadow:none}
+.win .bd .v29seg button{background:#eef1f5;color:#16202e;min-height:0;padding:6px 10px;margin:0}
+.win .bd .v29seg button.on{background:#9146ff;color:#fff}
+.win .bd .v29tt button{background:#111;color:#fff;min-height:0;padding:10px;margin:0}
+.win .bd .v29ko button{background:#fff;color:#16202e;border:1px solid #21c063;min-height:0;padding:9px 12px;margin:0}
+.win .bd .v29kc{background:none;color:#16202e;min-height:0;padding:10px 12px;margin:0;border-radius:0}
+.win .bd .v29khd button{background:none;color:#fff;min-height:0;padding:2px 8px;margin:0}
+.win .bd .v29sbx .p{background:#9146ff}
+.win .bd .v29ttk .p{background:#fe2c55}
+.dk .win .bd .v29tb,.dk .win .bd .v29tn,.dk .win .bd .v29bm button{color:#16202e}
+
+@media (min-width:1400px) and (hover:hover) and (pointer:fine){html{zoom:.85}}

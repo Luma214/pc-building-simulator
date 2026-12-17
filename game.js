@@ -3879,5 +3879,299 @@ DA.push(['imp','Impérium','#b8860b']); TITLE.imp = 'Impérium – investície a
 { const _n8 = v7Night; v7Night = function(L){ _n8(L); v8Night(L); }; }
 ACH.push(['v8br','Prvá pobočka',()=>v8().br.length>=1],['v8re','Prenajímateľ',()=>v8().re.length>=1],['v8fc','Majiteľ FK Petrovce',()=>!!v8().fc.own],['v8lg','Niké liga!',()=>!!(v8().fc.own && v8().fc.own.lg>=5)],['v8dc','Dátové centrum',()=>v8().dc>=1],['v8mil','Milionár',()=>worth8().reduce((s,x)=>s+x[1],0)>=1e6],['v8char','Dobrý človek (10 000 € na charitu)',()=>v8().char>=10000]);
 
+// ===================== VERZIA 29 – WinOS ako skutočný Windows, nové siete, poruchy, rozloženie pre počítač =====================
+function v29(){ S.v29 = S.v29 || {}; const V = S.v29;
+  V.st = V.st || {fol:0, subs:0, streams:0, days:{}, best:0, avg:0, earned:0, hist:[], aff:0, par:0};
+  V.tt = V.tt || {fol:0, vids:[], views:0, earned:0, pend:0, day:-1, n:0};
+  V.kk = V.kk || {c:{}};
+  V.mon = V.mon || {igDeal:-99, socAcc:0, earned:0};
+  V.acc = V.acc || {nm:'Michal', mail:'michal@posta.sk'};
+  V.bt = V.bt || {on:1, dev:{}};
+  V.priv = V.priv || {cam:1, mic:1, loc:0, diag:0};
+  return V; }
+
+// --- kedy aplikácie a weby vyšli (rok*12 + mesiac od 0) ---
+const REL29 = {ig:2010*12+9, kiko:2010*12+9, stream:2011*12+5, zv:2013*12, ff:2016*12, tiktak:2017*12+8};
+const MES29 = ['januári','februári','marci','apríli','máji','júni','júli','auguste','septembri','októbri','novembri','decembri'];
+const av29 = k => !REL29[k] || ym() >= REL29[k];
+const relS29 = k => { const v = REL29[k]; return MES29[v%12]+' '+Math.floor(v/12); };
+const soon29 = (k, n) => '<div class="v29soon">'+ico(k)+'<b>'+n+' ešte neexistuje</b><p class="mute">Spustí sa v '+relS29(k)+'. Dovtedy si počkaj – alebo sa pozri, čo je nové v iných aplikáciách.</p></div>';
+
+// --- nové aplikácie, ikony z Gemini ---
+DA.push(['stream','StreamBox','#9146ff'],['kiko','Kiko','#21c063'],['tiktak','TikTak','#111111'],['drvw','Ovládače','#76b900']);
+Object.assign(TITLE, {stream:'StreamBox – živé vysielanie', kiko:'Kiko – chat', tiktak:'TikTak', drvw:'Ovládače a podpora'});
+Object.assign(XCOL, {kos:'#5f6f86', kosf:'#5f6f86', mail:'#2f7df6'});
+Object.assign(ICO, {drvw:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+  kos:'<path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/>', kosf:'<path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/><path d="M9 10l2 3 2-2 2 3M9.5 16h5"/>'});
+const IMG29 = ['web','parnik','office','zv','ff','imp','tub','social','stream','ig','tiktak','kiko'];
+for (const k of IMG29) ICO[k] = '<g data-k29="'+k+'"/>';
+function fix29(){ document.querySelectorAll('g[data-k29]').forEach(g=>{ const k = g.getAttribute('data-k29'), i = g.closest('i.ic'), src = 'img/apps/'+k+'.webp?v=1';
+  if (i){ i.classList.add('img'); i.style.background = 'none'; i.innerHTML = '<img src="'+src+'" alt="">'; }
+  else { const s = g.closest('svg'); if (s) s.outerHTML = '<img class="v29ii" src="'+src+'" alt="">'; } }); }
+if (typeof document!=='undefined' && typeof MutationObserver!=='undefined') new MutationObserver(()=>fix29()).observe(document.body, {childList:true, subtree:true});
+
+// --- profilová fotka ---
+const avSrc29 = () => v29().av || 'img/faces/f1.webp?v=1';
+const avImg29 = (cls) => '<i class="avt'+(cls?' '+cls:'')+'"><img src="'+avSrc29()+'" alt=""></i>';
+const avUp29 = (t) => '<label class="v29up">'+SV('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')+'<span>'+(t||'Zmeniť fotku')+'</span><input type="file" accept="image/*" data-v29av></label>';
+function crop29draw(){ const c = U.v29crop, cv = document.getElementById('v29cv'); if (!c || !cv || !c.im) return; const g = cv.getContext('2d'), W = cv.width, im = c.im;
+  const s = Math.max(W/im.width, W/im.height)*c.z, w = im.width*s, h = im.height*s; g.fillStyle = '#111'; g.fillRect(0,0,W,W);
+  g.drawImage(im, (W-w)/2 + c.x*(w-W)/2, (W-h)/2 + c.y*(h-W)/2, w, h); }
+function crop29Sheet(){ sheet('<h3>Profilová fotka</h3><p class="mute">Posuň a zväčši fotku, aby ti tvár sedela v krúžku.</p><div class="v29crop"><canvas id="v29cv" width="240" height="240"></canvas><i></i></div>'
+  + '<label class="v29rng">Zväčšenie<input type="range" min="1" max="3" step="0.02" value="'+U.v29crop.z+'" data-v29c="z"></label>'
+  + '<label class="v29rng">Doľava / doprava<input type="range" min="-1" max="1" step="0.02" value="'+U.v29crop.x+'" data-v29c="x"></label>'
+  + '<label class="v29rng">Hore / dole<input type="range" min="-1" max="1" step="0.02" value="'+U.v29crop.y+'" data-v29c="y"></label>'
+  + '<div class="row"><button class="p" data-a="v29avok">Uložiť fotku</button><button data-a="close">Zrušiť</button></div>'); setTimeout(crop29draw, 30); }
+if (typeof document!=='undefined'){
+  document.addEventListener('change', e => { const t = e.target; if (!t || !t.matches || !t.matches('input[data-v29av]')) return; const fl = t.files && t.files[0]; if (!fl) return;
+    const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { U.v29crop = {im, z:1, x:0, y:0}; crop29Sheet(); }; im.onerror = () => toast('Tento formát fotky sa nedá načítať.'); im.src = rd.result; }; rd.readAsDataURL(fl); });
+  document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset || !t.dataset.v29c || !U.v29crop) return; U.v29crop[t.dataset.v29c] = +t.value; crop29draw(); });
+}
+
+// --- plocha: len pár ikon, zvyšok v Štarte a v Prehliadači ---
+const DESK29 = mine => mine ? ['files','kos','web','parnik'] : ['files','kos','av','inst','bench'];
+const START29 = [['Pripnuté',['web','parnik','files','chat','office','set']],['Programy',['office','paint','zv','aidev','imp','hw']],['Nástroje',['bench','av','taskmgr','rel','mig','mine','apps']],['Systém',['set','files','kos']]];
+const START29C = [['Pripnuté',['files','av','inst','bench','set']],['Nástroje',['av','inst','bench','taskmgr','rel','mig','apps']],['Systém',['set','files','kos']]];
+const dnm29 = k => ({files:'Tento počítač', kos:'Kôš'})[k] || (DA.find(a=>a[0]===k)||[0,k])[1];
+const has29 = k => k==='kos' || DA.some(a=>a[0]===k);
+const binN29 = pc => { try { return fsx(osDisk(pc), pc).bin.length; } catch(e){ return 0; } };
+const osV29 = pc => { const o = (osDisk(pc)||{}).os || osName(); return /11/.test(o) ? 11 : /10/.test(o) ? 10 : 7; };
+const logo29 = v => v===7 ? '<span class="v29orb"><span class="logo4"><i></i><i></i><i></i><i></i></span></span>' : '<span class="logo4 l'+v+'"><i></i><i></i><i></i><i></i></span>';
+const kkUnread = () => { const C = v29().kk.c; return Object.keys(C).filter(n=>C[n].unr).length; };
+function sbtn29(k, cls, pc){ const kk = k==='kos' ? (binN29(pc)?'kosf':'kos') : k;
+  return '<button class="'+cls+'" data-a="'+(k==='kos'?'v29kos':'app')+'" data-x="'+k+'">'+ico(kk, cls!=='ico')+'<span>'+dnm29(k)+'</span></button>'; }
+function start29(pc, mine){ const G = mine ? START29 : START29C, ok = k => has29(k) && av29(k);
+  return '<div class="startm v29sm"><div class="v29srch">'+SV('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>')+'<span>Hľadať aplikácie, nastavenia a dokumenty</span></div>'
+    + '<h5>'+G[0][0]+'</h5><div class="sg">'+G[0][1].filter(ok).map(k=>sbtn29(k,'ico sm',pc)).join('')+'</div>'
+    + '<h5>Všetky aplikácie</h5><div class="v29all">'+G.slice(1).map(g=>'<div class="v29grp"><b>'+g[0]+'</b>'+g[1].filter(ok).map(k=>sbtn29(k,'v29ar',pc)).join('')+'</div>').join('')+'</div>'
+    + '<div class="v29sf"><div class="su">'+(mine?avImg29():'<i class="avt">U</i>')+'<div><b>'+esc(mine?v29().acc.nm:'Používateľ')+'</b><br><span>'+esc(osDisk(pc).os)+'</span></div></div><button class="pwr" data-a="shutdown">⏻ Vypnúť</button></div></div>'; }
+const tray29 = () => '<span class="v29ti">'+SV('<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1.2"/>')+SV('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/>')+(v29().bt.on?SV('<path d="M7 7l10 10-5 4V3l5 4L7 17"/>'):'')+'</span>';
+{ const _dk = deskH; deskH = function(pc, mine){ let h = _dk(pc, mine); const ov = osV29(pc), bin = binN29(pc);
+  const badge = mine ? {web: unreadMail() + kkUnread()} : {};
+  const icons = '<div class="icons">'+DESK29(mine).map(k=>'<button class="ico" data-a="'+(k==='kos'?'v29kos':'app')+'" data-x="'+k+'">'+ico(k==='kos'?(bin?'kosf':'kos'):k)+(badge[k]?'<b class="ib">'+badge[k]+'</b>':'')+'<span>'+dnm29(k)+'</span></button>').join('')+'</div>';
+  h = h.replace(/<div class="icons">[\s\S]*?<\/div>/, icons);
+  if (U.start) h = h.replace(/<div class="startm">[\s\S]*?⏻ Vypnúť<\/button><\/div>/, start29(pc, mine));
+  const uc = mine ? unreadChat() : 0;
+  h = h.replace('aria-label="Štart">'+LOGO, 'aria-label="Štart">'+logo29(ov)+(uc?'<b class="ib v29sbb">'+uc+'</b>':''));
+  h = h.replace(/<span class="tray">([\s\S]*?)<\/span><\/div>$/, (m, t) => (mine?tray29():'')+'<button class="tray v29tray" data-a="v29cal">'+t+'</button></div>');
+  return '<div class="v29os os'+ov+'">'+h+'</div>'; }; }
+{ const _wh = winH; winH = function(w, i, pc, mine, small){ let h = _wh(w, i, pc, mine, small); if (!small && !w.max && w.wd) h = h.replace('style="z-index', 'style="width:'+w.wd+'px;height:'+w.ht+'px;z-index'); return h; }; }
+function cal29(){ const d = date(), y = d.getFullYear(), m = d.getMonth(), f = (new Date(y, m, 1).getDay()+6)%7, n = new Date(y, m+1, 0).getDate();
+  const MN = ['Január','Február','Marec','Apríl','Máj','Jún','Júl','August','September','Október','November','December'];
+  let c = ''; for (let i=0;i<f;i++) c += '<span></span>'; for (let i=1;i<=n;i++) c += '<span'+(i===d.getDate()?' class="on"':'')+'>'+i+'</span>';
+  const jobs = (S.jobs||[]).filter(j=>j.due!=null).slice(0,4);
+  return '<div class="v29cal"><b class="v29ct">'+tstr()+'</b><span class="mute">'+dstr()+'</span><h4>'+MN[m]+' '+y+'</h4><div class="v29cg"><em>Po</em><em>Ut</em><em>St</em><em>Št</em><em>Pi</em><em>So</em><em>Ne</em>'+c+'</div>'
+    + (jobs.length ? '<h4>Termíny zákaziek</h4>'+jobs.map(j=>'<p>'+esc(j.cust)+' – do '+dstr(j.due)+'</p>').join('') : '<p class="mute">Žiadne termíny zákaziek.</p>')+'</div><button data-a="close">Zavrieť</button>'; }
+
+// --- Prehliadač ako Chrome: karty, záložky, všetky weby ---
+const SITE29 = [['Komunikácia',['mail','kiko']],['Sociálne siete a videá',['social','ig','tiktak','tub','stream']],['Nákupy',['shop','bazar','reality']],['Peniaze',['bank','crypto','burza','firma']],['Zábava',['ff','zv','hry','kasino']],['Služby',['news','isp','mapa','pred','promo']],['Na stiahnutie',['inst','drvw']]];
+const BM29 = ['mail','tub','social','ig','shop','bazar','bank'];
+[['mail','Pošta','posta.sk','E-mail, zákazky a ponuky'],['kiko','Kiko','web.kiko.sk','Chat s kamarátmi'],['tiktak','TikTak','www.tiktak.com','Krátke videá'],['stream','StreamBox','www.streambox.tv','Živé vysielanie'],['ff','Filmflix','www.filmflix.sk','Filmy a seriály'],['zv','Zvukovka','open.zvukovka.sk','Hudba a playlisty'],['mapa','Mapa','www.mapa.sk','Výjazdy po Zemplíne'],['pred','Predplatné','ucet.predplatne.sk','Tvoje predplatné služieb'],['promo','Reklama','www.reklama.sk','Propagácia dielne a kanála'],['inst','Stiahni.sk','www.stiahni.sk','Prehliadač, kancelária, antivírus…'],['drvw','Ovládače','podpora.ovladace.sk','Ovládače grafiky od výrobcu']]
+  .forEach(s=>{ if (!SITES.some(x=>x[0]===s[0])) SITES.push(s); });
+const okSite29 = k => av29(k) && SITES.some(x=>x[0]===k);
+function tabs29(){ if (!U.tabs || !U.tabs.length){ U.tabs = [U.site||null]; U.tabI = 0; } if (U.tabI==null || U.tabI >= U.tabs.length) U.tabI = U.tabs.length-1; }
+{ const _wb = webH; webH = function(pc, mine){ if (!mine) return _wb(pc, mine); tabs29();
+  const cur = U.site && okSite29(U.site) ? SITES.find(x=>x[0]===U.site) : null;
+  const tn = k => { const s = k && SITES.find(x=>x[0]===k); return s ? [ico(s[0],1), s[1]] : ['<i class="gfav"></i>','Nová karta']; };
+  let h = '<div class="btabs v29bt">'+U.tabs.map((k,i)=>{ const t = tn(k); return '<span class="btab'+(i===U.tabI?' on':'')+'"><button class="v29tb" data-a="v29tab" data-x="'+i+'">'+t[0]+'<span>'+esc(t[1])+'</span></button>'+(U.tabs.length>1?'<button class="v29tx" data-a="v29tabx" data-x="'+i+'" aria-label="Zavrieť kartu">×</button>':'')+'</span>'; }).join('')+(U.tabs.length<6?'<button class="v29tn" data-a="v29tabn" aria-label="Nová karta">+</button>':'')+'</div>';
+  h += '<div class="brw"><button data-a="site" data-x="" aria-label="Domov">'+SV('<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>')+'</button><div class="url">'+SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')+'<span>'+(cur?'<b>'+cur[2].replace(/^www\./,'')+'</b>':'hladac.sk')+'</span></div><button data-a="site" data-x="'+(U.site||'')+'" aria-label="Obnoviť">'+SV('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>')+'</button></div>';
+  h += '<div class="v29bm">'+BM29.filter(okSite29).map(k=>{ const s = SITES.find(x=>x[0]===k), b = k==='mail' ? unreadMail() : 0; return '<button data-a="site" data-x="'+k+'">'+ico(k,1)+'<span>'+s[1]+(b?' ('+b+')':'')+'</span></button>'; }).join('')+'</div>';
+  if (!cur) return h + '<div class="home"><div class="hlogo">Hľadač</div><div class="sbox">'+SV('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>')+'<span>Hľadaj na webe alebo zadaj adresu</span></div>'
+    + SITE29.map(g=>{ const L = g[1].filter(okSite29); return L.length ? '<h4 class="v29hg">'+g[0]+'</h4><div class="tiles">'+L.map(k=>{ const x = SITES.find(s=>s[0]===k), b = k==='mail' ? unreadMail() : k==='kiko' ? kkUnread() : 0; return '<button class="tile" data-a="site" data-x="'+k+'">'+ico(k)+(b?'<b class="ib v29tib">'+b+'</b>':'')+'<b>'+x[1]+'</b><span>'+x[3]+'</span></button>'; }).join('')+'</div>' : ''; }).join('')+'</div>';
+  return h + '<div class="sitebd">'+appH(cur[0], pc, mine)+'</div>'; }; }
+{ const _st = A.site; A.site = function(x){ tabs29(); U.tabs[U.tabI] = x || null; if (x==='mail') S.tf.mail = 1; if (x==='shop') S.tf.shop = 1; _st(x); }; }
+{ const _ra = resetAppState; resetAppState = function(a){ _ra(a); if (a==='web'){ U.tabs = null; U.tabI = 0; } }; }
+
+// --- Ovládače od výrobcu ---
+function drvH(pc){ const d = osDisk(pc), g = pc.gpu && !pc.gpu.b && dd(pc.gpu), has = g && d.drv===pc.gpu.i, br = g ? g.br : '';
+  const col = /nvidia/i.test(br) ? '#76b900' : /amd|ati/i.test(br) ? '#e0262b' : '#0071c5';
+  let h = '<div class="v29drv" style="--c:'+col+'"><b>Podpora a ovládače'+(br?' – '+esc(br):'')+'</b><span>Stránka automaticky zistila hardvér tvojho počítača.</span></div>';
+  if (!g) return h + '<div class="scard"><p class="mute">Počítač nemá samostatnú grafickú kartu. Ovládač integrovanej grafiky príde cez WinOS Update.</p></div>';
+  return h + '<div class="scard">'+srow('Grafická karta', esc(g.n), g.vram+' GB VRAM')+srow('Nainštalovaný ovládač', has?'<span class="ok">aktuálny</span>':'<span class="bad">chýba</span>', has?'Všetko je v poriadku':'Bez ovládača má grafika ~55 % výkonu a hry padajú')+srow('Systém', esc(d.os))+'</div>'
+    + (has ? '<p class="mute">Máš najnovší ovládač. Nové verzie občas pridajú výkon v nových hrách – sleduj WinOS Update.</p>' : '<button class="p" data-a="iapp" data-x="drv">⬇ Stiahnuť a nainštalovať ovládač (1 GB)</button>')
+    + '<p class="mute v29sm">Ovládač čipsetu, zvuku a siete sa inštaluje cez WinOS Update.</p>'; }
+
+// --- StreamBox (živé vysielanie, od 2011) ---
+const CAT29 = [['chat','Pokec s divákmi',0.9],['game','Hranie hier',1.15],['build','Skladanie PC naživo',1.05],['fix','Opravy naživo',1]];
+const pcQ29 = () => { const pc = myPc(); if (!pc) return 0.3; return Math.max(0.3, Math.min(1.35, (gpuScore(pc)+cpuScore(pc))/Math.max(1500, (ym()-2010*12)*45+1500))); };
+function streamH(){ if (!av29('stream')) return soon29('stream','StreamBox'); const V = v29(), s = V.st, mb = NET[S.net][0], nd = Object.keys(s.days).length;
+  const st = s.par ? ['Partner','par'] : s.aff ? ['Affiliate','aff'] : ['Začínajúci streamer',''];
+  let h = '<div class="v29app v29sbx"><div class="v29hd">'+avImg29('big')+'<div><b>'+esc(V.acc.nm)+'</b><span class="v29bd '+st[1]+'">'+st[0]+'</span></div></div>'
+    + '<div class="v29kpi"><div><b>'+s.fol.toLocaleString('sk')+'</b><span>Sledujúci</span></div><div><b>'+s.subs+'</b><span>Predplatitelia</span></div><div><b>'+s.avg+'</b><span>Priemer divákov</span></div><div><b>'+eur(s.earned)+'</b><span>Zarobené</span></div></div>';
+  if (!s.aff) h += '<div class="v29card"><h4>Cesta k Affiliate (zarábanie)</h4>'+prog29('Sledujúci', s.fol, 50)+prog29('Dni vysielania', nd, 7)+prog29('Priemerne divákov', s.avg, 3)+'<p class="mute">Affiliate odomkne predplatné (polovica z 4,99 €), dary a reklamy.</p></div>';
+  else if (!s.par) h += '<div class="v29card"><h4>Cesta k Partnerovi</h4>'+prog29('Priemerne divákov', s.avg, 75)+prog29('Odvysielané streamy', s.streams, 30)+'<p class="mute">Partner dostáva 70 % z predplatného a viac z reklám.</p></div>';
+  const why = mb < 5 ? 'Na stream potrebuješ internet aspoň 5 Mb/s (Optinet).' : !V.priv.cam || !V.priv.mic ? 'Kamera alebo mikrofón sú zakázané v Nastaveniach → Súkromie.' : '';
+  h += '<div class="v29card"><h4>🔴 Ísť naživo</h4>'+(why ? '<p class="bad">'+why+'</p>' : '<div class="v29seg">'+CAT29.map(c=>'<button class="'+((U.v29cat||'game')===c[0]?'on':'')+'" data-a="v29cat" data-x="'+c[0]+'">'+c[1]+'</button>').join('')+'</div><div class="row">'+[60,120,240].map(m=>'<button class="p" data-a="v29live" data-x="'+m+'">'+minS(m)+'</button>').join('')+'</div><p class="mute v29sm">Diváci závisia od sledujúcich, kvality obrazu (výkon PC) a internetu ('+mb+' Mb/s).</p>')+'</div>';
+  if (s.hist.length) h += '<div class="v29card"><h4>Posledné streamy</h4>'+s.hist.slice(0,6).map(x=>'<div class="v29li"><span>'+dshort(x.d)+' · '+esc(x.c)+'</span><b>'+x.v+' divákov · +'+x.f+' sled. · '+eur(x.e)+'</b></div>').join('')+'</div>';
+  return h + '</div>'; }
+const prog29 = (l, v, m) => '<div class="v29pg"><span>'+l+'</span><b>'+Math.min(v,m)+' / '+m+'</b><i><em style="width:'+Math.min(100, v/m*100)+'%"></em></i></div>';
+function live29(min){ const V = v29(), s = V.st, c = CAT29.find(x=>x[0]===(U.v29cat||'game')) || CAT29[1], q = pcQ29() * (NET[S.net][0] >= 20 ? 1 : 0.75);
+  const vw = Math.max(0, Math.round((0.6 + s.fol*0.045 + (s.par?20:0)) * q * c[2] * (0.7 + Math.random()*0.6) + (Math.random()<0.5?R(0,2):0)));
+  runTask({title:'StreamBox – naživo', min, line:p=>'🔴 NAŽIVO · '+Math.max(0, Math.round(vw*(0.6+p*0.5)))+' divákov · '+c[1], done:()=>{
+    const h = min/60, nf = Math.round(vw*h*0.32*(0.5+Math.random())) + R(0, 2), ns = s.aff ? Math.round(vw*h*0.025*(0.4+Math.random()*1.2)) : 0;
+    const bits = s.aff ? vw*h*(0.04+Math.random()*0.12) : 0, ads = s.aff ? vw*h*(s.par?0.05:0.025) : 0, e = Math.round((bits + ads)*100)/100;
+    s.fol += nf; s.subs += ns; s.streams++; s.days[S.day] = 1; s.best = Math.max(s.best, vw); s.avg = Math.round(((s.avg*Math.min(s.streams-1,9)) + vw)/Math.min(s.streams,10));
+    if (e >= 1){ const p = Math.round(e); S.money += p; S.stats.earned += p; s.earned += p; }
+    s.hist.unshift({d:S.day, c:c[1], v:vw, f:nf, e:Math.round(e)}); s.hist = s.hist.slice(0,12);
+    let msg = '';
+    if (!s.aff && s.fol >= 50 && Object.keys(s.days).length >= 7 && s.avg >= 3){ s.aff = 1; msg = 'Gratulujeme! Si StreamBox Affiliate – môžeš zarábať.'; mail('StreamBox','Pozvánka do programu Affiliate','Ahoj '+V.acc.nm+',\n\nsplnil si podmienky a stal si sa StreamBox Affiliate. Diváci ti môžu predplatiť kanál, posielať dary a k tvojim streamom pribudnú reklamy.\n\nTím StreamBox'); }
+    else if (s.aff && !s.par && s.avg >= 75 && s.streams >= 30){ s.par = 1; msg = 'Si StreamBox Partner! 70 % z predplatného ide tebe.'; mail('StreamBox','Vitaj medzi partnermi','Tvoj kanál rastie. Odteraz dostávaš 70 % z predplatného.\n\nTím StreamBox'); }
+    sheet('<h3>Stream skončil</h3><div class="v29kpi"><div><b>'+vw+'</b><span>Divákov</span></div><div><b>+'+nf+'</b><span>Sledujúci</span></div><div><b>+'+ns+'</b><span>Predplatitelia</span></div><div><b>'+eur(Math.round(e))+'</b><span>Dary a reklamy</span></div></div>'+(msg?'<p class="ok"><b>'+msg+'</b></p>':'')+(s.aff?'':'<p class="mute">Zarábať začneš ako Affiliate.</p>')+'<button data-a="close">OK</button>'); }}); }
+
+// --- TikTak (krátke videá, od 2017) ---
+const TT29 = [['trend','Trend s hudbou',1.25],['tip','Tip na PC za 30 sekúnd',1],['build','Skladanie PC zrýchlene',1.1],['fail','Najhorší PC zákazníka',1.4],['game','Klip z hry',0.9]];
+function tiktakH(){ if (!av29('tiktak')) return soon29('tiktak','TikTak'); const V = v29(), t = V.tt, left = 3 - (t.day===S.day ? t.n : 0), cp = ym() >= 2023*12+2;
+  let h = '<div class="v29app v29ttk"><div class="v29hd">'+avImg29('big')+'<div><b>@'+esc(V.acc.nm.toLowerCase())+'.servis</b><span class="v29bd">'+(t.fol>=10000?(cp?'Program pre tvorcov':'Fond pre tvorcov'):'Tvorca')+'</span></div></div>'
+    + '<div class="v29kpi"><div><b>'+t.fol.toLocaleString('sk')+'</b><span>Sledujúci</span></div><div><b>'+t.vids.length+'</b><span>Videá</span></div><div><b>'+t.views.toLocaleString('sk')+'</b><span>Zhliadnutia</span></div><div><b>'+eur(t.earned)+'</b><span>Zarobené</span></div></div>';
+  if (t.fol < 10000) h += '<div class="v29card"><h4>Speňaženie</h4>'+prog29('Sledujúci', t.fol, 10000)+'<p class="mute">Od 10 000 sledujúcich ti TikTak platí za zhliadnutia ('+(cp?'asi 0,50 € za 1 000':'asi 0,03 € za 1 000')+'). Od 1 000 môžeš ísť naživo a dostávať darčeky.</p></div>';
+  else h += '<div class="v29card"><h4>Speňaženie zapnuté</h4><p class="mute">Za zhliadnutia ti každú noc príde výplata ('+(cp?'~0,50 €':'~0,03 €')+' za 1 000).</p></div>';
+  const why = !V.priv.cam ? 'Kamera je zakázaná v Nastaveniach → Súkromie.' : left <= 0 ? 'Dnes si už pridal 3 videá. Zajtra zase.' : '';
+  h += '<div class="v29card"><h4>Natočiť video (30 min)</h4>'+(why?'<p class="bad">'+why+'</p>':'<div class="v29tt">'+TT29.map(x=>'<button data-a="v29tt" data-x="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><p class="mute v29sm">Dnes ešte '+left+'×. Občas sa video stane virálnym.</p>')
+    + (t.fol >= 1000 && V.priv.cam ? '<button class="p" data-a="v29ttlive">🔴 TikTak LIVE – 1 hodina (darčeky)</button>' : '')+'</div>';
+  if (t.vids.length) h += '<div class="v29card"><h4>Tvoje videá</h4><div class="v29vg">'+t.vids.slice(0,9).map(v=>'<div class="v29vt'+(v.vir?' vir':'')+'"><b>▶ '+k29(v.v)+'</b><span>'+esc(v.t)+'</span></div>').join('')+'</div></div>';
+  return h + '</div>'; }
+const k29 = n => n >= 1e6 ? (n/1e6).toFixed(1).replace('.',',')+' mil.' : n >= 1e3 ? (n/1e3).toFixed(n>=1e4?0:1).replace('.',',')+' tis.' : String(n);
+function tt29(type){ const V = v29(), t = V.tt, x = TT29.find(y=>y[0]===type) || TT29[0];
+  runTask({title:'TikTak – natáčam: '+x[1], min:30, line:p=>p<0.6?'Natáčam a strihám…':'Pridávam hudbu a titulky…', done:()=>{
+    if (t.day!==S.day){ t.day = S.day; t.n = 0; } t.n++;
+    const vir = Math.random() < 0.05, v = Math.round((40 + t.fol*0.55) * x[2] * Math.exp((Math.random()-0.5)*1.4) * (vir ? R(15,60) : 1));
+    const nf = Math.round(v*(vir?0.02:0.012)*(0.5+Math.random())); t.fol += nf; t.views += v; if (t.fol >= 10000) t.pend += v;
+    t.vids.unshift({d:S.day, t:x[1], v, vir}); t.vids = t.vids.slice(0,30);
+    sheet('<h3>'+(vir?'🔥 Video je virálne!':'Video je vonku')+'</h3><div class="v29kpi"><div><b>'+k29(v)+'</b><span>Zhliadnutia</span></div><div><b>+'+nf+'</b><span>Sledujúci</span></div></div><button data-a="close">OK</button>'); }}); }
+
+// --- Kiko (chat s kamarátmi, od 2010) ---
+const FR29 = [['Tomáš','f4'],['Lukáš','f6'],['Sára','f5'],['Patrik','f8'],['Kristína','f2']];
+const KQ29 = [
+ {q:'Čau, mám 300 € na grafiku na hranie. Čo zobrať?', o:[['Zober najlacnejšiu, je to jedno',0],['Pošli mi, aký máš zdroj a procesor, vyberiem ti',1],['Kúp hocijakú z bazáru bez skúšky',0]]},
+ {q:'Počítač mi strašne pomaly štartuje, čo s tým?', o:[['Kúp nový počítač',0],['Daj si SSD a vypni programy pri štarte',1],['Nechaj ho zapnutý stále',0]]},
+ {q:'Hra mi padá hneď po spustení 😩', o:[['Aktualizuj ovládače grafiky a WinOS',1],['Preinštaluj hru 10×',0],['Asi máš vírus, vyhoď PC',0]]},
+ {q:'Oplatí sa stiahnuť crack hry z netu?', o:[['Jasné, je to zadarmo',0],['Neoplatí – často tam sú vírusy a ťažiare',1],['Len keď vypneš antivírus',0]]},
+ {q:'Grafika mi hučí ako lietadlo a má 90 °C.', o:[['To je normálne',0],['Vyčisti prach a vymeň pastu, prines mi ju',1],['Daj PC do chladničky',0]]},
+ {q:'Koľko RAM treba na hry dnes?', o:[['Stačí 2 GB',0],['Podľa roku – dnes aspoň '+'16 GB, lacnejšie 8 GB',1],['Čím menej, tým rýchlejšie',0]]},
+ {q:'Zdroj 400 W na novú výkonnú grafiku stačí?', o:[['Hej, stačí hocijaký',0],['Pozri spotrebu – radšej kvalitný s rezervou',1],['Zdroj nie je dôležitý',0]]},
+ {q:'Kamarát mi chce predať PC za 200 €. Pozrieš mi ho?', o:[['Prines ho, otestujem ho',1],['Kúp bez pozerania',0],['Nekupuj nič nikdy',0]]}];
+function kkNew(){ const V = v29(), free = FR29.filter(f=>!(V.kk.c[f[0]] && V.kk.c[f[0]].q!=null)); if (!free.length) return; const f = pick(free), c = V.kk.c[f[0]] = V.kk.c[f[0]] || {m:[]}, qi = R(0, KQ29.length-1);
+  c.q = qi; c.unr = 1; c.m.push({me:0, t:KQ29[qi].q}); c.m = c.m.slice(-20); }
+function kikoH(){ if (!av29('kiko')) return soon29('kiko','Kiko'); const V = v29(), C = V.kk.c, open = U.v29kk && C[U.v29kk];
+  if (!open){ const L = FR29.filter(f=>C[f[0]]);
+    return '<div class="v29app v29kik"><div class="v29khd"><b>Kiko</b><span>'+avImg29()+'</span></div>'+(L.length ? L.map(f=>{ const c = C[f[0]], l = c.m[c.m.length-1]; return '<button class="v29kc'+(c.unr?' unr':'')+'" data-a="v29kk" data-x="'+f[0]+'"><img src="img/faces/'+f[1]+'.webp?v=1" alt=""><div><b>'+f[0]+'</b><span>'+esc(l ? (l.me?'Ty: ':'')+l.t : '')+'</span></div>'+(c.unr?'<i></i>':'')+'</button>'; }).join('') : '<p class="mute v29pad">Zatiaľ ti nikto nepísal. Kamaráti sa ozvú, keď budú potrebovať radu s počítačom.</p>')+'</div>'; }
+  const c = open, f = FR29.find(x=>x[0]===U.v29kk); c.unr = 0;
+  let h = '<div class="v29app v29kik"><div class="v29khd"><button data-a="v29kk" data-x="">‹</button><img src="img/faces/'+f[1]+'.webp?v=1" alt=""><b>'+f[0]+'</b></div><div class="v29km">'+c.m.map(m=>'<p class="'+(m.me?'me':'')+'">'+esc(m.t)+'</p>').join('')+'</div>';
+  if (c.q!=null) h += '<div class="v29ko">'+KQ29[c.q].o.map((o,i)=>'<button data-a="v29kka" data-x="'+i+'">'+esc(o[0])+'</button>').join('')+'</div>';
+  return h + '</div>'; }
+
+// --- speňaženie Fotogramu a Kamošov ---
+function igMon29(){ const G = v7().ig, V = v29(), f = G.fol||0;
+  if (f < 10000) return '<div class="v29card"><h4>Speňaženie</h4>'+prog29('Sledujúci', f, 10000)+'<p class="mute">Od 10 000 sledujúcich ti budú firmy platiť za sponzorované príspevky.</p></div>';
+  const ok = S.day - V.mon.igDeal >= 7, p = Math.round(f*0.008);
+  return '<div class="v29card"><h4>Spolupráce so značkami</h4><p class="mute">Firmy ti zaplatia za sponzorovaný príspevok asi '+eur(p)+'. Raz za týždeň.</p>'+(ok?'<button class="p" data-a="v29igd">Urobiť sponzorovaný príspevok (45 min)</button>':'<p class="mute">Ďalšia ponuka o '+(7-(S.day-V.mon.igDeal))+' dní.</p>')+'</div>'; }
+function socMon29(){ const f = soc().fol||0;
+  if (f < 5000) return '<div class="v29card"><h4>Speňaženie</h4>'+prog29('Sledujúci', f, 5000)+'<p class="mute">Od 5 000 sledujúcich ti Kamoši platia za reklamy pri tvojich príspevkoch.</p></div>';
+  return '<div class="v29card"><h4>Reklamy v príspevkoch – zapnuté</h4><p class="mute">Každý deň zarobíš asi '+eur(Math.max(1, f*0.0015))+' podľa počtu sledujúcich.</p></div>'; }
+
+// --- napojenie aplikácií ---
+{ const _a9 = appH0; appH0 = function(app, pc, mine){
+  if (app==='stream') return streamH(); if (app==='tiktak') return tiktakH(); if (app==='kiko') return kikoH(); if (app==='drvw') return drvH(pc);
+  if ((app==='ig' || app==='social') && !av29(app)) return soon29(app, app==='ig'?'Fotogram':'Kamoši');
+  const h = _a9(app, pc, mine); if (app==='ig' && mine) return h + igMon29(); if (app==='social' && mine) return h + socMon29(); return h; }; }
+
+// --- Nastavenia ako Windows 11 ---
+{ const f = k => SC.find(c=>c[0]===k);
+  if (f('acc')){ f('acc')[1] = 'Kontá'; f('acc')[2] = 'Tvoje konto a profilová fotka'; }
+  if (f('sec')){ f('sec')[1] = 'Súkromie a zabezpečenie'; f('sec')[2] = 'Firewall, antivírus, povolenia'; }
+  if (f('upd')){ f('upd')[1] = 'WinOS Update'; f('upd')[2] = 'Aktualizácie systému a ovládačov'; }
+  if (!f('bt')) SC.push(['bt','Bluetooth a zariadenia','Myš, klávesnica, slúchadlá','#0078d4','<path d="M7 7l10 10-5 4V3l5 4L7 17"/>',1]);
+  const O = ['sys','disp','snd','stor','pwr','bt','net','pers','apps','acc','sec','upd']; const ix = k => { const i = O.indexOf(k); return i < 0 ? 50 : i; }; SC.sort((a,b)=>ix(a[0]) - ix(b[0])); }
+const BTD29 = [['sl','Bezdrôtové slúchadlá Zvuk Pro','slúchadlá'],['ov','Herný ovládač','ovládač'],['tel','Telefón '+'Michal','telefón'],['rep','Prenosný reproduktor','reproduktor']];
+function bt29(pc, mine){ const V = v29(), on = mine ? V.bt.on : 1;
+  let h = '<div class="scard">'+srow('Bluetooth', mine ? tgl(on,'v29bt') : 'zapnutý', on?'Viditeľný ako '+(mine?'MICHAL-PC':'PC-'+pc.id):'Vypnutý')+'</div><h4 class="sst">Pripojené zariadenia</h4><div class="scard">'+srow('Myš', 'USB', 'Pripojená')+srow('Klávesnica', 'USB', 'Pripojená')+(S.mon?srow('Monitor', esc(dd(S.mon).n||'Monitor'), 'HDMI / DisplayPort'):'');
+  if (mine && on) h += BTD29.filter(d=>V.bt.dev[d[0]]).map(d=>srow(d[1], '<button class="v29sb" data-a="v29btp" data-x="'+d[0]+'">Odpojiť</button>', 'Bluetooth · pripojené')).join('');
+  h += '</div>';
+  if (mine && on){ const nw = BTD29.filter(d=>!V.bt.dev[d[0]]); if (nw.length) h += '<h4 class="sst">Pridať zariadenie</h4><div class="scard">'+nw.map(d=>srow(d[1], '<button class="v29sb" data-a="v29btp" data-x="'+d[0]+'">Spárovať</button>', d[2])).join('')+'</div>'; }
+  return h; }
+function acc29(){ const V = v29();
+  return '<div class="row v29accr">'+avUp29(V.av?'Zmeniť profilovú fotku':'Nahrať profilovú fotku')+(V.av?'<button data-a="v29avdel">Odstrániť fotku</button>':'')+'</div>'; }
+const accL29 = () => '<h4 class="sst">Prihlásenie</h4><div class="scard">'+srow('Spôsob prihlásenia', 'heslo uložené', 'Fiktívne – nikdy ho nemusíš zadávať, PIN netreba')+srow('Profilová fotka', v29().av?'vlastná':'predvolená', 'Zobrazí sa v Štarte, Nastaveniach, na Kiko, StreamBoxe a TikTaku')+'</div>';
+function priv29(){ const P = v29().priv, r = (k, l, s) => srow(l, tgl(P[k], 'v29priv', k), s);
+  return '<h4 class="sst">Povolenia aplikácií</h4><div class="scard">'+r('cam','Kamera','Bez kamery nejde stream ani TikTak')+r('mic','Mikrofón','Potrebný na streamovanie')+r('loc','Poloha','Mapa ukáže výjazdy presnejšie')+r('diag','Diagnostické údaje','Posielať WinOS údaje o chybách')+'</div>'; }
+{ const _sp = setPage; setPage = function(p, pc, mine){ if (p==='bt') return bt29(pc, mine); let h = _sp(p, pc, mine); if (p==='acc' && mine) h = acc29() + h.split('img/faces/f1.webp?v=1').join(avSrc29()) + accL29(); if (p==='sec' && mine) h += priv29(); return h; }; }
+{ const _sh = setH; setH = function(pc, mine){ const h = _sh(pc, mine); return mine ? h.replace('<div class="sprof"><img src="img/faces/f1.webp?v=1" alt=""><div><b>Michal</b>', '<div class="sprof"><img src="'+avSrc29()+'" alt=""><div><b>'+esc(v29().acc.nm)+'</b>') : h; }; }
+
+// --- reálne problémy: hra spadne hneď pri spustení, spálené diely ---
+function inst29(pc, g, r){ const d = osDisk(pc);
+  if (r.raw < 8) return 'Počítač je na túto hru príliš slabý – hra sa ani nespustila.';
+  if (r.needR && ramGb(pc) < r.needR/2) return 'Nedostatok pamäte RAM – hra potrebuje aspoň '+r.needR+' GB, máš '+ramGb(pc)+' GB.';
+  if (pc.gpu && !pc.gpu.b && r.needV && dd(pc.gpu).vram < r.needV*0.45) return 'Grafika nemá dosť pamäte (VRAM) – hra spadla pri načítaní.';
+  if (pc.gpu && !pc.gpu.b && d && d.drv !== pc.gpu.i && Math.random() < 0.45) return 'Chýba ovládač grafiky. Stiahni ho v Prehliadači → Ovládače.';
+  if (d && updBehind(pc, d) >= 6 && g.y >= date().getFullYear()-1 && Math.random() < 0.3) return 'Hra vyžaduje aktualizovaný systém. Spusti WinOS Update v Nastaveniach.';
+  return ''; }
+{ const _sim = v6sim; v6sim = function(pc, g, o, min){ const s = _sim(pc, g, o, min); if (s.r.cant) return s; const why = inst29(pc, g, s.r);
+  return why ? Object.assign(s, {at:1, real:1, kind:'ctd', why:['launch',0,why], F:[0], avg:0, low:0, mn:0, st:0, launch:1}) : s; }; }
+const BURN29 = {psu:['psu','Zdroj sa spálil!','Z počítača sa zadymilo a zacítil si spálenú elektroniku. Zdroj nevydržal odber a je na odpis – PC sa nezapne, kým ho nevymeníš.'],
+  gpu:['gpu','Grafická karta zhorela!','Obraz zmizol, z grafiky ide dym. Prehriaty alebo opotrebovaný čip to nevydržal. Grafiku treba vymeniť alebo skúsiť opraviť spájkovačkou.'],
+  kond:['kond','Nafúknuté kondenzátory na doske','Doska po výpadku napájania nenaštartuje – kondenzátory pri pätici sú nafúknuté. Treba ich vymeniť alebo dať novú dosku.']};
+{ const _af = v6after; v6after = function(g, sim, mode){ const pc = myPc(); U.v29burn = null;
+  if (sim.kind && !sim.launch && pc){ const w = sim.why && sim.why[0];
+    if (w==='psu' && pc.psu && !pc.psu.b && Math.random() < 0.3){ pc.psu.b = 1; U.v29burn = 'psu'; }
+    else if ((w==='gput' || w==='gpuw') && pc.gpu && !pc.gpu.b && Math.random() < (hpOf(pc.gpu) < 25 ? 0.35 : 0.1)){ pc.gpu.b = 1; U.v29burn = 'gpu'; }
+    else if ((w==='psu' || w==='psuw') && pc.mobo && !pc.mobo.b && Math.random() < 0.08){ pc.mobo.b = 1; U.v29burn = 'kond'; }
+    if (U.v29burn) v6ev('crit', 'Hardvér', BURN29[U.v29burn][1]); }
+  _af(g, sim, mode); }; }
+{ const _cs = v6crashSheet; v6crashSheet = function(){ const o = U.v6res, s = o && o.sim;
+  if (U.v29burn){ const b = BURN29[U.v29burn]; U.v29burn = null; return sheet('<div class="v29burn"><img src="img/fault/'+b[0]+'.webp?v=1" alt=""><b>'+b[1]+'</b><p>'+b[2]+'</p><p class="mute">Choď do Dielne, daj svoj PC na stôl a diel vymeň.</p></div><button data-a="v6res">Pokračovať</button>'); }
+  if (s && s.launch){ const g = GM.find(x=>x.id==o.g); return sheet('<div class="v6ctd"><div class="v6ctt">'+esc(g?g.n:'Hra')+'</div><p><b>Hru sa nepodarilo spustiť</b></p><p class="mute">'+esc(s.why[2])+'</p></div><button data-a="v6res">Zavrieť</button>'); }
+  _cs(); }; }
+
+// --- noc: výplaty a správy ---
+function v29Night(L){ const V = v29(), d = date();
+  if (d.getDate()===1 && V.st.subs){ const p = Math.round(V.st.subs*4.99*(V.st.par?0.7:0.5)); S.money += p; S.stats.earned += p; V.st.earned += p; L.push('StreamBox vyplatil '+eur(p)+' za '+V.st.subs+' predplatiteľov.'); V.st.subs = Math.round(V.st.subs*0.85); }
+  if (V.tt.pend > 0){ const p = Math.round(V.tt.pend/1000*(ym() >= 2023*12+2 ? 0.5 : 0.03)); V.tt.pend = 0; if (p >= 1){ S.money += p; S.stats.earned += p; V.tt.earned += p; L.push('TikTak: výplata za zhliadnutia '+eur(p)+'.'); } }
+  const sf = soc().fol||0; if (sf >= 5000){ V.mon.socAcc += sf*0.0015; if (V.mon.socAcc >= 1){ const p = Math.floor(V.mon.socAcc); V.mon.socAcc -= p; S.money += p; S.stats.earned += p; V.mon.earned += p; } }
+  if (V.st.fol && !V.st.days[S.day-1] && Math.random() < 0.15) V.st.fol = Math.max(0, V.st.fol - R(0, Math.ceil(V.st.fol*0.01)));
+  if (av29('kiko') && Math.random() < 0.35){ kkNew(); L.push('Kiko: kamarát ti napísal.'); } }
+{ const _n9 = v7Night; v7Night = function(L){ _n9(L); v29Night(L); }; }
+
+// --- pravý klik na ploche, zmena veľkosti okien (počítač) ---
+if (typeof document!=='undefined'){
+  document.addEventListener('contextmenu', e => { const d = e.target.closest && e.target.closest('.scr.desk'); if (!d || e.target.closest('.win,.task,.startm')) return; e.preventDefault();
+    document.querySelectorAll('.v29ctx').forEach(x=>x.remove()); const r = d.getBoundingClientRect(), m = document.createElement('div'); m.className = 'v29ctx';
+    m.style.left = Math.min(e.clientX - r.left, r.width - 210)+'px'; m.style.top = Math.min(e.clientY - r.top, r.height - 220)+'px';
+    m.innerHTML = '<button data-a="v29ctx" data-x="ref">⟳ Obnoviť</button><button data-a="v29ctx" data-x="files">📁 Otvoriť Tento počítač</button><button data-a="v29ctx" data-x="disp">🖥 Nastavenia obrazovky</button><button data-a="v29ctx" data-x="pers">🎨 Prispôsobiť</button>'; d.appendChild(m); });
+  document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('.v29ctx')) document.querySelectorAll('.v29ctx').forEach(x=>x.remove()); }, true);
+  document.addEventListener('mouseup', () => { document.querySelectorAll('.win.fl').forEach(el=>{ const w = wins().find(x=>x.a===el.dataset.w); if (!w) return; const W = el.offsetWidth, H = el.offsetHeight; if (w.wd ? (Math.abs(w.wd-W) > 2 || Math.abs(w.ht-H) > 2) : el.style.width) { w.wd = W; w.ht = H; } }); });
+}
+
+
+{ const _fm = fitMon; fitMon = function(){ _fm(); if (typeof window==='undefined') return; const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1; if (z === 1) return; const m = document.querySelector('.mon'); if (!m || !m.style.height) return; const tb = document.getElementById('tabs').getBoundingClientRect().height; const top = m.getBoundingClientRect().top; m.style.height = Math.max(230, Math.floor((window.innerHeight - top - tb)/z - 12)) + 'px'; }; }
+const V29A = {
+  v29kos(){ U.start = 0; openWin('files'); U.fx = 'bin'; render(); },
+  v29cal(){ sheet(cal29()); },
+  v29ctx(x){ document.querySelectorAll('.v29ctx').forEach(e=>e.remove()); if (x==='ref'){ render(); return toast('Plocha obnovená.'); } if (x==='files'){ openWin('files'); return render(); } U.setp = x; openWin('set'); render(); },
+  v29tab(i){ tabs29(); U.tabI = +i; U.site = U.tabs[U.tabI] || null; render(); },
+  v29tabn(){ tabs29(); U.tabs.push(null); U.tabI = U.tabs.length-1; U.site = null; render(); },
+  v29tabx(i){ tabs29(); i = +i; U.tabs.splice(i, 1); if (!U.tabs.length) U.tabs = [null]; if (U.tabI >= i && U.tabI > 0) U.tabI--; U.site = U.tabs[U.tabI] || null; render(); },
+  v29cat(x){ U.v29cat = x; render(); },
+  v29live(m){ live29(+m); },
+  v29tt(x){ tt29(x); },
+  v29ttlive(){ const t = v29().tt; runTask({title:'TikTak LIVE', min:60, line:p=>'🔴 LIVE · '+Math.round(5 + t.fol*0.004*(0.6+p))+' divákov', done:()=>{ const vw = Math.round(5 + t.fol*0.004*(0.6+Math.random()*0.8)), e = Math.round(vw*(0.05+Math.random()*0.15)), nf = Math.round(vw*0.4*Math.random());
+    t.fol += nf; if (e){ S.money += e; S.stats.earned += e; t.earned += e; } sheet('<h3>LIVE skončil</h3><div class="v29kpi"><div><b>'+vw+'</b><span>Divákov</span></div><div><b>+'+nf+'</b><span>Sledujúci</span></div><div><b>'+eur(e)+'</b><span>Darčeky</span></div></div><button data-a="close">OK</button>'); }}); },
+  v29kk(x){ U.v29kk = x || null; render(); },
+  v29kka(i){ const V = v29(), c = V.kk.c[U.v29kk]; if (!c || c.q==null) return; const o = KQ29[c.q].o[+i]; c.m.push({me:1, t:o[0]}); c.q = null;
+    if (o[1]){ const job = Math.random() < 0.3; c.m.push({me:0, t:job ? 'Díky moc! 🙌 Kamoš potrebuje opraviť PC, dal som mu na teba kontakt.' : pick(['Díky, si borec! 💪','Super, presne toto som potreboval.','Ďakujem, idem to skúsiť!'])}); if (Math.random() < 0.25) S.rep += 1; if (job){ try { genOffer(); } catch(e){} toast('Kamarát ti odporučil zákazníka – pozri Poštu.'); } }
+    else c.m.push({me:0, t:pick(['Hm, nie som si istý… 🤔','Okej, ale kamoš mi povedal niečo iné.','Aha… skúsim sa spýtať ešte niekoho.'])});
+    render(); },
+  v29igd(){ const V = v29(), p = Math.round((v7().ig.fol||0)*0.008); runTask({title:'Fotogram – sponzorovaný príspevok', min:45, line:()=>'Fotím produkt a píšem popis…', done:()=>{ V.mon.igDeal = S.day; S.money += p; S.stats.earned += p; V.mon.earned += p; toast('Značka ti zaplatila '+eur(p)+'.'); render(); }}); },
+  v29bt(){ const V = v29(); V.bt.on = V.bt.on ? 0 : 1; render(); },
+  v29btp(x){ const V = v29(); V.bt.dev[x] = V.bt.dev[x] ? 0 : 1; toast(V.bt.dev[x] ? 'Zariadenie spárované.' : 'Zariadenie odpojené.'); render(); },
+  v29priv(x){ const P = v29().priv; P[x] = P[x] ? 0 : 1; render(); },
+  v29avok(){ const c = U.v29crop; if (!c || !c.im) return closeSheet(); const cv = document.createElement('canvas'); cv.width = cv.height = 160; const g = cv.getContext('2d'), W = 160, im = c.im;
+    const s = Math.max(W/im.width, W/im.height)*c.z, w = im.width*s, h = im.height*s; g.drawImage(im, (W-w)/2 + c.x*(w-W)/2, (W-h)/2 + c.y*(h-W)/2, w, h);
+    try { v29().av = cv.toDataURL('image/jpeg', 0.8); } catch(e){ toast('Fotku sa nepodarilo uložiť.'); } U.v29crop = null; closeSheet(); toast('Profilová fotka uložená.'); render(); },
+  v29avdel(){ delete v29().av; render(); }
+};
+for (const k in V29A){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = V29A[k]; }
+if (TUT[1]) TUT[1].d = 'Ťukni dole na „Môj PC“, otvor Prehliadač a v ňom Poštu. Čaká tam správa od strýka a prvá zákazka.';
+ACH.push(['v29aff','StreamBox Affiliate',()=>!!(S.v29 && S.v29.st && S.v29.st.aff)],['v29vir','Virálne video na TikTaku',()=>!!(S.v29 && S.v29.tt && S.v29.tt.vids.some(v=>v.vir))]);
+
 load(); render();
 }

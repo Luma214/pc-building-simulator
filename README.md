@@ -237,6 +237,22 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Reality.sk: sťahovanie do garsónky, bytu alebo domu so štúdiom (lepšie videá, vyšší nájom)
 - Zriedkavý výpadok internetu, nové úspechy, správy o AI a burze v Zemplín24
 
+## Verzia 29 – WinOS ako skutočný Windows
+- Plocha ako vo Windowse: len Tento počítač, Kôš (prázdny/plný), Prehliadač a Parník; ostatné programy sú v Štarte
+- Nové Štart menu: vyhľadávanie, Pripnuté a Všetky aplikácie v skupinách (Programy, Nástroje, Systém), profilovka a Vypnúť
+- Vzhľad podľa verzie: WinOS 7 (lesklá guľa, sklenený panel), WinOS 10 (plochý tmavý panel, Štart vľavo), WinOS 11 (ikony v strede, zaoblené okná)
+- Panel úloh: Wi-Fi, zvuk, Bluetooth, po ťuknutí na čas kalendár s termínmi zákaziek
+- Prehliadač ako Chrome: viac kariet (+ a ×), lišta záložiek, domovská stránka s webmi v skupinách – Pošta, Banka, Bazár, E-shop, Krypto, Burza, Reality, Filmflix, Zvukovka, Mapa, Predplatné, Reklama, Stiahni.sk (programy) a Ovládače od výrobcu
+- Aplikácie a weby sa objavia až v roku, keď naozaj vyšli (Fotogram a Kiko 10/2010, StreamBox 6/2011, Zvukovka 2013, Filmflix 2016, TikTak 9/2017)
+- Nové ikony aplikácií z Gemini (img/apps)
+- StreamBox: živé vysielanie (pokec, hry, skladanie, opravy), diváci podľa sledujúcich, výkonu PC a internetu, Affiliate (50 sledujúcich, 7 dní, 3 diváci) a Partner – predplatné, dary, reklamy
+- TikTak: krátke videá (3 denne), virálne videá, speňaženie od 10 000 sledujúcich, LIVE s darčekmi od 1 000
+- Kiko: kamaráti sa pýtajú na rady s PC – dobrá rada môže priniesť zákazníka
+- Speňaženie aj na Fotograme (sponzorované príspevky od 10 000) a Kamošoch (reklamy od 5 000)
+- Nastavenia ako Windows 11: nové poradie, Bluetooth a zariadenia (párovanie), Kontá s vlastnou profilovou fotkou z mobilu (orezanie a zväčšenie), Súkromie a zabezpečenie (kamera, mikrofón, poloha – vypnutá kamera zablokuje stream a TikTak), WinOS Update
+- Reálne problémy: slabý PC, málo RAM/VRAM, chýbajúci ovládač alebo neaktualizovaný systém = hra spadne hneď pri spustení; pri pádoch sa môže spáliť zdroj, grafika alebo nafúknuť kondenzátory (fotky v img/fault)
+- Počítač (široká obrazovka s myšou): menšie a prehľadnejšie rozloženie celej hry, okná WinOS sa dajú zväčšovať ťahaním za roh (veľkosť si pamätajú), pravý klik na ploche, efekty pri prechode myšou; na telefóne sa nič nemení
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
