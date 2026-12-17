@@ -4557,5 +4557,186 @@ const V30B = {
 };
 for (const k in V30B){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = V30B[k]; }
 
+
+// ===================== VERZIA 30 – časť C: nakupovanie, weby a bežný život =====================
+function v30c(){ const V = v30(); V.cart = V.cart || []; V.ord = V.ord || []; V.codes = V.codes || ['VITAJ5']; V.inst = V.inst || []; V.ref = V.ref || []; V.claims = V.claims || []; V.watch = V.watch || {}; V.forum = V.forum || {d:-1, th:[], ans:{}}; V.pkf = V.pkf || {}; return V; }
+
+// --- Bazár: sledované inzeráty, chat s predajcom, viac inzerátov ---
+{ const _g = genBz; genBz = function(){ const V = v30c(), keep = (S.bz||[]).filter(b=>V.watch[b.id]), L = [], gone = [];
+  for (let i=0;i<4;i++){ _g(); L.push(...S.bz); }
+  for (const b of keep){ const x = Math.random(); if (x < 0.15){ gone.push(b); delete V.watch[b.id]; continue; } if (x < 0.4){ b.pr0 = b.pr0 || b.pr; b.pr = Math.max(5, Math.round(b.pr*0.88)); b.drop = S.day; } b.h += 24; L.unshift(b); }
+  S.bz = L; for (const b of gone) mail('Bazár.sk','Sledovaný inzerát je predaný','Inzerát „'+b.nm+'“, ktorý si sledoval, už nie je dostupný – predajca ho predal.\n\nBazár.sk');
+  const dr = keep.filter(b=>b.drop===S.day); if (dr.length) mail('Bazár.sk','Zníženie ceny: '+dr[0].nm, dr.map(b=>'• '+b.nm+' – teraz '+eur(b.pr)+' (pôvodne '+eur(b.pr0)+')').join('\n')+'\n\nBazár.sk'); }; }
+const BQ30 = [['akt','Je to ešte aktuálne?'],['fun','Funguje to bez problémov?'],['foto','Môžete poslať viac fotiek?'],['kde','Kde by sme sa stretli?'],['post','Pošlete to aj kuriérom?']];
+function bzReply30(b, q){ const bad = b.part ? b.part.b : b.pc && allParts(b.pc).some(p=>p.b);
+  if (b.scam) return {akt:'Áno, ale je o to veľký záujem. Pošlite zálohu 50 € na účet, inak to predám inému.', fun:'Všetko 100 %, nový stav, ešte v záruke. Rýchlo, mám ďalších záujemcov.', foto:'Fotky teraz nemám, som v zahraničí. Pošlem kuriérom po zaplatení vopred.', kde:'Osobne to nejde, som mimo Slovenska. Len kuriér po platbe vopred.', post:'Áno, ale len po platbe vopred na účet.'}[q];
+  return {akt:'Dobrý deň, áno, je to ešte aktuálne.', fun: bad ? pick(['Ja som s tým problém nemal… možno občas zamrzne, neviem presne.','Fungovalo to, keď som to vyberal. Viac neviem povedať.']) : pick(['Áno, všetko funguje, vyskúšate si to pri preberaní.','Bez problémov, išlo to do posledného dňa.']), foto:'Poslal som vám ďalšie fotky na e-mail.', kde:'Som v '+b.loc+', môžeme sa stretnúť pri obchodnom centre.', post: b.ship ? 'Áno, cez Bezpečnú platbu.' : 'Radšej len osobne, prosím.'}[q]; }
+{ const _bb = bzBuyH; bzBuyH = function(){ const V = v30c(), t = U.v5bzt || 'buy';
+  if (t==='watch' && !U.bzd){ const L = (S.bz||[]).filter(b=>V.watch[b.id]);
+    return '<div class="bzs"><div class="bzhd"><b>Bazár<span>.sk</span></b><small>Sledované inzeráty</small></div><div class="v5bzt"><button data-a="v5bzt" data-x="buy">Kúpiť</button><button class="on" data-a="v5bzt" data-x="watch">★ Sledované ('+L.length+')</button></div>'
+      + (L.length ? L.map(b=>'<button class="v30bzw" data-a="bzd" data-x="'+b.id+'"><b>'+esc(b.nm)+'</b><span>'+(b.pr0&&b.pr<b.pr0?'<s>'+eur(b.pr0)+'</s> ':'')+eur(b.pr)+' · '+esc(b.loc)+(b.drop===S.day?' · <em class="okc">zlacnené!</em>':'')+'</span></button>').join('') : '<p class="mute">Nesleduješ žiadne inzeráty. V detaile inzerátu ťukni na ☆ Sledovať – dáme ti vedieť, keď zlacnie.</p>')+'</div>'; }
+  const id = U.bzd; let h = _bb();
+  h = h.replace('<button data-a="v5bzt" data-x="new"', '<button data-a="v5bzt" data-x="watch">★ Sledované ('+Object.keys(V.watch).length+')</button><button data-a="v5bzt" data-x="new"').replace('class="on" data-a="v5bzt" data-x="new"', 'class="on" data-a="v5bzt" data-x="new"');
+  const b = id && (S.bz||[]).find(x=>x.id==id);
+  if (b && h.indexOf('<div class="v5neg">') >= 0){ const c = b.chat || [];
+    const box = '<div class="v30bzc"><div class="row"><b>💬 Správy predajcovi</b><button class="'+(V.watch[b.id]?'on':'')+'" data-a="v30bzwt" data-x="'+b.id+'">'+(V.watch[b.id]?'★ Sleduješ':'☆ Sledovať')+'</button></div>'
+      + (c.length ? '<div class="v5nl">'+c.map(m=>'<div class="v5nm '+(m.me?'r':'l')+'">'+esc(m.t)+'</div>').join('')+'</div>' : '')
+      + '<div class="v30bzq">'+BQ30.filter(q=>!c.some(m=>m.q===q[0])).map(q=>'<button data-a="v30bzq" data-x="'+b.id+'" data-y="'+q[0]+'">'+q[1]+'</button>').join('')+'</div></div>';
+    h = h.replace('<div class="v5neg">', box+'<div class="v5neg">'); }
+  return h; }; }
+
+// --- E-shopy, porovnávač cien, zásielky, vrátenie, reklamácie, kódy, splátky ---
+const SHOP30 = [['komp','Komponenty.sk',1.0,1,'#ff7a1a'],['alz','Alzík.sk',1.03,1,'#1fa34a'],['mal','Mallo.sk',0.97,2,'#e4002b'],['pcm','PCmánia.sk',0.94,3,'#6a1b9a'],['tes','TechStore.sk',1.06,1,'#0d47a1']];
+const CODE30 = {VITAJ5:['5 € zľava na prvý nákup',0,5], ZIMA10:['−10 % na všetko',0.10,0], GRAFIKA7:['−7 % na nákup',0.07,0], BLACK15:['−15 % Black Friday',0.15,0], LETO8:['−8 % letný kód',0.08,0]};
+const bf30 = () => { const e = saleEv(); return e && /Black/.test(e.n) ? 1 : 0; };
+function sp30(d, s){ const h = hashS(d.n+s[0]+Math.floor(S.day/7)), j = ((h%17)-8)/100; let p = buyPrice(d)*s[2]*(1+j); if (bf30()) p *= 0.88; return Math.max(3, Math.round(p)); }
+const av30 = (d, s) => (hashS(d.n+s[0]+S.day) % 9) !== 0;
+const delD30 = s => s[3] + (s[0]==='komp' ? 0 : 0);
+function shop30H(){ const V = v30c(), t = U.v30st || 'cmp';
+  let h = '<div class="v30shop"><div class="v30shh"><b>Porovnaj<span>.sk</span></b><small>Porovnávač cien '+SHOP30.length+' e-shopov'+(bf30()?' · 🖤 BLACK FRIDAY':'')+'</small></div><nav class="v30tabs">'+[['cmp','Porovnať ceny'],['cart','Košík ('+V.cart.length+')'],['ord','Objednávky'],['codes','Zľavové kódy']].map(x=>'<button class="'+(t===x[0]?'on':'')+'" data-a="v30st" data-x="'+x[0]+'">'+x[1]+'</button>').join('')+'</nav>';
+  if (t==='cmp'){ const k = U.v30k || 'gpu', q = (U.v30q||'').toLowerCase(), L = DB[k].filter(d=>inShop(d) && (!q || d.n.toLowerCase().includes(q))).sort((a,b)=>b.y-a.y || price(a)-price(b)).slice(0,30);
+    h += '<div class="v30cat">'+Object.keys(KN).map(x=>'<button class="'+(k===x?'on':'')+'" data-a="v30k2" data-x="'+x+'">'+KN[x]+'</button>').join('')+'</div><input class="v30in" data-ch="v30q" placeholder="Hľadať (napr. RTX, Ryzen, 16GB)…" value="'+esc(U.v30q||'')+'">';
+    if (U.v30d){ const d = DB[U.v30d[0]][U.v30d[1]], P = SHOP30.map(s=>[s, sp30(d,s), av30(d,s)]).sort((a,b)=>a[1]-b[1]);
+      return h + '<button class="v7back" data-a="v30det" data-x="">← Späť na zoznam</button><div class="v29card"><div class="v30pd">'+prodImg(d)+'<div><h3>'+esc(d.n)+'</h3><p class="mute">'+KN[d.k]+' · od '+eur(P[0][1])+'</p></div></div>'
+        + P.map(([s,p,ok],i)=>'<div class="v30off2"><i style="background:'+s[4]+'"></i><div><b>'+s[1]+(i===0?' <em class="okc">najlacnejšie</em>':'')+'</b><span>'+(ok?'Skladom · doručenie '+(s[3]===1?'zajtra':'o '+s[3]+' dni'):'Vypredané')+'</span></div><b>'+eur(p)+'</b><button '+(ok?'':'disabled')+' data-a="v30add" data-x="'+d.k+'|'+d.i+'|'+s[0]+'">Do košíka</button></div>').join('')+'</div></div>'; }
+    return h + (L.length ? L.map(d=>{ const P = SHOP30.map(s=>sp30(d,s)), mn = Math.min(...P), mx = Math.max(...P); return '<button class="v30pr" data-a="v30det" data-x="'+d.k+'|'+d.i+'">'+prodImg(d)+'<div><b>'+esc(d.n)+'</b><span>'+SHOP30.length+' obchodov · '+(d.y)+'</span></div><em>'+eur(mn)+'<small>až '+eur(mx)+'</small></em></button>'; }).join('') : '<p class="mute">Nič sa nenašlo.</p>')+'</div>'; }
+  if (t==='cart'){ if (!V.cart.length) return h + '<p class="mute">Košík je prázdny. Porovnaj ceny a pridaj tovar.</p></div>';
+    const sum = V.cart.reduce((a,c)=>a+c.p,0), cd = CODE30[U.v30code], disc = cd ? Math.round(sum*cd[1] + cd[2]) : 0, dl = U.v30dl || 'kur', dp = {kur:4.9, box:1.9, odb:0}[dl], tot = Math.max(0, sum - disc) + dp, pay = U.v30pay || 'karta';
+    h += '<div class="v29card">'+V.cart.map((c,i)=>{ const d = DB[c.k][c.i], s = SHOP30.find(x=>x[0]===c.s); return '<div class="v30wr"><span>'+esc(d.n)+' <small class="mute">· '+s[1]+'</small></span><em>'+eur(c.p)+'</em><button class="ghost" data-a="v30rmc" data-x="'+i+'">×</button></div>'; }).join('')+'</div>';
+    h += '<div class="v29card"><h4>Doprava</h4><div class="v7opt">'+[['kur','Kuriér na adresu','4,90 € · 1–3 dni'],['box','Výdajný box Zbox','1,90 € · o deň dlhšie'],['odb','Osobný odber v predajni','zadarmo · len Komponenty.sk']].map(x=>'<button class="'+(dl===x[0]?'on':'')+'" data-a="v30dl" data-x="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>').join('')+'</div>'
+      + '<h4>Platba</h4><div class="v7opt">'+[['karta','Kartou hneď',''],['spl','Na splátky','10 mesiacov, navýšenie 12 %']].map(x=>'<button class="'+(pay===x[0]?'on':'')+'" data-a="v30pay2" data-x="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>').join('')+'</div>'
+      + '<h4>Zľavový kód</h4><div class="v30cat">'+(V.codes.length?V.codes.map(c=>'<button class="'+(U.v30code===c?'on':'')+'" data-a="v30code" data-x="'+c+'">'+c+' <small>'+CODE30[c][0]+'</small></button>').join(''):'<span class="mute">Nemáš žiadne kódy – chodia v newsletteroch do Pošty.</span>')+'</div>'
+      + '<div class="v30sum"><span>Tovar '+eur(sum)+(disc?' · zľava −'+eur(disc):'')+' · doprava '+eur(dp)+'</span><b>Spolu '+eur(tot)+'</b>'+(pay==='spl'?'<span>Splátky: 10 × '+eur(tot*1.12/10)+' (prvá teraz)</span>':'')+'</div><button class="p" data-a="v30buy">Objednať a zaplatiť</button></div>';
+    return h + '</div>'; }
+  if (t==='ord'){ if (!V.ord.length && !V.claims.length) return h + '<p class="mute">Zatiaľ žiadne objednávky.</p></div>';
+    h += V.ord.slice().reverse().slice(0,12).map(o=>'<div class="v29card"><div class="row"><b>#'+o.id+' · '+SHOP30.find(s=>s[0]===o.s)[1]+'</b><em class="v30ost '+o.st+'">'+({prip:'Pripravuje sa',odosl:'Na ceste',box:'Čaká v boxe',dor:'Doručená',vrat:'Vrátená'}[o.st])+'</em></div><p class="mute">'+o.items.map(i=>esc(DB[i.k][i.i].n)).join(', ')+' · '+eur(o.tot)+'</p>'
+      + '<div class="v30trk">'+o.trk.map(x=>'<span>'+dshort(x[0])+' · '+esc(x[1])+'</span>').join('')+'</div>'
+      + (o.st==='box' ? '<button class="p" data-a="v30pick" data-x="'+o.id+'">Vyzdvihnúť z boxu (20 min)</button>' : '')
+      + (o.st==='dor' && S.day - o.dd <= 14 ? '<button data-a="v30ret" data-x="'+o.id+'">Vrátiť do 14 dní (ešte '+(14-(S.day-o.dd))+' d)</button>' : '')+'</div>').join('');
+    const br = S.inv.filter(p=>p.b && (p.nw!=null || p.v30o) && S.day - (p.nw!=null?p.nw:0) <= 730 && !V.claims.some(c=>c.u===p.u));
+    h += '<div class="v29card"><h4>Reklamácie (záruka 2 roky)</h4>'+(br.length?br.map(p=>'<div class="v30wr"><span>'+esc(dd(p).n)+' – pokazený</span><button data-a="v30claim" data-x="'+p.u+'">Reklamovať</button></div>').join(''):'<p class="mute">Žiadny pokazený diel v záruke.</p>')
+      + V.claims.slice(-6).reverse().map(c=>'<p class="mute">'+esc(c.n)+' – '+(c.st==='wait'?'posudzuje sa, výsledok do '+dshort(c.end):c.st==='ok'?'uznaná ✓':'zamietnutá ✗')+'</p>').join('')+'</div>';
+    if (V.inst.length) h += '<div class="v29card"><h4>Splátky</h4>'+V.inst.map(x=>'<p class="mute">'+esc(x.n)+': '+x.left+' × '+eur(x.per)+'</p>').join('')+'</div>';
+    return h + '</div>'; }
+  if (t==='codes') return h + '<div class="v29card">'+(V.codes.length?V.codes.map(c=>'<div class="v30wr"><span><b>'+c+'</b> – '+CODE30[c][0]+'</span></div>').join(''):'<p class="mute">Žiadne kódy.</p>')+'<p class="mute">Nové kódy chodia v newsletteroch e-shopov do Pošty. Počas Black Friday sú ceny nižšie vo všetkých obchodoch.</p></div></div>';
+  return h + '</div>'; }
+
+// --- Fórum, recenzie, encyklopédia, technické správy ---
+const FQ30 = [['Po zapnutí PC 3× dlho pípa a nemám obraz','RAM – vyber ju, vyčisti kontakty a zasuň späť',['Kúp nový monitor','RAM – vyber ju, vyčisti kontakty a zasuň späť','Preinštaluj WinOS']],
+  ['Notebook sa pri hraní vypína','Prehrieva sa – vyčistiť prach a vymeniť pastu',['Prehrieva sa – vyčistiť prach a vymeniť pastu','Treba viac RAM','Zlá Wi-Fi']],
+  ['Hry sa sekajú, aj keď mám dobrú grafiku','Skontroluj ovládač grafiky a či hra nie je na HDD',['Skontroluj ovládač grafiky a či hra nie je na HDD','Vypni monitor','Kúp nový zdroj hneď']],
+  ['Na ploche mi vyskakujú reklamy','Adware – spusti antivírus, odinštaluj podozrivé programy',['To je normálne','Adware – spusti antivírus, odinštaluj podozrivé programy','Vymeň grafiku']],
+  ['Aký zdroj k RTX grafike?','Kvalitný zdroj s rezervou 30 % nad spotrebou',['Hocijaký 400 W','Kvalitný zdroj s rezervou 30 % nad spotrebou','Najlacnejší z bazára']],
+  ['Počítač štartuje 3 minúty','Výmena HDD za SSD a vypnúť programy po štarte',['Výmena HDD za SSD a vypnúť programy po štarte','Viac ventilátorov','Lepší monitor']],
+  ['Súbory mám zašifrované a pýtajú výkupné','Neplatiť – núdzový režim, antivírus a obnova zo zálohy',['Zaplatiť hneď','Neplatiť – núdzový režim, antivírus a obnova zo zálohy','Vyhodiť PC']],
+  ['Disk cvaká a systém je pomalý','Okamžite zálohovať dáta a disk vymeniť',['Okamžite zálohovať dáta a disk vymeniť','Defragmentovať 5×','Pretaktovať procesor']],
+  ['Oplatí sa XMP v BIOSe?','Áno – RAM pôjde na plnej rýchlosti',['Nie, pokazí to PC','Áno – RAM pôjde na plnej rýchlosti','Len na notebooku']],
+  ['Kúpil som grafiku z bazára a ide len 55 % výkonu','Nainštalovať ovládač od výrobcu',['Nainštalovať ovládač od výrobcu','Vrátiť ju hneď','Dať jej viac prachu']]];
+function forum30H(){ const V = v30c(), F = V.forum; if (F.d !== S.day){ const rn = srand(S.day*17); F.d = S.day; F.th = Array.from({length:5},()=>Math.floor(rn()*FQ30.length)).filter((x,i,a)=>a.indexOf(x)===i).map(q=>({q, u:pick2(rn, NAMES), id:S.day*100+q})); }
+  return '<div class="v30shop"><div class="v30shh" style="background:#37474f"><b>PCfórum<span>.sk</span></b><small>Komunita, ktorá radí s počítačmi · dobré rady = noví zákazníci</small></div>'
+    + F.th.map(t=>{ const Q = FQ30[t.q], a = F.ans[t.id]; return '<div class="v29card v30fq">'+'<div class="row">'+ava(t.u,'sm')+'<b>'+esc(Q[0])+'</b></div><p class="mute">'+esc(t.u)+' · '+(2+t.id%30)+' odpovedí</p>'
+      + (a!=null ? '<p class="'+(a?'okc':'neg')+'">'+(a?'✓ Tvoja odpoveď je označená ako riešenie.':'✗ Odpoveď nepomohla – iní ťa opravili.')+'</p>' : '<div class="v7opt">'+Q[2].map((o,i)=>'<button data-a="v30fa" data-x="'+t.id+'" data-y="'+i+'"><b>'+esc(o)+'</b></button>').join('')+'</div>')+'</div>'; }).join('')+'</div>'; }
+function rev30H(){ const y = date().getFullYear(), k = U.v30rk || 'gpu', L = DB[k].filter(d=>released(d) && d.y >= y-3 && d.sc).sort((a,b)=>b.sc-a.sc).slice(0,12), mx = Math.max(1, ...L.map(d=>d.sc));
+  const G = GM.filter(g=>g.y<=y).sort((a,b)=>b.y-a.y)[0], fp = d => Math.round(k==='gpu' ? d.sc/(G?G.gr:10)*60 : d.sc/(G?G.cr:10)*60);
+  return '<div class="v30shop"><div class="v30shh" style="background:#bf360c"><b>HW<span>Recenzie</span></b><small>Testujeme hardvér, aby si nemusel ty</small></div><div class="v30cat"><button class="'+(k==='gpu'?'on':'')+'" data-a="v30rk" data-x="gpu">Grafiky</button><button class="'+(k==='cpu'?'on':'')+'" data-a="v30rk" data-x="cpu">Procesory</button></div>'
+    + '<div class="v29card"><h4>FPS v hre '+esc(G?G.n:'')+' · 1080p, vysoké detaily</h4><div class="v30bars">'+L.map(d=>'<div><span>'+esc(d.n)+'</span><i style="width:'+(d.sc/mx*100).toFixed(1)+'%;background:'+(d.br==='AMD'?'#e53935':d.br==='Intel'?'#1e88e5':'#43a047')+'"><b>'+fp(d)+' FPS</b></i><em>'+eur(price(d))+'</em></div>').join('')+'</div><p class="mute">Najlepší pomer cena/výkon: <b>'+esc((L.slice().sort((a,b)=>b.sc/price(b)-a.sc/price(a))[0]||{n:'–'}).n)+'</b></p></div></div>'; }
+const WIKI30 = {cpu:'Procesor (CPU) je mozog počítača. Dôležité sú jadrá, frekvencia (GHz) a pätica – musí sedieť so základnou doskou. Procesory s „K“ alebo Ryzen sa dajú pretaktovať. Potrebuje chladič a teplovodivú pastu.', gpu:'Grafická karta počíta obraz v hrách. Dôležitý je výkon čipu a pamäť VRAM. Potrebuje silný zdroj a ovládač od výrobcu – bez neho má len zlomok výkonu.', mobo:'Základná doska spája všetky diely. Určuje päticu procesora, typ RAM (DDR3/4/5), formát (ATX, mATX, ITX) a sloty pre M.2 disky.', ram:'Operačná pamäť RAM drží programy, ktoré práve bežia. Dnes do hier aspoň 16 GB. Typ musí sedieť s doskou, XMP v BIOSe zapne plnú rýchlosť.', psu:'Zdroj napája celý počítač. Mal by mať 30 % rezervu nad spotrebou a kvalitnú značku – lacný zdroj môže pri výpadku zničiť ostatné diely.', disk:'Disky: HDD je pomalý a mechanický (cvakanie = blížiaci sa koniec), SSD je rýchly, NVMe M.2 najrýchlejší. Systém patrí na SSD. Zálohuj!', cool:'Chladič odvádza teplo z procesora. Medzi procesor a chladič patrí teplovodivá pasta, ktorá časom vysychá. Prach zvyšuje teploty.', case:'Skrinka drží diely a prúdi ňou vzduch. Dôležité sú prachové filtre a ventilátory.', mon:'Monitor – rozlíšenie (1080p, 1440p, 4K) a obnovovacia frekvencia (Hz). Viac Hz = plynulejší obraz, ak to grafika zvládne.'};
+function wiki30H(){ const k = U.v30wk || 'cpu', q = (U.v30wq||'').toLowerCase(), L = q ? DB[k].filter(d=>released(d) && d.n.toLowerCase().includes(q)).slice(0,10) : DB[k].filter(released).slice(-8).reverse();
+  return '<div class="v30shop"><div class="v30shh" style="background:#455a64"><b>Wiki<span>Diely</span></b><small>Encyklopédia počítačových dielov</small></div><div class="v30cat">'+Object.keys(KN).map(x=>'<button class="'+(k===x?'on':'')+'" data-a="v30wk" data-x="'+x+'">'+KN[x]+'</button>').join('')+'</div>'
+    + '<div class="v29card"><h3>'+KN[k]+'</h3><p>'+WIKI30[k]+'</p></div><input class="v30in" data-ch="v30wq" placeholder="Hľadať model…" value="'+esc(U.v30wq||'')+'">'
+    + L.map(d=>'<div class="v29card v30wk"><b>'+esc(d.n)+'</b><span class="mute">'+Object.entries(d).filter(([a,v])=>!['k','i','n','m','pr'].includes(a) && v!=null && v!=='' && typeof v!=='object').map(([a,v])=>({br:'značka',sock:'pätica',y:'rok',c:'jadrá',t:'vlákna',ghz:'GHz',tdp:'TDP W',sc:'výkon',ig:'integr. grafika',vram:'VRAM GB',ram:'RAM',form:'formát',type:'typ',gb:'GB',mhz:'MHz',w:'W',spd:'rýchlosť',inch:'palcov',res:'rozlíšenie',hz:'Hz',slots:'sloty',m2:'M.2',mods:'moduly'}[a]||a)+': '+(v===true?'áno':v===false?'nie':v)).join(' · ')+' · cena '+eur(price(d))+'</span></div>').join('')+'</div>'; }
+const EV30 = [[2010,0,'WinOS 7 je najpopulárnejší systém','Väčšina ľudí prechádza na WinOS 7, staré systémy končia.'],[2011,2,'Záplavy v Ázii','Továrne na pevné disky stoja – ceny HDD sa zdvojnásobia.'],[2013,10,'Nové konzoly','Prichádzajú konzoly s 8-jadrovými procesormi – hry začnú potrebovať viac jadier.'],[2015,6,'WinOS 10 zadarmo','Upgrade na WinOS 10 je pre majiteľov WinOS 7 zadarmo.'],[2016,5,'Grafiky na 16 nm','Nová generácia grafík prináša obrovský skok výkonu.'],[2017,5,'Prvý kryptoboom','Ťažiari skupujú grafiky, ceny letia hore.'],[2018,0,'Bezpečnostné chyby v procesoroch','Chyby Meltdown a Spectre – aktualizuj systém a BIOS!'],[2018,6,'Koniec kryptobumu','Grafiky z ťažby zaplavujú bazáre za nízke ceny.'],[2020,2,'Pandémia – všetci doma','Ľudia pracujú a hrajú doma, PC a webkamery sú vypredané.'],[2020,10,'Čipová kríza','Nedostatok čipov – grafiky sú vypredané a predražené.'],[2021,0,'Kryptoboom 2021','BitMinca na rekorde, ťažiari berú všetky grafiky. Ceny až 2× vyššie.'],[2021,9,'WinOS 11','Nový systém vyžaduje modul TPM 2.0 – staršie PC neprejdú.'],[2022,8,'Koniec ťažby na grafikách','EterKoin prešiel na nový systém – ťažba na grafikách končí, ceny padajú.'],[2023,0,'AI horúčka','Firmy skupujú výkonné grafiky na umelú inteligenciu.'],[2025,8,'Pamäte zdražejú','AI dátové centrá skupujú RAM a SSD, ceny stúpajú.'],[2025,9,'Koniec podpory WinOS 10','WinOS 10 už nedostáva bezpečnostné záplaty – upgrade na WinOS 11.']];
+function tn30H(){ const v = ym(), L = EV30.filter(e=>e[0]*12+e[1] <= v).reverse();
+  return '<div class="v30shop"><div class="v30shh" style="background:#1a237e"><b>Tech<span>Noviny</span></b><small>Udalosti, ktoré hýbu cenami hardvéru</small></div>'+L.map((e,i)=>'<div class="v29card'+(i===0?' v30hot':'')+'"><span class="mute">'+(e[1]+1)+'/'+e[0]+'</span><h4>'+esc(e[2])+'</h4><p>'+esc(e[3])+'</p></div>').join('')+'</div>'; }
+MKT.unshift({k:['gpu'],a:2021*12,b:2021*12+11,f:2.1,n:'Kryptoboom 2021: grafiky stoja až dvojnásobok.'},{k:['gpu'],a:2022*12+8,b:2023*12+1,f:0.82,n:'Koniec ťažby: grafiky zlacňujú, bazáre sú plné.'},{k:['disk'],a:2011*12+9,b:2012*12+5,f:1.8,n:'Záplavy v Ázii: pevné disky zdraželi.'});
+
+// --- Parník: komunita, kamaráti online, hranie s ľuďmi, recenzie ---
+const FRN30 = ['Kubo','Peťo_SK','Lenka','Mišo_gamer','Dominik','Tomáš','Samo','Nina','Patrik','Adam'];
+function pkCom30(){ const V = v6(), own = Object.keys(V.own||{}), G = GM.filter(g=>g.y<=date().getFullYear()), rn = srand(S.day*31 + Math.floor(S.min/90)), Fr = v30c().pkf;
+  const fr = FRN30.map((n,i)=>{ const on = rn() < (S.min > 17*60 ? 0.7 : 0.35), g = on ? (own.length && rn()<0.6 ? GM.find(x=>x.id==own[Math.floor(rn()*own.length)]) : pick2(rn, G)) : null; return {n, on, g, f:Fr[n]}; });
+  const ping = Math.round(({0:55,1:32,2:22,3:14,4:9})[S.net] + rn()*10);
+  let h = '<div class="v29card"><h4>Kamaráti · '+fr.filter(f=>f.on).length+' online</h4><p class="mute">Tvoj ping: <b class="'+(ping>40?'neg':'okc')+'">'+ping+' ms</b> (internet '+NET[S.net][0]+' Mbps)</p>'+fr.map(f=>'<div class="v30fr"><i class="v30dot'+(f.on?' on':'')+'"></i><div><b>'+esc(f.n)+'</b><span>'+(f.on?(f.g?'Hrá '+esc(f.g.n):'Online'):'Offline')+'</span></div>'+(f.on && f.g && own.includes(String(f.g.id)) ? '<button data-a="v30coop" data-x="'+f.g.id+'" data-y="'+esc(f.n)+'">Pridať sa</button>' : '')+'</div>').join('')+'</div>';
+  const top = G.sort((a,b)=>b.y-a.y).slice(0,6), R = ['Najlepšia hra roka, odporúčam!','Optimalizácia je hrozná, padá mi to.','Za plnú cenu nie, počkaj na výpredaj.','S kamošmi je to zábava na stovky hodín.','Bugy, bugy, bugy…','Krásna grafika, ale treba silné PC.'];
+  h += '<div class="v29card"><h4>Recenzie hráčov</h4>'+top.map(g=>{ const r = srand(hashS(g.n)), pos = r() < 0.7, n = pick2(r, NAMES).split(' ')[0]; return '<div class="v30rv">'+gameCov(g)+'<div><b>'+esc(g.n)+'</b><span class="'+(pos?'okc':'neg')+'">'+(pos?'👍 Odporúča':'👎 Neodporúča')+'</span><p>„'+esc(pick2(r, R))+'“ – '+esc(n)+', '+Math.round(5+r()*300)+' h</p></div></div>'; }).join('')+'</div>';
+  return h; }
+PKT.push(['v30com','KOMUNITA']);
+{ const _p = pk3H; pk3H = function(pc){ if (U.pkt==='v30com' && !U.v6g) return '<div class="pk v6pk">'+pkHead()+'<div class="v30pkc">'+pkCom30()+'</div></div>'; return _p(pc); }; }
+
+// --- bežný život: spam, banka, faktúry ---
+const SPAM30 = [['Výherná lotéria','GRATULUJEME! Vyhrali ste 50 000 €','Vážený výherca,\n\nváš e-mail bol vylosovaný. Na prevzatie výhry zaplaťte poplatok 49 € na náš účet.\n\nMedzinárodná lotéria','phish'],['Banka24 – bezpečnosť','Váš účet bude zablokovaný!','Dobrý deň,\n\nzistili sme podozrivé prihlásenie. Kliknite na odkaz a overte svoje údaje do 24 hodín, inak bude účet zablokovaný.\n\nbanka24-overenie.co','phish'],['Kuriér Expres','Vaša zásielka čaká – doplaťte 1,99 €','Vaša zásielka nemohla byť doručená. Doplaťte clo 1,99 € kartou cez odkaz.','phish'],['Zázračné tabletky','Schudnite 10 kg za týždeň!!!','Revolučný prípravok. Len dnes −70 %.','spam'],['Investičný expert','Zarobte 5 000 € mesačne z domu','Náš robot obchoduje s kryptom za vás. Vložte len 250 €.','phish'],['Komponenty.sk – newsletter','Týždenné novinky a zľavový kód','Ahoj,\n\nv obchode máme nové diely. Ako odberateľ dostávaš zľavový kód {c}.\n\nKomponenty.sk','news']];
+{ const _m = mailH; mailH = function(){ let h = _m(); const m = U.mailOpen && S.mail.find(x=>x.id==U.mailOpen);
+  if (m && m.v30 && !m.v30d) h += '<div class="v29card v30mail"><b>'+(m.v30==='phish'?'⚠ Toto môže byť podvod (phishing)':'Reklamný e-mail')+'</b><div class="row">'+(m.v30==='phish'?'<button data-a="v30ml" data-x="'+m.id+'" data-y="click">Kliknúť na odkaz</button><button class="p" data-a="v30ml" data-x="'+m.id+'" data-y="rep">Nahlásiť ako podvod</button>':'<button data-a="v30ml" data-x="'+m.id+'" data-y="uns">Odhlásiť odber</button>')+'<button data-a="v30ml" data-x="'+m.id+'" data-y="del">Zmazať</button></div></div>';
+  return h; }; }
+function v30NightC(L, nm){ const V = v30c(), pc = myPc();
+  // zásielky
+  for (const o of V.ord){ if (o.st==='dor' || o.st==='vrat' || o.st==='box') continue;
+    if (o.st==='prip'){ o.st = 'odosl'; o.trk.push([S.day, 'Odoslaná, prevzal ju prepravca']); }
+    if (S.day >= o.eta){ if (Math.random() < 0.15 && !o.late){ o.late = 1; o.eta++; o.trk.push([S.day, 'Meškanie u prepravcu – doručíme zajtra']); L.push('Zásielka #'+o.id+' mešká o deň.'); continue; }
+      if (o.dl==='box'){ o.st = 'box'; o.trk.push([S.day, 'Uložená vo výdajnom boxe (Michalovce)']); L.push('Zásielka #'+o.id+' čaká vo výdajnom boxe.'); }
+      else { del30(o); L.push('Kuriér doručil zásielku #'+o.id+'.'); } } else o.trk.push([S.day, 'Na ceste – triediace centrum']); }
+  for (const r of V.ref.filter(r=>r.d <= S.day)){ S.money += r.p; L.push('E-shop vrátil '+eur(r.p)+' za vrátený tovar.'); } V.ref = V.ref.filter(r=>r.d > S.day);
+  for (const c of V.claims.filter(c=>c.st==='wait' && c.end <= S.day)){ const ok = Math.random() < 0.7; c.st = ok ? 'ok' : 'no'; if (ok){ const p = mk(c.k, c.i); p.nw = S.day; p.paid = c.p; S.inv.push(p); } mail(c.shop||'Komponenty.sk','Reklamácia: '+c.n, ok ? 'Dobrý deň,\n\nreklamácia bola uznaná. Posielame nový kus – nájdete ho v sklade.' : 'Dobrý deň,\n\nreklamácia bola zamietnutá – technik zistil mechanické poškodenie / prehriatie pri pretaktovaní.'); L.push('Reklamácia '+c.n+': '+(ok?'uznaná – nový kus je v sklade':'zamietnutá')+'.'); }
+  if (nm){ for (const x of V.inst){ S.money -= x.per; x.left--; } const n = V.inst.length; V.inst = V.inst.filter(x=>x.left > 0); if (n) L.push('Splátky za tovar: −'+eur(V.inst.reduce((a,x)=>a+x.per,0))+' mesačne.');
+    const kwh = Math.round((V.kwh||0) + 90), el = Math.round(kwh*0.18*100)/100; V.kwh = 0;
+    mail('Energie Východ','Faktúra za elektrinu','Dobrý deň,\n\nza minulý mesiac ste spotrebovali '+kwh+' kWh (z toho tvoj počítač pri hraní, strihu a streamovaní asi '+Math.max(0,kwh-90)+' kWh).\nSuma: '+eur(el)+' – už zahrnuté v priebežných platbách za energie.\n\nTip: úsporný výkonový profil a tichý režim znížia spotrebu.\n\nEnergie Východ');
+    mail('Optinet','Faktúra za internet','Dobrý deň,\n\nfaktúra za internet '+NET[S.net][0]+' Mbps: '+eur(NET[S.net][1])+'. Platba prebehla automaticky.\n\nOptinet');
+    if (S.money < 0) mail('Banka24','Upozornenie: záporný zostatok','Dobrý deň,\n\nváš účet je v mínuse ('+eur(S.money)+'). Doplňte peniaze, inak vám budú účtované úroky z omeškania.\n\nBanka24'); }
+  if (Math.random() < 0.3){ const s = pick(SPAM30); let body = s[2]; if (s[3]==='news'){ const c = pick(Object.keys(CODE30).filter(k=>k!=='BLACK15' && !V.codes.includes(k))); if (!c) return; V.codes.push(c); body = body.replace('{c}', c); } S.mail.unshift({id:S.n++, from:s[0], subj:s[1], body, day:S.day, read:0, v30:s[3]==='news'?0:s[3]}); }
+  if (bf30() && !V.codes.includes('BLACK15')){ V.codes.push('BLACK15'); mail('Komponenty.sk','🖤 Black Friday – kód BLACK15','Black Friday je tu! S kódom BLACK15 máš −15 % na celý nákup cez Porovnaj.sk a ceny vo všetkých e-shopoch sú nižšie.'); } }
+function del30(o){ o.st = 'dor'; o.dd = S.day; o.trk.push([S.day, 'Doručená']); for (const it of o.items){ const p = mk(it.k, it.i); p.nw = S.day; p.paid = it.p; p.v30o = o.id; S.inv.push(p); it.u = p.u; } beep(SND.bell); }
+{ const _n = v7Night; v7Night = function(L){ _n(L); v30NightC(L, date().getDate()===1); }; }
+
+// --- registrácia webov ---
+[['v30shop','Porovnaj.sk','www.porovnaj.sk','Ceny v 5 e-shopoch, košík, zásielky'],['v30forum','PCfórum','www.pcforum.sk','Ľudia prosia o pomoc'],['v30rev','HW Recenzie','www.hwrecenzie.sk','Grafy FPS a testy'],['v30wiki','WikiDiely','wiki.diely.sk','Encyklopédia dielov'],['v30news','TechNoviny','www.technoviny.sk','Udalosti a ceny hardvéru']].forEach(s=>{ if (!SITES.some(x=>x[0]===s[0])) SITES.push(s); });
+DA.push(['v30shop','Porovnaj.sk','#00897b'],['v30forum','PCfórum','#37474f'],['v30rev','HW Recenzie','#bf360c'],['v30wiki','WikiDiely','#455a64'],['v30news','TechNoviny','#1a237e']);
+Object.assign(TITLE, {v30shop:'Porovnaj.sk – porovnávač cien', v30forum:'PCfórum.sk', v30rev:'HW Recenzie', v30wiki:'WikiDiely', v30news:'TechNoviny'});
+Object.assign(ICO, {v30shop:'<path d="M3 4h2l2.5 11h11L21 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>', v30forum:'<path d="M4 5h12v8H8l-4 3zM16 9h4v9l-3-2h-6v-3"/>', v30rev:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', v30wiki:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/>', v30news:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>'});
+SITE29.find(g=>g[0]==='Nákupy')[1].unshift('v30shop'); SITE29.find(g=>g[0]==='Služby')[1].push('v30forum','v30rev','v30wiki','v30news');
+BM29.push('v30shop');
+{ const _a = appH0; appH0 = function(app, pc, mine){ if (app==='v30shop') return shop30H(); if (app==='v30forum') return forum30H(); if (app==='v30rev') return rev30H(); if (app==='v30wiki') return wiki30H(); if (app==='v30news') return tn30H(); return _a(app, pc, mine); }; }
+
+const V30C = {
+  v30bzwt(id){ const V = v30c(); if (V.watch[id]) delete V.watch[id]; else V.watch[id] = 1; U.bzd = +id; render(); },
+  v30bzq(id, q){ const b = (S.bz||[]).find(x=>x.id==id); if (!b) return; if (!act(5)) return; b.chat = b.chat || []; b.chat.push({me:1, q, t:BQ30.find(x=>x[0]===q)[1]}, {me:0, t:bzReply30(b, q)}); U.bzd = b.id; render(); },
+  v30st(x){ U.v30st = x; U.v30d = null; render(); },
+  v30k2(x){ U.v30k = x; U.v30q = ''; U.v30d = null; render(); },
+  v30det(x){ U.v30d = x ? (z => [z[0], +z[1]])(x.split('|')) : null; render(); },
+  v30add(x){ const [k, i, s] = x.split('|'), d = DB[k][+i], sh = SHOP30.find(z=>z[0]===s); v30c().cart.push({k, i:+i, s, p:sp30(d, sh)}); toast(d.n+' je v košíku ('+sh[1]+').'); render(); },
+  v30rmc(i){ v30c().cart.splice(+i, 1); render(); },
+  v30dl(x){ U.v30dl = x; render(); },
+  v30pay2(x){ U.v30pay = x; render(); },
+  v30code(x){ U.v30code = U.v30code===x ? null : x; render(); },
+  v30buy(){ const V = v30c(); if (!V.cart.length) return; const dl = U.v30dl || 'kur', pay = U.v30pay || 'karta';
+    if (dl==='odb' && V.cart.some(c=>c.s!=='komp')) return toast('Osobný odber je len pre tovar z Komponenty.sk.');
+    const sum = V.cart.reduce((a,c)=>a+c.p,0), cd = CODE30[U.v30code], disc = cd ? Math.round(sum*cd[1] + cd[2]) : 0, dp = {kur:4.9, box:1.9, odb:0}[dl], tot = Math.round((Math.max(0, sum - disc) + dp)*100)/100;
+    const now = pay==='spl' ? Math.round(tot*1.12/10*100)/100 : tot; if (S.money < now) return toast('Nemáš dosť peňazí.');
+    S.money -= now; if (pay==='spl') V.inst.push({n:'Nákup '+dstr(), left:9, per:Math.round(tot*1.12/10*100)/100});
+    if (cd){ V.codes = V.codes.filter(c=>c!==U.v30code); U.v30code = null; }
+    const by = {}; V.cart.forEach(c=>(by[c.s] = by[c.s] || []).push(c));
+    for (const s in by){ const sh = SHOP30.find(z=>z[0]===s), o = {id:S.n++, s, items:by[s].map(c=>({k:c.k, i:c.i, p:Math.round(c.p*(1 - (cd?cd[1]:0)))})), tot:Math.round(by[s].reduce((a,c)=>a+c.p,0)), dl, st:'prip', eta:S.day + sh[3] + (dl==='box'?1:0), trk:[[S.day, 'Objednávka prijatá'+(pay==='spl'?' (splátky)':'')]]};
+      V.ord.push(o); if (dl==='odb'){ if (!act(45)) { o.trk.push([S.day,'Pripravená na odber zajtra']); o.eta = S.day+1; o.dl = 'box'; } else del30(o); } }
+    V.ord = V.ord.slice(-40); V.cart = [];
+    mail('Banka24','Platba kartou −'+eur(now), 'Dobrý deň,\n\nz vášho účtu bola odpísaná platba '+eur(now)+' – e-shop'+(Object.keys(by).length>1?'y':'')+' '+Object.keys(by).map(s=>SHOP30.find(z=>z[0]===s)[1]).join(', ')+'.\n\nBanka24');
+    U.v30st = 'ord'; toast(dl==='odb' ? 'Tovar si vyzdvihol v predajni.' : 'Objednané! Sleduj zásielku v Objednávkach.'); render(); },
+  v30pick(id){ const o = v30c().ord.find(x=>x.id==id); if (!o || !act(20)) return; del30(o); toast('Balík z boxu je v sklade.'); render(); },
+  v30ret(id){ const V = v30c(), o = V.ord.find(x=>x.id==id); if (!o) return; const back = o.items.filter(it=>S.inv.some(p=>p.u===it.u && !p.b)); if (!back.length) return toast('Tovar už nemáš v sklade (namontovaný alebo pokazený) – vrátiť sa nedá.');
+    S.inv = S.inv.filter(p=>!back.some(it=>it.u===p.u)); const r = back.reduce((a,it)=>a+it.p,0); V.ref.push({d:S.day+3, p:r}); o.st = 'vrat'; o.trk.push([S.day, 'Vrátené – peniaze prídu do 3 dní']); toast('Tovar odoslaný späť. Peniaze ('+eur(r)+') prídu do 3 dní.'); render(); },
+  v30claim(u){ const V = v30c(), p = S.inv.find(x=>x.u==u); if (!p) return; S.inv = S.inv.filter(x=>x!==p); V.claims.push({u:p.u, k:p.k, i:p.i, n:dd(p).n, p:p.paid||price(dd(p)), st:'wait', end:S.day+R(10,30)}); toast('Reklamácia podaná – výsledok do 30 dní.'); render(); },
+  v30fa(id, i){ const V = v30c(), t = V.forum.th.find(x=>x.id==id); if (!t || !act(10)) return; const Q = FQ30[t.q], ok = Q[2][+i]===Q[1]; V.forum.ans[id] = ok ? 1 : 0;
+    if (ok){ if (Math.random() < 0.35){ S.rep += 1; } if (Math.random() < 0.3){ try { genOffer(); } catch(e){} toast('Správna rada! '+t.u+' ti poslal zákazku – pozri Poštu.'); } else toast('Správna rada! Ľudia ti dali palec hore.'); } else toast('Iní ťa opravili – rada nebola správna.'); render(); },
+  v30rk(x){ U.v30rk = x; render(); },
+  v30wk(x){ U.v30wk = x; U.v30wq = ''; render(); },
+  v30coop(id, n){ const g = GM.find(x=>x.id==id); if (!g) return; const ping = Math.round(({0:55,1:32,2:22,3:14,4:9})[S.net] + Math.random()*30), pc = myPc(), f = fps(pc, g, true);
+    runTask({title:'Hráš: '+g.n, min:60, line:p=>'S kamarátom '+n+' · ping '+Math.round(ping*(0.8+Math.random()*0.5))+' ms · '+Math.max(1,Math.round(f*(0.85+Math.random()*0.3)))+' FPS', done:()=>{ const win = Math.random() < 0.55 - (ping>45?0.2:0) + (f>=60?0.1:f<30?-0.2:0); const Fr = v30c().pkf; Fr[n] = (Fr[n]||0)+1;
+      sheet('<h3>Hra s kamarátom '+esc(n)+'</h3><p>'+esc(g.n)+' · '+f+' FPS · ping '+ping+' ms</p><p class="'+(win?'okc':'neg')+'"><b>'+(win?'Vyhrali ste spolu! 🏆':'Prehrali ste.')+'</b></p>'+(ping>45?'<p class="mute">Vysoký ping ti kazil hru – rýchlejší internet pomôže.</p>':'')+'<button data-a="close">OK</button>'); }}); },
+  v30ml(id, y){ const m = S.mail.find(x=>x.id==id); if (!m) return; m.v30d = 1;
+    if (y==='click'){ const x = R(30, 220); S.money -= x; if (Math.random() < 0.5) infect30('podvodný e-mail'); sheet('<h3>Naletel si 😬</h3><p>Stránka vyzerala ako banka, ale bol to podvod. Z účtu zmizlo '+eur(x)+'.</p><p class="mute">Banky nikdy nežiadajú údaje e-mailom. Skontroluj PC antivírusom.</p><button data-a="close">OK</button>'); }
+    else if (y==='rep'){ toast('Nahlásené – vďaka, chrániš aj ostatných.'); }
+    else if (y==='uns') toast('Odhlásené z odberu.');
+    if (y==='del' || y==='rep'){ S.mail = S.mail.filter(x=>x!==m); U.mailOpen = null; } render(); }
+};
+for (const k in V30C){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = V30C[k]; }
+ACH.push(['v30forum','Dobrý radca (správna odpoveď na fóre)',()=>!!(S.v30 && S.v30.forum && Object.values(S.v30.forum.ans).some(x=>x))]);
+
 load(); render();
 }
