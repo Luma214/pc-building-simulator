@@ -1,0 +1,36 @@
+name: Verzia pre Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'game.js', 'data.js', 'style.css', 'img/**', 'electron/**', 'package.json', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inštalácia Electronu
+        run: npm install --no-audit --no-fund
+      - name: Zostavenie ZIP s .exe
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: Zverejnenie v Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-v${{ github.run_number }}
+          name: PC Building Simulator pre Windows (zostava ${{ github.run_number }})
+          make_latest: true
+          body: |
+            Stiahni súbor **PC-Building-Simulator-Windows.zip**, rozbaľ ho a spusti **PC Building Simulator.exe**.
+            Ak sa objaví „Windows ochránil počítač“, klikni na **Ďalšie informácie** → **Spustiť aj tak**.
+            Postup z mobilu prenesieš cez Nastavenia hry → Uloženie do cloudu (kód hráča).
+          files: dist/PC-Building-Simulator-Windows.zip

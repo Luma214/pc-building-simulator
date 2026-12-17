@@ -1,0 +1,25 @@
+{
+  "name": "pc-building-simulator",
+  "productName": "PC Building Simulator",
+  "version": "30.0.0",
+  "description": "Simulácia opravovne počítačov – verzia pre Windows",
+  "author": "Michal Erdélyi",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win zip --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "sk.luma214.pcbuildingsimulator",
+    "productName": "PC Building Simulator",
+    "artifactName": "PC-Building-Simulator-Windows.${ext}",
+    "directories": { "output": "dist" },
+    "files": ["index.html", "game.js", "data.js", "style.css", "img/**/*", "electron/**/*", "package.json"],
+    "win": { "target": [{ "target": "zip", "arch": ["x64"] }], "icon": "build/icon.png" }
+  }
+}
