@@ -2076,3 +2076,10 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 .v30rv .gcov,.v30rv>div:first-child{width:46px;min-width:46px;height:62px}
 .v30mail{margin:10px}
 .v6pkh nav{overflow-x:auto;scrollbar-width:none;min-width:0;flex-wrap:nowrap}.v6pkh nav button{flex:0 0 auto}
+
+/* ===== Verzia 30 – časť D ===== */
+.v30cloud{background:linear-gradient(135deg,#1e3a5f,#12233a);border:1px solid #2f5d93;border-radius:12px;padding:12px;margin:8px 0;color:#e8f1ff}
+.v30cloud h3{margin:0 0 6px}.v30cloud h4{margin:12px 0 6px}.v30cloud .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.v30code{font:700 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:4px;background:#0008;border-radius:8px;padding:8px 12px;display:inline-block;margin:4px 0;color:#9fd0ff}
+.v30cloud .v30in{background:#0006;color:#fff;font-size:16px}
+.v30hr{border:0;border-top:1px solid #8884;margin:12px 0}

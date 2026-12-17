@@ -4738,5 +4738,42 @@ const V30C = {
 for (const k in V30C){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = V30C[k]; }
 ACH.push(['v30forum','Dobrý radca (správna odpoveď na fóre)',()=>!!(S.v30 && S.v30.forum && Object.values(S.v30.forum.ans).some(x=>x))]);
 
+
+// ===================== VERZIA 30 – časť D: uloženie do cloudu (Supabase) =====================
+const CL30 = {url:'https://kiaeeubdjwifczmdawaw.supabase.co', key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpYWVldWJkandpZmN6bWRhd2F3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDc5MzcsImV4cCI6MjExMTgyMzkzN30.BsbfehGb7-AMLBTpAQyVwb_Qaj2jCK7P2mWZe7hR0Zw'};
+const CLK30 = 'pcbs-cloud';
+function cl30(){ let c = {}; try { c = JSON.parse(localStorage.getItem(CLK30)||'{}'); } catch(e){} return c; }
+function cl30set(o){ try { localStorage.setItem(CLK30, JSON.stringify(Object.assign(cl30(), o))); } catch(e){} }
+function rpc30(fn, body){ return fetch(CL30.url+'/rest/v1/rpc/'+fn, {method:'POST', headers:{'Content-Type':'application/json', apikey:CL30.key, Authorization:'Bearer '+CL30.key}, body:JSON.stringify(body)}).then(r=>{ if (!r.ok) return r.text().then(t=>{ throw new Error(t||r.status); }); return r.json(); }); }
+function newCode30(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const r = (window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(new Uint8Array(10)) : Array.from({length:10},()=>Math.random()*256|0); for (let i=0;i<10;i++) s += A[r[i] % A.length]; return s; }
+function up30(quiet){ const c = cl30(); if (!c.code || typeof fetch==='undefined') return Promise.resolve(); save(); U.v30cl = 'up';
+  return rpc30('pcbs_save', {p_code:c.code, p_data:S}).then(t=>{ cl30set({last:t, day:S.day}); U.v30cl = 'ok'; if (!quiet) toast('Uložené do cloudu ☁ (deň '+S.day+').'); }).catch(e=>{ U.v30cl = 'err'; if (!quiet) toast('Cloud nedostupný – skús neskôr. Hra je uložená v tomto zariadení.'); }); }
+function down30(code, ask){ code = String(code||'').trim().toUpperCase(); if (!/^[A-Z0-9]{10}$/.test(code)) return toast('Kód má 10 znakov (písmená a čísla).');
+  return rpc30('pcbs_load', {p_code:code}).then(r=>{ if (!r || !r.data) return toast('Pod týmto kódom nie je uložená hra.');
+    const d = r.data; if (ask) return sheet('<h3>☁ Hra v cloude</h3><p>Pod kódom <b>'+code+'</b> je uložený postup: deň <b>'+d.day+'</b> ('+dstr(d.day)+'), peniaze <b>'+eur(d.money)+'</b>.<br><small class="mute">Uložené '+new Date(r.updated_at).toLocaleString('sk')+'</small></p><p class="mute">Tvoja hra v tomto zariadení: deň '+S.day+', '+eur(S.money)+'. Načítaním ju nahradíš.</p><div class="row"><button class="p" data-a="v30cld" data-x="'+code+'">Načítať hru z cloudu</button><button data-a="close">Nechať túto</button></div>');
+    cl30set({code, last:r.updated_at, day:d.day}); localStorage.setItem(SAVE, JSON.stringify(d)); location.reload(); }).catch(()=>toast('Cloud nedostupný – skontroluj internet.')); }
+function cloud30H(){ const c = cl30(), st = U.v30cl;
+  return '<div class="v30cloud"><h3>☁ Uloženie do cloudu</h3>'+(c.code
+    ? '<p>Tvoj kód hráča:</p><div class="v30code">'+c.code+'</div><p class="mute">Zadaj ho na inom zariadení (mobil, počítač, Windows verzia) a pokračuješ s rovnakým postupom. Hra sa do cloudu ukladá sama každé ráno a každých 5 minút hrania.</p><p class="mute">Posledné uloženie: '+(c.last?new Date(c.last).toLocaleString('sk')+' (deň '+c.day+')':'zatiaľ nie')+(st==='err'?' · <span class="neg">posledný pokus zlyhal</span>':'')+'</p><div class="row"><button class="p" data-a="v30clu">Uložiť do cloudu teraz</button><button data-a="v30clc">Kopírovať kód</button><button data-a="v30clx">Odpojiť toto zariadenie</button></div>'
+    : '<p class="mute">Vytvor si kód hráča. Potom môžeš hrať raz na mobile a raz na počítači s rovnakým postupom.</p><button class="p" data-a="v30cln">Vytvoriť kód hráča</button>')
+    + '<h4>Mám kód z iného zariadenia</h4><div class="row"><input id="v30cin" class="v30in" maxlength="10" autocapitalize="characters" placeholder="Napr. K7M2QX9PLA" style="max-width:220px;text-transform:uppercase"><button data-a="v30cll">Načítať</button></div></div>'; }
+{ const _s = settingsH; settingsH = function(){ const h = _s(); return h.replace('<h3>Nastavenia hry</h3>', '<h3>Nastavenia hry</h3>'+cloud30H()+'<hr class="v30hr">'); }; }
+{ const _sl = sleep; sleep = function(days){ _sl(days); up30(true); }; }
+if (typeof window!=='undefined'){
+  setInterval(()=>{ const c = cl30(); if (c.code && !document.hidden && (S.day !== c.day || Date.now() - (U.v30clT||0) > 300000)){ U.v30clT = Date.now(); up30(true); } }, 300000);
+  document.addEventListener('visibilitychange', ()=>{ if (document.hidden && cl30().code){ save(); try { fetch(CL30.url+'/rest/v1/rpc/pcbs_save', {method:'POST', keepalive:JSON.stringify(S).length < 60000, headers:{'Content-Type':'application/json', apikey:CL30.key, Authorization:'Bearer '+CL30.key}, body:JSON.stringify({p_code:cl30().code, p_data:S})}); } catch(e){} } });
+  setTimeout(()=>{ const c = cl30(); if (!c.code) return; rpc30('pcbs_load', {p_code:c.code}).then(r=>{ if (r && r.data && r.updated_at && (!c.last || new Date(r.updated_at) > new Date(c.last)) && (r.data.day !== S.day || r.data.money !== S.money)) down30(c.code, true); }).catch(()=>{}); }, 1500);
+  if (/Electron/i.test(navigator.userAgent)) document.documentElement.classList.add('v30app');
+}
+const V30D = {
+  v30cln(){ cl30set({code:newCode30()}); up30(); sheet(settingsH()); },
+  v30clu(){ up30().then(()=>{ if (document.querySelector('.v30cloud')) sheet(settingsH()); }); },
+  v30clc(){ const c = cl30().code; try { navigator.clipboard.writeText(c); toast('Kód '+c+' skopírovaný.'); } catch(e){ toast('Kód: '+c); } },
+  v30clx(){ cl30set({code:null, last:null}); toast('Zariadenie odpojené od cloudu. Kód si zapamätaj, ak ho budeš chcieť znova.'); sheet(settingsH()); },
+  v30cll(){ const i = document.getElementById('v30cin'); down30(i && i.value, true); },
+  v30cld(code){ down30(code, false); }
+};
+for (const k in V30D){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = V30D[k]; }
+
 load(); render();
 }

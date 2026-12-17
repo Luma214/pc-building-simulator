@@ -253,10 +253,38 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Reálne problémy: slabý PC, málo RAM/VRAM, chýbajúci ovládač alebo neaktualizovaný systém = hra spadne hneď pri spustení; pri pádoch sa môže spáliť zdroj, grafika alebo nafúknuť kondenzátory (fotky v img/fault)
 - Počítač (široká obrazovka s myšou): menšie a prehľadnejšie rozloženie celej hry, okná WinOS sa dajú zväčšovať ťahaním za roh (veľkosť si pamätajú), pravý klik na ploche, efekty pri prechode myšou; na telefóne sa nič nemení
 
+## Verzia 30 – počítač ako skutočný, siete, nákupy a verzia pre Windows
+### Môj vlastný PC
+- Zapínanie a vypínanie: pri štarte POST s tlačidlami **DEL = BIOS** a **F12 = výber disku** (na počítači aj klávesy), Reštartovať v Štarte
+- BIOS vlastného PC: XMP, pretaktovanie, krivka ventilátorov (Tichý / Štandard / Turbo), poradie diskov, reset na predvolené
+- Obnovovacie prostredie: Núdzový režim, Oprava pri spustení, Obnovenie systému (body obnovenia), Preinštalovanie z USB kľúča
+- Prach pribúda časom aj hraním, pasta vysychá (teploty rastú, výkon klesá), diely sa opotrebúvajú podľa záťaže
+- Neaktualizovaný WinOS = bezpečnostné diery a častejšie pády hier
+- Vírusy z crackov, reklám a podozrivých e-mailov: spomaľovač, reklamný vírus, skrytý ťažiar, špehovací softvér, ransomvér (zamknuté súbory, výkupné)
+- Nová aplikácia **Ochranca WinOS** (rýchla a úplná kontrola, odstránenie hrozieb, v núdzovom režime nájde všetko)
+- Náhodné poruchy pri hraní: mŕtvy disk so stratou dát, chyby RAM, poškodený systém, modrá obrazovka
+- Nová aplikácia **Údržba PC**: teploty, prach, pasta, opotrebenie, diagnostika, záloha na externý disk (aj automatická), prestavba PC, sporenie na diely
+### Siete a videá
+- VideoTub: Domov, Trendy, Shorts, Odbery, Analytika s grafom, 36 tvorcov, pozeranie, lajky, komentáre, odbery
+- Natáčanie: strih, hudba (nárok na obsah, strike, demonetizácia), export 720p – 4K podľa výkonu PC, 12 miniatúr z Gemini
+- Fotogram: feed iných ľudí, príbehy, hashtagy, filtre, fanúšikovia a hejteri (blokovanie), overený odznak
+- StreamBox a TikTak: iní tvorcovia, „práve vysielajú“, rebríčky; Kamoši: ľudia z okolia
+### Nakupovanie, weby a bežný život
+- **Porovnaj.sk**: 5 e-shopov s rôznymi cenami, košík, kuriér / výdajný box / osobný odber, sledovanie zásielky, meškanie, vrátenie do 14 dní, reklamácie, zľavové kódy, Black Friday, splátky
+- Bazár: ~100 inzerátov denne, chat s predajcom, sledované inzeráty a upozornenia na zlacnenie
+- Nové weby: PCfórum (rady = zákazky), HW Recenzie (grafy FPS), WikiDiely, TechNoviny (udalosti podľa roku menia ceny – kryptoboom 2021, čipová kríza, záplavy 2011)
+- Parník – Komunita: kamaráti online, hranie s ľuďmi a ping podľa internetu, recenzie hráčov
+- Spam a podvodné e-maily, upozornenia z banky, faktúry za elektrinu (podľa spotreby PC) a internet
+### Hra na počítači
+- Uloženie do cloudu (Supabase): Nastavenia hry → Uloženie do cloudu → kód hráča; ukladá sa samo každé ráno a každých 5 minút
+- Verzia pre Windows (Electron): GitHub Actions zostaví ZIP s .exe do Releases
+
 ## Súbory
 - `index.html` – stránka hry
 - `style.css` – vzhľad
 - `data.js` – databáza komponentov, náradia a hier
 - `game.js` – logika hry
+- `electron/main.js`, `package.json` – verzia pre Windows
+- `.github/workflows/windows.yml` – automatické zostavenie ZIP s .exe
 
 Hra sa ukladá automaticky v prehliadači.
