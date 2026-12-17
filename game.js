@@ -1,4 +1,4 @@
-// PC Building Simulator – hlavná logika (verzia 1 – 28)
+// PC Building Simulator – hlavná logika (verzia 1 – 30)
 {
 const $ = s => document.querySelector(s);
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -4172,6 +4172,240 @@ const V29A = {
 for (const k in V29A){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = V29A[k]; }
 if (TUT[1]) TUT[1].d = 'Ťukni dole na „Môj PC“, otvor Prehliadač a v ňom Poštu. Čaká tam správa od strýka a prvá zákazka.';
 ACH.push(['v29aff','StreamBox Affiliate',()=>!!(S.v29 && S.v29.st && S.v29.st.aff)],['v29vir','Virálne video na TikTaku',()=>!!(S.v29 && S.v29.tt && S.v29.tt.vids.some(v=>v.vir))]);
+
+
+// ===================== VERZIA 30 – časť A: môj vlastný PC ako skutočný =====================
+function v30(){ S.v30 = S.v30 || {}; const V = S.v30;
+  if (V.on == null) V.on = 1; V.safe = V.safe || 0; V.sav = V.sav || {amt:0, goal:0, nm:''}; V.log = V.log || []; V.bk = V.bk || null; V.kwh = V.kwh || 0;
+  return V; }
+const v30d = () => { const p = myPc(); return p && osDisk(p); };
+const thr30 = d => { if (!d) return []; d.thr = d.thr || []; return d.thr; };
+const THR30 = {slow:['Spomaľovač','Trojan.Slowdown.Gen','Počítač je pomalý, programy sa dlho otvárajú.'], ads:['Reklamný vírus','Adware.PopUpKing','Na ploche vyskakujú reklamy.'], miner:['Skrytý ťažiar','Miner.CoinHidden','Grafika beží naplno aj bez hry – rastie teplota a účet za elektrinu.'], ransom:['Vydierač (ransomware)','Ransom.FakeLock','Zašifroval súbory a pýta výkupné.'], spy:['Špehovací softvér','Spyware.KeyLogger','Sleduje, čo píšeš – môže ukradnúť peniaze z banky.']};
+function log30(t){ const V = v30(); V.log.unshift({d:S.day, t}); V.log = V.log.slice(0,40); }
+function infect30(src, force){ const pc = myPc(), d = pc && osDisk(pc); if (!d) return null; const T = thr30(d);
+  const k = force || pick(['slow','slow','ads','ads','miner','spy','ransom']); if (T.some(t=>t.t===k)) return null;
+  const t = {t:k, d:S.day, src, hid:k==='miner'||k==='spy' ? 1 : 0}; T.push(t); d.vir = (d.vir||0) + 2;
+  if (k==='ransom'){ d.lock = 1; if (d.rp && Math.random() < 0.5) d.rp = d.rp.filter(r=>r.d > S.day); }
+  log30('Infekcia: '+THR30[k][0]+' ('+src+')'); return t; }
+function sync30(){ const d = v30d(); if (!d) return; const T = thr30(d); if (!(d.vir > 0) && T.length && !U.task) d.thr = T.filter(t=>t.t==='ransom' && !v30().safe); }
+const has30 = k => { const d = v30d(); return !!(d && thr30(d).some(t=>t.t===k)); };
+const pq30 = pc => pc.pq == null ? (pc.paste ? 100 : 0) : pc.paste ? pc.pq : 0;
+
+// --- vplyv na výkon a teploty ---
+{ const _t = temps; temps = function(pc){ const T = _t(pc); if (!T || !pc || pc.own!=='me') return T; const q = pq30(pc), f = pc.fan||'std';
+  T.cpu += Math.round((100-q)*0.16) + (f==='quiet'?6:f==='turbo'?-5:0) + (has30('miner')?7:0); T.fan = Math.min(100, Math.max(15, T.fan + (f==='quiet'?-20:f==='turbo'?25:0))); return T; }; }
+{ const _c = cpuScore; cpuScore = function(pc){ let s = _c(pc); if (pc && pc.own==='me'){ const d = osDisk(pc);
+    if (d && thr30(d).some(t=>t.t==='slow') && !v30().safe) s *= 0.72; if (d && thr30(d).some(t=>t.t==='miner') && !v30().safe) s *= 0.85;
+    const T = temps(pc); if (T && T.cpu > 92) s *= 0.8; else if (T && T.cpu > 85) s *= 0.92; }
+  return Math.round(s); }; }
+
+// --- záťaž pri hraní: prach, pasta ---
+{ const _vt = v24Task; v24Task = function(o){ _vt(o); const t = o.title||'', pc = myPc(); if (!pc) return; const h = (o.min||0)/60;
+  if (/^Hráš|Živé vysielanie|Strih|Export|záťažový|3D Mark/.test(t)){ pc.dust = Math.min(100, Math.round(((pc.dust||0) + h*0.9*(pc.fan==='turbo'?1.3:1))*10)/10); if (pc.paste) pc.pq = Math.max(0, pq30(pc) - h*0.12); v30().kwh += h*need(pc)/1000; } }; }
+
+// --- POST, BIOS, výber disku a oprava pri štarte vlastného PC ---
+function post30H(pc){ const r = boot(pc);
+  return '<div class="mon"><div class="scr post post2 v30post">'+postH(r).replace(/<div class="pft">[\s\S]*?<\/div>/,'')+'<div class="v30keys"><button data-a="v30k" data-x="bios"><kbd>DEL</kbd> BIOS</button><button data-a="v30k" data-x="f12"><kbd>F12</kbd> Výber disku</button><button data-a="v30k" data-x="go"><kbd>Enter</kbd> Spustiť</button></div><p class="v30hint">Stlač DEL alebo F12, kým beží test pamäte…</p></div></div>'; }
+function off30H(){ const V = v30(), pc = myPc();
+  return '<div class="mon"><div class="scr v30off"><div><b>Počítač je vypnutý</b><p class="mute">'+esc(dd(pc.cpu).n)+' · '+ramGb(pc)+' GB RAM'+(pc.gpu?' · '+esc(dd(pc.gpu).n):'')+'</p><button class="v30pw" data-a="v30pw" aria-label="Zapnúť">⏻</button><span>Zapnúť počítač</span></div></div></div>'+mobile(); }
+const FAN30 = [['quiet','Tichý','Pomalé otáčky, vyššia teplota (+6 °C)'],['std','Štandard','Vyvážené'],['turbo','Turbo','Najnižšia teplota (−5 °C), hlučné, viac prachu']];
+function bios30H(pc){ const t = U.v30b || 'main', c = dd(pc.cpu), T = temps(pc), r0 = dd(pc.ram[0]);
+  const tabs = [['main','Hlavné'],['oc','Pretaktovanie'],['fan','Ventilátory'],['boot','Štart'],['exit','Ukončiť']];
+  let h = '<nav class="bnav">'+tabs.map(x=>'<button class="'+(t===x[0]?'on':'')+'" data-a="v30bt" data-x="'+x[0]+'">'+x[1]+'</button>').join('')+'</nav><div class="bb">';
+  if (t==='main') h += '<div class="bcards"><div><span>CPU</span><b>'+T.cpu+' °C</b>'+gauge(T.cpu)+'</div><div><span>Pamäť</span><b>'+ramGb(pc)+' GB</b><small>'+(pc.xmp?r0.mhz:'základná')+' MHz</small></div><div><span>Ventilátor</span><b>'+T.fan+' %</b>'+gauge(20+T.fan*0.9)+'</div></div><div class="bsec">'+brow('Procesor', esc(c.n))+brow('Doska', esc(dd(pc.mobo).n))+brow('Grafika', pc.gpu?esc(dd(pc.gpu).n):'integrovaná')+brow('Disky', pc.disk.map(d=>d.b?'chyba':esc(dd(d).n)).join(', '))+brow('Pasta na CPU', Math.round(pq30(pc))+' %', pq30(pc)<40?'bad':'')+brow('Prach', Math.round(pc.dust||0)+' %', pc.dust>=60?'bad':'')+'</div>';
+  if (t==='oc') h += '<div class="bsec">'+brow('XMP profil RAM', pc.xmp?'ZAPNUTÝ ('+r0.mhz+' MHz)':'vypnutý', pc.xmp?'okc':'')+'<div class="bopts"><button class="on" data-a="v30bx" data-x="xmp">'+(pc.xmp?'Vypnúť XMP':'Zapnúť XMP')+'</button></div></div><div class="bsec">'+(unlocked(c) ? brow('Frekvencia', (c.ghz*(1+(pc.oc||0)*0.06)).toFixed(2)+' GHz')+'<div class="bopts">'+[0,1,2,3].map(x=>'<button class="'+((pc.oc||0)===x?'on':'')+'" data-a="v30bx" data-x="oc'+x+'">'+(x?'+'+x*6+' %':'Bez OC')+'</button>').join('')+'</div>'+brow('Teplota pri záťaži', T.cpu+' °C'+(T.cpu>90?' – nestabilné!':''), T.cpu>90?'bad':'') : '<p class="bnote">'+esc(c.n)+' je zamknutý – pretaktovať sa nedá.</p>')+'</div>';
+  if (t==='fan') h += '<div class="bsec"><p class="bnote">Krivka ventilátorov – ako rýchlo sa točia pri teplote.</p>'+FAN30.map(f=>'<button class="v30fan'+((pc.fan||'std')===f[0]?' on':'')+'" data-a="v30bx" data-x="fan'+f[0]+'"><b>'+f[1]+'</b><span>'+f[2]+'</span>'+fanSvg30(f[0])+'</button>').join('')+brow('Teraz', T.cpu+' °C · '+T.fan+' %')+'</div>';
+  if (t==='boot') h += '<div class="bsec"><p class="bnote">Poradie spúšťania – prvý disk so systémom sa spustí.</p>'+pc.disk.map((d,i)=>'<div class="bboot'+(osDisk(pc)===d?' on':'')+'"><span>'+(osDisk(pc)===d?'▶':(i+1)+'.')+'</span><div>'+(d.b?'chyba disku':esc(dd(d).n)+'<small>'+(d.os||'prázdny')+'</small>')+'</div>'+(d.os&&!d.b&&osDisk(pc)!==d?'<button data-a="v30bx" data-x="bu'+d.u+'">Prvý</button>':'')+'</div>').join('')+brow('USB kľúč WinOS', S.tools.usb?'pripojený':'nie je')+'</div>';
+  if (t==='exit') h += '<div class="bsec"><div class="bopts v30col"><button class="on" data-a="v30bx" data-x="save">Uložiť zmeny a reštartovať</button><button data-a="v30bx" data-x="reset">Načítať predvolené nastavenia (reset)</button><button data-a="v30bx" data-x="quit">Odísť bez uloženia</button></div></div>';
+  return '<div class="mon"><div class="scr"><div class="bios bios2" style="position:absolute;inset:0"><div class="bhd"><b>MegaBIOS</b><span>UEFI · tvoj počítač</span><em>'+dstr()+' · '+tstr()+'</em></div>'+h+'</div><div class="bft">F10: Uložiť · Esc: Ukončiť</div></div></div></div>'; }
+const fanSvg30 = k => { const p = {quiet:'M2 28 L14 26 L24 18 L30 6', std:'M2 26 L12 22 L22 12 L30 4', turbo:'M2 20 L10 12 L20 6 L30 3'}[k]; return '<svg viewBox="0 0 32 30" class="v30fs"><path d="M2 2v26h28" fill="none" stroke="#fff3"/><path d="'+p+'" fill="none" stroke="currentColor" stroke-width="2"/></svg>'; };
+function f12H(pc){ return '<div class="mon"><div class="scr v30f12"><div class="v30box"><b>Vyber zariadenie na spustenie</b>'+pc.disk.filter(d=>!d.b).map(d=>'<button data-a="v30f12" data-x="'+d.u+'">💽 '+esc(dd(d).n)+' <small>'+(d.os||'bez systému')+'</small></button>').join('')+(S.tools.usb?'<button data-a="v30f12" data-x="usb">🔌 USB: Inštalácia '+osName()+'</button>':'<p class="mute">USB kľúč s WinOS nemáš (E-shop → Náradie).</p>')+'<button data-a="v30f12" data-x="re">🛠 Obnovovacie prostredie WinOS</button><button data-a="v30f12" data-x="bios">⚙ Vstúpiť do BIOSu</button></div></div></div>'; }
+function re30H(pc){ const d = osDisk(pc), rp = d && (d.rp||[]).slice(-1)[0];
+  const t = (a, i, n, s) => '<button class="v30ret" data-a="v30re" data-x="'+a+'"><i>'+i+'</i><b>'+n+'</b><span>'+s+'</span></button>';
+  return '<div class="mon"><div class="scr v30re"><div class="v30reb"><h3>'+(d && d.brk ? 'Automatická oprava nemohla opraviť počítač' : 'Možnosti spustenia')+'</h3><p>'+(d && d.brk ? 'Systém sa nespustil správne. Vyber, čo skúsiš.' : 'Vyber možnosť')+'</p><div class="v30reg">'
+    + t('go','▶','Pokračovať','Spustiť WinOS normálne') + t('safe','🛡','Núdzový režim','Len základné ovládače – vírusy sa nespustia') + t('fix','🔧','Oprava pri spustení','Skúsi opraviť zavádzanie systému (30 min)')
+    + t('rest','⟲','Obnovenie systému', rp ? 'Vráti systém k bodu z '+dstr(rp.d) : 'Žiadny bod obnovenia') + t('usb','💿','Preinštalovať z USB', S.tools.usb ? 'Vymaže disk, nainštaluje čistý systém' : 'Chýba USB kľúč') + t('off','⏻','Vypnúť počítač','') + '</div></div></div></div>'; }
+function ransom30H(){ const p = Math.round(250 + Math.min(900, S.money*0.08));
+  return '<div class="v30rans"><b>🔒 Tvoje súbory sú zašifrované!</b><p>Fotky, dokumenty a uložené hry sú zamknuté. Zaplať <b>'+eur(p)+'</b> v BitMinci do 72 hodín, inak budú zmazané.</p><div class="row"><button class="bad" data-a="v30pay" data-x="'+p+'">Zaplatiť výkupné</button><button data-a="v30rb">Reštartovať (F12 → oprava)</button></div><small>Rada: nikdy neplať – útočník kľúč často nepošle. Pomôže Núdzový režim + antivírus, Obnovenie systému alebo záloha.</small></div>'; }
+function ads30H(){ if (U.v30adT != null && S.min < U.v30adT) return ''; const A = [['🎰 VYHRAL SI iPhone!','Klikni a vyzdvihni si cenu'],['⚠ Tvoj PC je zavírený!','Stiahni Čistič PC Pro'],['💊 Schudni 10 kg za týždeň','Zázračné tabletky'],['🎁 Darček pre teba','Vyplň dotazník']], a = A[(S.day+Math.floor(S.min/60))%A.length];
+  return '<div class="v30ad"><button data-a="v30adx" aria-label="Zavrieť">×</button><b>'+a[0]+'</b><span>'+a[1]+'</span><button class="p" data-a="v30adc">Kliknúť</button></div>'; }
+{ const _vs = vScreen; vScreen = function(pc, mine){ if (!mine || !pc || pc.onBench) return _vs(pc, mine); const V = v30(), r = boot(pc);
+  if (r.st!=='desk') return _vs(pc, mine);
+  const st = U.v30p;
+  if (st==='bios') return bios30H(pc); if (st==='f12') return f12H(pc); if (st==='re') return re30H(pc); if (st==='post') return post30H(pc);
+  if (st==='logo') return '<div class="mon"><div class="scr oslogo"><div class="logo"><i></i><i></i><i></i><i></i></div><b>'+esc(osDisk(pc).os)+(V.safe?' – núdzový režim':'')+'</b><div class="dots">'+'<i></i>'.repeat(5)+'</div><p>Spúšťa sa systém…</p></div></div>';
+  if (!V.on) return off30H();
+  const d = osDisk(pc); if (d && d.brk){ U.v30p = 're'; return re30H(pc); }
+  let h = _vs(pc, mine);
+  if (V.safe) h = h.replace('class="scr desk', 'class="scr desk v30safe').replace(/style="background-image:url\([^)]*\)/, 'style="background:#000').replace('<div class="task"', '<div class="v30sm"><span>Núdzový režim</span><span>Núdzový režim</span></div><div class="task"');
+  else if (d && has30('ransom')) h = h.replace('<div class="task"', ransom30H()+'<div class="task"');
+  else if (d && has30('ads')) h = h.replace('<div class="task"', ads30H()+'<div class="task"');
+  return h; }; }
+function boot30(){ const V = v30(), pc = myPc(); U.v30p = 'post'; render(); try { bootSound(boot(pc)); } catch(e){}
+  clearTimeout(U.v30t); U.v30t = setTimeout(()=>{ if (U.v30p==='post') go30(); }, 3600); }
+function go30(safe){ const V = v30(), pc = myPc(), d = osDisk(pc); clearTimeout(U.v30t);
+  if (!d){ U.v30p = null; V.on = 1; return render(); }
+  if (d.brk){ U.v30p = 're'; return render(); }
+  V.safe = safe ? 1 : 0; U.v30p = 'logo'; render();
+  U.v30t = setTimeout(()=>{ U.v30p = null; V.on = 1; render(); toast(safe ? 'Núdzový režim – vírusy sa nespustili.' : 'Štart systému trval '+bootSec(pc)+' s'); }, 1400 + 1800/Math.sqrt(dd(d).spd)); }
+if (typeof document!=='undefined') document.addEventListener('keydown', e => { if (U.v!=='moj') return; const k = e.key;
+  if (U.v30p==='post'){ if (k==='Delete'){ e.preventDefault(); A.v30k('bios'); } else if (k==='F12'){ e.preventDefault(); A.v30k('f12'); } else if (k==='Enter'){ A.v30k('go'); } }
+  else if (U.v30p==='bios' && k==='Escape') A.v30bx('quit'); else if (U.v30p==='bios' && k==='F10'){ e.preventDefault(); A.v30bx('save'); } });
+
+// --- aplikácia Údržba PC ---
+const bar30 = (v, bad) => '<i class="v30bar"><i style="width:'+Math.max(2,Math.min(100,v))+'%;background:'+(bad?'var(--bad,#ff5466)':v<60?'#ffb347':'#3ccf8e')+'"></i></i>';
+function care30H(){ const pc = myPc(), V = v30(), d = osDisk(pc), T = temps(pc), q = pq30(pc), ub = d ? updBehind(pc, d) : 0, t = U.v30c || 'stav';
+  let h = '<div class="v29app v30care"><nav class="v30tabs">'+[['stav','Stav'],['diag','Diagnostika'],['zal','Záloha'],['prest','Prestavba'],['spor','Sporenie']].map(x=>'<button class="'+(t===x[0]?'on':'')+'" data-a="v30c" data-x="'+x[0]+'">'+x[1]+'</button>').join('')+'</nav>';
+  if (t==='stav'){ const dust = Math.round(pc.dust||0);
+    h += '<div class="v29card"><h4>Teploty</h4><div class="v29kpi"><div><b>'+T.cpu+' °C</b><span>Procesor</span></div><div><b>'+(gpuT(pc)||'–')+(gpuT(pc)?' °C':'')+'</b><span>Grafika</span></div><div><b>'+T.fan+' %</b><span>Ventilátory</span></div></div>'+(T.cpu>85?'<p class="neg">Procesor sa prehrieva – výkon klesá. Vyčisti prach alebo vymeň pastu.</p>':'')+'</div>'
+      + '<div class="v29card"><h4>Prach v skrinke · '+dust+' %</h4>'+bar30(100-dust, dust>=60)+'<p class="mute">Prach pribúda každý deň a pri hraní rýchlejšie. Nad 60 % rastú teploty a klesá výkon.</p><button data-a="v30clean"'+(dust<3?' disabled':'')+'>Vyčistiť stlačeným vzduchom (20 min)'+(S.tools.vzduch?'':' · treba kúpiť vzduch')+'</button></div>'
+      + '<div class="v29card"><h4>Teplovodivá pasta · '+Math.round(q)+' %</h4>'+bar30(q, q<40)+'<p class="mute">Pasta časom vysychá (asi rok), pri hraní rýchlejšie. Suchá pasta = +15 °C.</p><button data-a="v30paste">Vymeniť pastu (25 min)'+(S.tools.pasta?'':' · treba kúpiť pastu')+'</button></div>'
+      + '<div class="v29card"><h4>WinOS Update</h4>'+(ub>=1?'<p class="'+(ub>=3?'neg':'')+'">Systém je bez aktualizácií <b>'+ub+' mes.</b> – '+(ub>=3?Math.min(9,ub*2)+' bezpečnostných dier, hry padajú častejšie.':'aktualizuj čoskoro.')+'</p>':'<p>Systém je aktuálny ✓</p>')+'<button data-a="v30upd">Otvoriť WinOS Update</button></div>'
+      + '<div class="v29card"><h4>Zabezpečenie</h4>'+(d && thr30(d).filter(x=>!x.hid).length ? '<p class="neg">Zistené problémy: '+thr30(d).filter(x=>!x.hid).map(x=>THR30[x.t][2]).join(' ')+'</p>' : '<p class="mute">Žiadne viditeľné príznaky vírusov.</p>')+'<button data-a="app" data-x="v30sec">Otvoriť Ochranca WinOS</button></div>';
+    h += '<div class="v29card"><h4>Opotrebenie dielov</h4>'+wParts(pc).map(([k,p])=>'<div class="v30wr"><span>'+WKN[k]+' · '+esc(dd(p).n)+'</span>'+(p.b?'<b class="neg">POKAZENÝ</b>':bar30(hpOf(p), hpOf(p)<25)+'<em>'+Math.round(hpOf(p))+' %</em>')+'</div>').join('')+'</div>'; }
+  if (t==='diag'){ const D = U.v30dg;
+    h += '<div class="v29card"><h4>Diagnostika hardvéru</h4><p class="mute">Otestuje procesor, RAM, disk, zdroj a grafiku. Odhalí chybný alebo dosluhujúci diel.</p><button class="p" data-a="v30diag">Spustiť diagnostiku (20 min)</button></div>';
+    if (D) h += '<div class="v29card"><h4>Výsledok '+dstr(D.d)+'</h4>'+D.r.map(x=>'<div class="v30wr"><span>'+esc(x[0])+'</span><b class="'+(x[2]?'neg':'')+'">'+esc(x[1])+'</b></div>').join('')+'</div>';
+    h += '<div class="v29card"><h4>Posledné udalosti</h4>'+(V.log.length?V.log.slice(0,10).map(l=>'<p class="mute">'+dshort(l.d)+' – '+esc(l.t)+'</p>').join(''):'<p class="mute">Zatiaľ nič.</p>')+'</div>'; }
+  if (t==='zal'){ const ok = S.tools.extdisk;
+    h += '<div class="v29card"><h4>Záloha na externý disk</h4>'+(ok?'<p>Externý disk: <b>'+(S.tools.extdisk>1?'2 TB':'1 TB')+'</b>. Posledná záloha: <b>'+(V.bk?dstr(V.bk.d):'nikdy')+'</b>.</p><button class="p" data-a="v30bk">Zálohovať teraz ('+bkMin30()+' min)</button><label class="v30chk"><input type="checkbox" data-v30auto '+(V.bkAuto?'checked':'')+'> Automaticky každú nedeľu v noci</label>':'<p class="mute">Nemáš externý disk. Bez zálohy prídeš pri mŕtvom disku alebo ransomvéri o hry, programy a súbory.</p><button data-a="v30buyext" data-x="1">Kúpiť externý disk 1 TB (55 €)</button><button data-a="v30buyext" data-x="2">Kúpiť externý disk 2 TB (85 €)</button>')+'</div>';
+    if (V.bk && d) h += '<div class="v29card"><h4>Obnoviť zo zálohy</h4><p class="mute">Vráti hry ('+Object.keys(V.bk.games||{}).length+'), programy ('+Object.keys(V.bk.apps||{}).length+') a súbory na systémový disk.</p><button data-a="v30rbk">Obnoviť ('+bkMin30()+' min)</button></div>';
+    h += '<div class="v29card"><h4>Body obnovenia systému</h4>'+(d&&(d.rp||[]).length?(d.rp||[]).slice().reverse().map(r=>'<p class="mute">⟲ '+dstr(r.d)+'</p>').join(''):'<p class="mute">Žiadne. Vytvárajú sa automaticky raz týždenne.</p>')+'<button data-a="v30rp">Vytvoriť bod obnovenia teraz</button></div>'; }
+  if (t==='prest'){ const inv = S.inv.filter(p=>!p.ad).slice(-30).reverse();
+    h += '<div class="v29card"><h4>Prestavba tvojho PC</h4><p class="mute">Daj PC na pracovný stôl v dielni – rozoberieš ho a vymeníš ktorýkoľvek diel (doska, procesor, RAM, grafika, zdroj, disk, chladič, skrinka). Starý diel ide do skladu.</p><button class="p" data-a="mybench">Rozobrať PC na stole</button> <button data-a="app" data-x="hw">Odporúčané upgrady</button></div>'
+      + '<div class="v29card"><h4>Diely v sklade ('+S.inv.length+')</h4>'+(inv.length?inv.slice(0,12).map(p=>'<div class="v30wr"><span>'+esc(dd(p).n)+(p.b?' (pokazený)':'')+'</span><em>'+eur(price(dd(p))*0.55)+'</em></div>').join('')+'<p class="mute">Staré diely predáš na Bazári – v miestnosti Sklad ťukni na diel → Na Bazár.</p><button data-a="tab" data-x="sklad">Otvoriť Sklad</button>':'<p class="mute">Sklad je prázdny.</p>')+'</div>'; }
+  if (t==='spor'){ const s = V.sav;
+    h += '<div class="v29card"><h4>🐷 Sporenie na lepšie diely</h4><div class="v29kpi"><div><b>'+eur(s.amt)+'</b><span>Nasporené</span></div><div><b>'+(s.goal?eur(s.goal):'–')+'</b><span>Cieľ'+(s.nm?' · '+esc(s.nm):'')+'</span></div></div>'+(s.goal?bar30(s.amt/s.goal*100):'')
+      + '<div class="row">'+[20,50,100,500].map(x=>'<button data-a="v30sv" data-x="'+x+'">+'+x+' €</button>').join('')+'<button data-a="v30sv" data-x="-1">Vybrať všetko</button></div>'
+      + '<h4>Na čo šetríš?</h4><div class="v30goals">'+goals30().map((g,i)=>'<button class="'+(s.nm===g.n?'on':'')+'" data-a="v30goal" data-x="'+i+'"><b>'+esc(g.n)+'</b><span>'+eur(buyPrice(g))+' · '+KN[g.k]+'</span></button>').join('')+'</div></div>'; }
+  return h + '</div>'; }
+function goals30(){ const pc = myPc(), out = [], shop = k => DB[k].filter(inShop).sort((a,b)=>price(a)-price(b)), mb = pc.mobo && dd(pc.mobo);
+  const g = shop('gpu').find(x=>x.sc > (pc.gpu ? dd(pc.gpu).sc : 0)*1.3); if (g) out.push(g);
+  const c = mb && shop('cpu').find(x=>x.sock===mb.sock && x.sc > (pc.cpu ? dd(pc.cpu).sc : 0)*1.2); if (c) out.push(c);
+  const r = mb && shop('ram').find(x=>x.type===mb.ram && x.gb > ramGb(pc)); if (r) out.push(r);
+  const d = shop('disk').find(x=>x.type!=='HDD' && x.gb >= 500); if (d) out.push(d);
+  return out; }
+const bkMin30 = () => { const d = v30d(); return Math.max(10, Math.round((d ? usedGb(d) : 50)/ (S.tools.extdisk>1?3:2))); };
+function rpAdd30(d){ d.rp = (d.rp||[]).concat([{d:S.day}]).slice(-5); }
+
+// --- aplikácia Ochranca WinOS ---
+function sec30H(){ const pc = myPc(), d = osDisk(pc), V = v30(), T = thr30(d), sc = U.v30sc;
+  let h = '<div class="v29app v30sec"><div class="v30shd'+(T.length?' bad':'')+'"><i>🛡</i><div><b>'+(sc && sc.f.length ? 'Nájdené hrozby: '+sc.f.length : T.some(t=>!t.hid) ? 'Počítač môže byť ohrozený' : 'Ochrana pred vírusmi')+'</b><span>'+(V.safe?'Núdzový režim – kontrola nájde všetko':'Posledná kontrola: '+(sc?dshort(sc.d):'nikdy'))+'</span></div></div>';
+  h += '<div class="row"><button data-a="v30scan" data-x="q">Rýchla kontrola (5 min)</button><button class="p" data-a="v30scan" data-x="f">Úplná kontrola ('+(15+Math.round(20/dd(d).spd))+' min)</button></div>';
+  if (sc && sc.f.length) h += '<div class="v29card"><h4>Hrozby</h4>'+sc.f.map(t=>'<div class="v30thr"><b>'+THR30[t.t][1]+'</b><span>'+THR30[t.t][0]+' · zdroj: '+esc(t.src)+'</span></div>').join('')+'<button class="p" data-a="v30rm">Odstrániť všetky hrozby</button></div>';
+  else if (sc) h += '<p class="mute">'+(T.some(t=>t.hid)?'Kontrola nič nenašla. Ak je PC stále pomalý alebo grafika beží naplno, skús úplnú kontrolu v Núdzovom režime.':'Žiadne hrozby nenájdené ✓')+'</p>';
+  if (d && d.lock) h += '<div class="v29card warn"><h4>🔒 Súbory sú zašifrované</h4><p class="mute">Odstránenie vírusu súbory neodomkne. Pomôže Obnovenie systému (F12 → Obnovovacie prostredie) alebo obnova zo zálohy.</p></div>';
+  h += '<div class="v29card"><h4>Ako sa chrániť</h4><p class="mute">• Nesťahuj cracky a hry z warezu · • Neklikaj na reklamy „vyhral si“ · • Aktualizuj WinOS – každý mesiac bez záplat zvyšuje riziko · • Zálohuj na externý disk</p></div>';
+  return h + '</div>'; }
+
+// --- registrácia aplikácií ---
+DA.push(['v30care','Údržba PC','#0f9d58'],['v30sec','Ochranca','#1565c0']);
+Object.assign(TITLE, {v30care:'Údržba a zdravie PC', v30sec:'Ochranca WinOS – antivírus'});
+Object.assign(ICO, {v30care:'<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>', v30sec:'<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'});
+START29[0][1].push('v30care'); START29[2][1].unshift('v30care','v30sec');
+TOOLS.push(['extdisk','Externý disk 1 TB',55,'Záloha hier, programov a súborov tvojho PC.',0]); TL.extdisk = {id:'extdisk', n:'Externý disk 1 TB', pr:55, d:'Záloha tvojho PC.', uses:0};
+{ const _a = appH0; appH0 = function(app, pc, mine){ if (app==='v30care') return mine ? care30H() : '<p class="mute">Údržbu robíš na stole v dielni.</p>'; if (app==='v30sec') return mine ? sec30H() : _a('av', pc, mine); return _a(app, pc, mine); }; }
+{ const _dk = deskH; deskH = function(pc, mine){ let h = _dk(pc, mine); if (mine) h = h.replace('<button class="pwr" data-a="shutdown">⏻ Vypnúť</button>', '<span class="v30pwr"><button class="pwr" data-a="v30rst">⟳ Reštartovať</button><button class="pwr" data-a="shutdown">⏻ Vypnúť</button></span>'); return h; }; }
+if (typeof document!=='undefined') document.addEventListener('change', e => { const t = e.target; if (t && t.matches && t.matches('input[data-v30auto]')){ v30().bkAuto = t.checked ? 1 : 0; } });
+
+// --- poruchy pri hraní ---
+const BSOD30 = {ram:'MEMORY_MANAGEMENT', disk:'CRITICAL_PROCESS_DIED', os:'INACCESSIBLE_BOOT_DEVICE'};
+function dieDisk30(pc, d){ d.b = 1; const lost = Object.keys(d.games||{}).length; if (d.os){ d.os = null; d.games = {}; d.apps = {}; delete d.fs; d.thr = []; d.vir = 0; d.lock = 0; }
+  log30('Disk '+dd(d).n+' prestal fungovať'+(lost?' – stratil si '+lost+' hier':'')); return lost; }
+{ const _af = v6after; v6after = function(g, sim, mode){ const pc = myPc(); U.v30f = null;
+  if (pc && sim && !sim.launch){ const h = (sim.real||60)/60, d = osDisk(pc), ram = pc.ram.find(r=>!r.b);
+    if (sim.kind && d && hpOf(d) < 35 && Math.random() < 0.3){ const n = dieDisk30(pc, d); U.v30f = {k:'disk', n}; }
+    else if (sim.kind==='bsod' && ram && hpOf(ram) < 50 && Math.random() < 0.35){ ram.b = 1; U.v30f = {k:'ram'}; log30('RAM '+dd(ram).n+' má chyby'); }
+    else if (sim.kind==='bsod' && d && Math.random() < 0.12){ d.brk = 1; U.v30f = {k:'os'}; log30('Systém sa poškodil po modrej obrazovke'); }
+    else if (!sim.kind && ram && Math.random() < 0.006*h*(hpOf(ram)<40?4:1)){ U.v30f = {k:'ramerr'}; }
+    if (has30('miner') && pc.gpu && !pc.gpu.b) pc.gpu.hp = Math.max(1, hpOf(pc.gpu) - h*0.3); }
+  _af(g, sim, mode); }; }
+{ const _cs = v6crashSheet; v6crashSheet = function(){ const f = U.v30f; if (!f) return _cs(); U.v30f = null; const o = U.v6res;
+  if (f.k==='disk') return sheet('<div class="v6bsod"><b>:(</b><p>Systémový disk prestal odpovedať. Ozvalo sa cvakanie a počítač zamrzol.</p><div class="v6bq"><small>Kód zastavenia: '+BSOD30.disk+'</small></div></div><p>'+(f.n?'Prišiel si o '+f.n+' nainštalovaných hier, programy a súbory.':'Na disku boli tvoje dáta.')+' '+(v30().bk?'Máš zálohu z '+dstr(v30().bk.d)+' – po výmene disku a reinštalácii ju obnovíš v Údržbe PC.':'Zálohu nemáš – dáta sú preč.')+'</p><p class="mute">Vymeň disk na stole v dielni a nainštaluj WinOS z USB.</p><button data-a="v6res">Pokračovať</button>');
+  if (f.k==='ram') return sheet('<div class="v6bsod"><b>:(</b><p>Tvoj počítač narazil na problém a musí sa reštartovať.</p><div class="v6bq"><small>Kód zastavenia: '+BSOD30.ram+'</small></div></div><p>Pamäť RAM hlási chyby – jeden modul je pokazený. Spusti Diagnostiku v Údržbe PC a vymeň ho.</p><button data-a="v6res">Pokračovať</button>');
+  if (f.k==='os') return sheet('<div class="v6bsod"><b>:(</b><p>Po reštarte sa systém nevie spustiť.</p><div class="v6bq"><small>Kód zastavenia: '+BSOD30.os+'</small></div></div><p>Pri ďalšom zapnutí sa objaví Automatická oprava – skús Opravu pri spustení alebo Obnovenie systému.</p><button data-a="v6res">Pokračovať</button>');
+  _cs(); }; }
+{ const _rs = v6resSheet; v6resSheet = function(){ const f = U.v30f; if (f && f.k==='ramerr'){ U.v30f = null; toast('Hra na chvíľu zamrzla – RAM hlásila opraviteľnú chybu.'); log30('Opraviteľná chyba pamäte počas hry'); } return _rs(); }; }
+
+// --- noc ---
+function v30NightA(L){ const V = v30(), pc = myPc(); if (!pc) return; const d = osDisk(pc);
+  if (pc.paste) pc.pq = Math.max(0, pq30(pc) - 0.27); if (pc.fan==='turbo') pc.dust = Math.min(100, (pc.dust||0) + 0.08);
+  if (pc.paste && pq30(pc) <= 0){ pc.paste = 0; L.push('Pasta na procesore úplne vyschla – vymeň ju v Údržbe PC.'); }
+  if (!d) return; const ub = updBehind(pc, d);
+  if (ub >= 3 && Math.random() < 0.006*ub){ const t = infect30('bezpečnostná diera (neaktualizovaný systém)'); if (t) L.push('Tvoj PC niečo chytil cez neopravenú dieru v systéme. Skontroluj ho v Ochrancovi.'); }
+  const T = thr30(d);
+  if (T.some(t=>t.t==='miner')){ const e = Math.round(need(pc)*8/1000*0.18*100)/100; S.money -= e; V.kwh += need(pc)*8/1000; if (pc.gpu && !pc.gpu.b) pc.gpu.hp = Math.max(1, hpOf(pc.gpu) - 0.4); }
+  if (T.some(t=>t.t==='spy') && Math.random() < 0.08){ const x = R(40, 180); S.money -= x; L.push('Banka: neznáma platba −'+eur(x)+' z tvojho účtu!'); mail('Banka24','Podozrivá transakcia','Dobrý deň,\n\nz vášho účtu odišla platba '+eur(x)+' na neznámy účet. Ak ste ju neurobili vy, váš počítač môže mať špehovací softvér (keylogger). Skontrolujte ho antivírusom a zmeňte si heslá.\n\nBanka24'); }
+  if (d.vir > 0 && !T.length && Math.random() < 0.3) infect30('starý vírus');
+  if (date().getDay()===0 && !T.some(t=>t.t==='ransom')) rpAdd30(d);
+  if (V.bkAuto && S.tools.extdisk && date().getDay()===1) bk30do();
+  if (hpOf(d) < 20 && Math.random() < 0.04){ const n = dieDisk30(pc, d); L.push('Tvoj systémový disk v noci odišiel!'+(n?' Stratil si '+n+' hier.':'')); }
+  sync30(); }
+function bk30do(){ const d = v30d(); if (!d) return; v30().bk = {d:S.day, games:jclone(d.games||{}), apps:jclone(d.apps||{}), fs:jclone(d.fs||null), drv:d.drv}; }
+{ const _n = v7Night; v7Night = function(L){ _n(L); v30NightA(L); }; }
+
+// --- akcie časti A ---
+const V30A = {
+  v30pw(){ boot30(); },
+  v30k(x){ clearTimeout(U.v30t); if (x==='bios'){ U.v30p = 'bios'; U.v30b = 'main'; U.v30bk = jclone({xmp:myPc().xmp, oc:myPc().oc, fan:myPc().fan, bootU:myPc().bootU}); } else if (x==='f12') U.v30p = 'f12'; else return go30(); render(); },
+  v30bt(x){ U.v30b = x; render(); },
+  v30bx(x){ const pc = myPc();
+    if (x==='xmp') pc.xmp = !pc.xmp; else if (/^oc\d$/.test(x)) pc.oc = +x[2]; else if (/^fan/.test(x)) pc.fan = x.slice(3); else if (/^bu/.test(x)) pc.bootU = +x.slice(2);
+    else if (x==='reset'){ pc.xmp = 0; pc.oc = 0; pc.fan = 'std'; pc.bootU = null; toast('Načítané predvolené nastavenia BIOSu.'); }
+    else if (x==='quit'){ Object.assign(pc, U.v30bk||{}); return boot30(); }
+    else if (x==='save'){ toast('Nastavenia uložené.'); return boot30(); }
+    render(); },
+  v30f12(x){ if (x==='bios') return A.v30k('bios'); if (x==='re'){ U.v30p = 're'; return render(); }
+    if (x==='usb'){ U.v30p = null; v30().on = 1; return A.v30re('usb'); }
+    const pc = myPc(), d = pc.disk.find(z=>z.u==x); if (!d || !d.os){ toast('Na tomto disku nie je systém – „No bootable device“.'); return; } pc.bootU = d.u; go30(); },
+  v30re(x){ const pc = myPc(), d = osDisk(pc), V = v30();
+    if (x==='off'){ V.on = 0; U.v30p = null; return render(); }
+    if (x==='go'){ if (d && d.brk) return toast('Systém sa stále nespustí – skús opravu.'); return go30(); }
+    if (x==='safe'){ if (d && d.brk) return toast('Systém je poškodený – Núdzový režim sa nespustí.'); return go30(1); }
+    if (x==='fix'){ if (!d) return; U.v30p = null; return runTask({title:'Oprava pri spustení', min:30, line:p=>p<0.5?'Diagnostika počítača…':'Pokus o opravu zavádzača…', done:()=>{ const ok = !d.brk || Math.random() < 0.55; if (ok){ d.brk = 0; sheet('<h3>Oprava pri spustení</h3><p>Zavádzanie systému sa podarilo opraviť ✓</p><button class="p" data-a="v30okgo">Spustiť WinOS</button>'); } else { U.v30p = 're'; sheet('<h3>Oprava pri spustení</h3><p>Oprava nemohla opraviť počítač. Skús Obnovenie systému alebo preinštaluj systém z USB.</p><button data-a="close">OK</button>'); } } }); }
+    if (x==='rest'){ const rp = d && (d.rp||[]).slice(-1)[0]; if (!rp) return toast('Žiadny bod obnovenia – vytváraj ich v Údržbe PC.'); U.v30p = null;
+      return runTask({title:'Obnovenie systému', min:40, line:p=>'Obnovujú sa systémové súbory k '+dstr(rp.d)+'… '+Math.floor(p*100)+' %', done:()=>{ d.brk = 0; const T = thr30(d), b = T.length; d.thr = T.filter(t=>t.d <= rp.d); if (d.thr.every(t=>t.t!=='ransom')) d.lock = 0; d.vir = d.thr.length*2; log30('Obnovenie systému k '+dstr(rp.d)); sheet('<h3>Obnovenie systému dokončené</h3><p>Systém je vrátený k '+dstr(rp.d)+'.'+(b>d.thr.length?' Odstránilo to aj '+(b-d.thr.length)+' vírusov.':'')+'</p><button class="p" data-a="v30okgo">Spustiť WinOS</button>'); } }); }
+    if (x==='usb'){ if (!S.tools.usb) return toast('Potrebuješ Inštalačný USB kľúč WinOS (E-shop → Náradie).'); const t = d || pc.disk.find(z=>!z.b); if (!t) return toast('Nemáš funkčný disk.'); U.v30p = null;
+      return sheet('<h3>Preinštalovať WinOS?</h3><p>Disk <b>'+esc(dd(t).n)+'</b> sa celý vymaže – hry, programy, súbory aj vírusy. '+(v30().bk?'Potom môžeš obnoviť zálohu z '+dstr(v30().bk.d)+'.':'Zálohu nemáš.')+'</p><div class="row"><button class="bad" data-a="v30reinst" data-x="'+t.u+'">Vymazať a nainštalovať</button><button data-a="v30recls">Zrušiť</button></div>'); } },
+  v30recls(){ closeSheet(); U.v30p = 're'; render(); },
+  v30reinst(u){ closeSheet(); const pc = myPc(), d = pc.disk.find(z=>z.u==u); if (!d) return; const m = Math.round(30 + 70/Math.sqrt(dd(d).spd));
+    runTask({title:'Inštalácia '+osName()+' z USB', min:m, line:p=>INST[Math.min(4, Math.floor(p*5))]+' · '+Math.floor(p*100)+' %', done:()=>{ d.os = osName(); d.vir = 0; d.thr = []; d.lock = 0; d.brk = 0; d.games = {}; d.apps = {}; d.drv = null; delete d.fs; d.rp = []; pc.bootU = d.u; v30().on = 1; v30().safe = 0; U.v30p = null; Object.keys(S.dl).forEach(k=>delete S.dl[k]); log30('Čistá inštalácia '+d.os); sheet('<h3>'+d.os+' je nainštalovaný</h3><p>Čistý systém bez vírusov. Nezabudni na ovládač grafiky a aktualizácie.'+(v30().bk?' Zálohu obnovíš v Údržbe PC → Záloha.':'')+'</p><button class="p" data-a="close">OK</button>'); render(); } }); },
+  v30okgo(){ closeSheet(); go30(); },
+  v30rst(){ U.start = 0; wins().length = 0; U.app = null; v30().safe = 0; boot30(); },
+  v30rb(){ wins().length = 0; v30().on = 0; U.v30p = 'f12'; render(); },
+  v30pay(p){ p = +p; if (S.money < p) return toast('Nemáš dosť peňazí.'); S.money -= p; const d = v30d(), ok = Math.random() < 0.35;
+    if (ok){ d.lock = 0; d.thr = thr30(d).filter(t=>t.t!=='ransom'); d.vir = d.thr.length*2; sheet('<h3>Zaplatené</h3><p>Útočník tentoraz poslal kľúč a súbory sa odomkli. Mal si šťastie – väčšinou to nepošlú.</p><button data-a="close">OK</button>'); }
+    else sheet('<h3>Zaplatené… a nič</h3><p>Prišlo '+eur(p)+' do BitMince, ale kľúč neprišiel. Súbory sú stále zamknuté. Skús Obnovenie systému alebo zálohu.</p><button data-a="close">OK</button>');
+    log30('Zaplatené výkupné '+eur(p)); render(); },
+  v30adx(){ U.v30adT = S.min + 30; render(); },
+  v30adc(){ U.v30adT = S.min + 30; if (Math.random() < 0.6) infect30('kliknutie na reklamu'); toast('Otvorila sa podozrivá stránka… a hneď zavrela.'); render(); },
+  v30c(x){ U.v30c = x; render(); },
+  v30clean(){ if (!useTool('vzduch')) return toast('Potrebuješ stlačený vzduch (E-shop → Náradie).'); const pc = myPc(); runTask({title:'Čistím PC od prachu', min:20, line:p=>'Prach: '+Math.round((pc.dust||0)*(1-p))+' %', done:()=>{ pc.dust = 0; log30('Vyčistený prach'); toast('PC je čistý – teploty klesli.'); }}); },
+  v30paste(){ const pc = myPc(); if (!useTool('pasta')) return toast('Potrebuješ teplovodivú pastu (E-shop → Náradie).'); runTask({title:'Výmena pasty na procesore', min:25, line:p=>p<0.4?'Dávam dole chladič, čistím starú pastu…':p<0.7?'Nanášam novú pastu…':'Montujem chladič späť…', done:()=>{ pc.paste = 1; pc.pq = 100; log30('Vymenená pasta'); toast('Nová pasta – procesor je chladnejší.'); }}); },
+  v30upd(){ U.setp = 'upd'; openWin('set'); render(); },
+  v30diag(){ const pc = myPc(); runTask({title:'Diagnostika hardvéru', min:20, line:p=>['Test procesora','Test pamäte RAM (MemTest)','Test disku (SMART)','Test zdroja pod záťažou','Test grafiky'][Math.min(4,Math.floor(p*5))]+'…', done:()=>{
+      const r = wParts(pc).map(([k,p])=>[WKN[k]+' – '+dd(p).n, p.b?'CHYBA – vymeniť':hpOf(p)<25?'dosluhuje ('+Math.round(hpOf(p))+' %)':'OK ('+Math.round(hpOf(p))+' %)', p.b||hpOf(p)<25]);
+      const T = temps(pc); r.push(['Teplota CPU v záťaži', T.cpu+' °C', T.cpu>88]); if (pq30(pc)<30) r.push(['Teplovodivá pasta','vyschnutá', 1]); if ((pc.dust||0)>=60) r.push(['Prach', Math.round(pc.dust)+' %', 1]);
+      U.v30dg = {d:S.day, r}; U.v30c = 'diag'; render(); }}); },
+  v30bk(){ if (!S.tools.extdisk) return toast('Najprv si kúp externý disk.'); runTask({title:'Záloha na externý disk', min:bkMin30(), line:p=>'Kopírujem… '+Math.floor(p*100)+' %', done:()=>{ bk30do(); log30('Záloha na externý disk'); toast('Záloha hotová.'); }}); },
+  v30rbk(){ const V = v30(), d = v30d(); if (!V.bk || !d) return; runTask({title:'Obnova zo zálohy', min:bkMin30(), line:p=>'Obnovujem hry a súbory… '+Math.floor(p*100)+' %', done:()=>{ d.games = Object.assign({}, d.games, jclone(V.bk.games)); d.apps = Object.assign({}, d.apps, jclone(V.bk.apps)); if (V.bk.fs) d.fs = jclone(V.bk.fs); d.lock = 0; toast('Dáta zo zálohy sú späť.'); }}); },
+  v30rp(){ const d = v30d(); if (!d) return; rpAdd30(d); toast('Bod obnovenia vytvorený.'); render(); },
+  v30buyext(x){ const p = x==='2' ? 85 : 55; if (S.money < p) return toast('Nemáš dosť peňazí.'); S.money -= p; S.tools.extdisk = +x; note('Kúpil si externý disk '+(x==='2'?'2 TB':'1 TB')+'.'); render(); },
+  v30sv(x){ const s = v30().sav; x = +x; if (x < 0){ S.money += s.amt; s.amt = 0; } else { if (S.money < x) return toast('Nemáš dosť peňazí.'); S.money -= x; s.amt += x; if (s.goal && s.amt >= s.goal) toast('Cieľ splnený! Máš na '+s.nm+'.'); } render(); },
+  v30goal(i){ const g = goals30()[+i]; if (!g) return; const s = v30().sav; s.goal = buyPrice(g); s.nm = g.n; render(); },
+  v30scan(x){ const pc = myPc(), d = osDisk(pc), V = v30(), full = x==='f', T = thr30(d);
+    runTask({title:'Ochranca – '+(full?'úplná':'rýchla')+' kontrola', min:full ? 15+Math.round(20/dd(d).spd) : 5, line:p=>FILES[Math.floor(p*40)%FILES.length], done:()=>{
+      const f = T.filter(t=>V.safe || (full ? !t.hid || Math.random()<0.55 : !t.hid && Math.random()<0.7)); U.v30sc = {d:S.day, f}; if (f.length) beep(SND.err); render(); }}); },
+  v30rm(){ const d = v30d(), sc = U.v30sc; if (!sc) return; const f = sc.f, V = v30();
+    runTask({title:'Odstraňujem hrozby', min:8+f.length*5, line:p=>'Do karantény: '+THR30[f[Math.min(f.length-1, Math.floor(p*f.length))].t][1], done:()=>{
+      const blocked = f.filter(t=>t.t==='ransom' && !V.safe); d.thr = thr30(d).filter(t=>!f.includes(t) || blocked.includes(t)); d.vir = d.thr.length*2; U.v30sc = {d:S.day, f:blocked};
+      sheet(blocked.length ? '<h3>Čiastočne hotovo</h3><p>Vydierač sa bráni – beží ešte pred antivírusom. Reštartuj do Núdzového režimu (F12 → Obnovovacie prostredie) a odstráň ho tam.</p><button data-a="close">OK</button>' : '<h3>Hrozby odstránené ✓</h3>'+(d.lock?'<p>Vírus je preč, ale súbory ostali zašifrované. Obnov ich zo zálohy alebo Obnovením systému.</p>':'')+'<button data-a="close">OK</button>'); }}); }
+};
+for (const k in V30A){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = V30A[k]; }
+{ const _sd = A.shutdown; A.shutdown = function(){ if (U.v==='moj'){ U.start = 0; wins().length = 0; U.app = null; const V = v30(); V.on = 0; V.safe = 0; U.v30p = null; toast('Počítač je vypnutý.'); return render(); } _sd(); }; }
+{ const _wz = A.warez; A.warez = function(id){ _wz(id); const d = v30d(); if (d && S.dl[id]!=null && Math.random() < ((d.apps||{}).avpro ? 0.1 : 0.4)) infect30('crack hry '+((GM.find(g=>g.id==id)||{}).n||'')); }; }
+{ const _tb = A.tab; A.tab = function(v){ if (v!=='moj'){ clearTimeout(U.v30t); if (U.v30p==='post'||U.v30p==='logo') U.v30p = null; } _tb(v); }; }
+ACH.push(['v30clean','Čistý stroj (vyčistený prach)',()=>!!(S.v30 && S.v30.log.some(l=>/prach/.test(l.t)))],['v30bk','Zálohovač',()=>!!(S.v30 && S.v30.bk)]);
 
 load(); render();
 }

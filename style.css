@@ -1933,3 +1933,64 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 .dk .win .bd .v29tb,.dk .win .bd .v29tn,.dk .win .bd .v29bm button{color:#16202e}
 
 @media (min-width:1400px) and (hover:hover) and (pointer:fine){html{zoom:.85}}
+
+/* ===== Verzia 30 – časť A ===== */
+.scr.v30off{display:flex;align-items:center;justify-content:center;background:radial-gradient(90% 70% at 50% 45%,#121822,#020304);color:#cfd6e2;text-align:center;animation:none}
+.v30off>div{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px}
+.v30off b{font-size:18px}
+.v30pw{width:96px;height:96px;border-radius:50%;border:2px solid #3a8bff;background:radial-gradient(circle,#18315a,#0a1220);color:#7fb4ff;font-size:44px;line-height:1;box-shadow:0 0 30px #2b6fff55;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.v30pw:hover{transform:scale(1.05);box-shadow:0 0 44px #2b6fff99}
+.v30keys{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.v30keys button{background:#111;border:1px solid #444;color:#ddd;font:13px ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:6px;cursor:pointer}
+.v30keys kbd{background:#e8e8e8;color:#111;border-radius:4px;padding:1px 6px;margin-right:4px;font-weight:700}
+.v30hint{color:#7a7a7a;font-size:12px;margin-top:10px}
+.v30fan{display:grid;grid-template-columns:1fr 64px;grid-template-rows:auto auto;gap:2px 10px;width:100%;text-align:left;background:#0c1a2c;border:1px solid #23466e;color:#cfe3ff;border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer}
+.v30fan.on{border-color:#5fb0ff;background:#123257}
+.v30fan b{grid-column:1}.v30fan span{grid-column:1;font-size:12px;opacity:.75}
+.v30fan .v30fs{grid-column:2;grid-row:1/3;width:64px;height:48px;color:#5fb0ff}
+.bopts.v30col{flex-direction:column;align-items:stretch}
+.scr.v30f12{display:flex;align-items:center;justify-content:center;background:#000;animation:none}
+.v30box{background:#0b2a55;border:2px solid #8ab4ff;color:#fff;padding:14px;min-width:min(92%,420px);display:flex;flex-direction:column;gap:6px;font:14px ui-monospace,Menlo,monospace}
+.v30box>b{background:#8ab4ff;color:#0b2a55;margin:-14px -14px 6px;padding:6px 14px}
+.v30box button{background:transparent;color:#fff;border:0;text-align:left;padding:8px;font:inherit;cursor:pointer;border-radius:4px}
+.v30box button:hover,.v30box button:focus{background:#8ab4ff33}
+.v30box small{opacity:.6}
+.scr.v30re{background:#0a3d75;color:#fff;overflow:auto;animation:none;display:flex;align-items:flex-start;justify-content:center}
+.v30reb{padding:22px 16px;max-width:760px;width:100%}
+.v30reb h3{font-weight:400;font-size:22px;margin:0 0 4px}.v30reb>p{opacity:.8;margin:0 0 14px}
+.v30reg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.v30ret{display:grid;grid-template-columns:34px 1fr;gap:0 10px;text-align:left;background:#ffffff14;border:1px solid #ffffff22;color:#fff;padding:10px;cursor:pointer;border-radius:2px}
+.v30ret:hover{background:#ffffff26}
+.v30ret i{grid-row:1/3;font-style:normal;font-size:22px;display:flex;align-items:center;justify-content:center}
+.v30ret span{font-size:12px;opacity:.75}
+.scr.v30safe{background:#000!important}
+.scr.v30safe .icons span{color:#fff}
+.v30sm{position:absolute;left:0;right:0;top:0;bottom:44px;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;padding:6px 10px;color:#fff;font:13px ui-monospace,monospace;z-index:2}
+.v30sm span:last-child{align-self:flex-end}
+.v30rans{position:absolute;inset:8% 6% auto;z-index:50;background:#8b0000;color:#fff;border:3px solid #ff4d4d;border-radius:10px;padding:16px;box-shadow:0 0 40px #f004;display:flex;flex-direction:column;gap:8px;animation:v30pulse 1.6s infinite}
+.v30rans b{font-size:18px}.v30rans small{opacity:.8}.v30rans .row{display:flex;gap:8px;flex-wrap:wrap}
+.v30rans button{background:#fff;color:#8b0000;border:0;border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer}
+@keyframes v30pulse{50%{box-shadow:0 0 60px #f008}}
+.v30ad{position:absolute;right:12px;bottom:56px;z-index:45;width:min(260px,80%);background:linear-gradient(135deg,#ffeb3b,#ff9800);color:#222;border-radius:10px;padding:12px;box-shadow:0 8px 24px #0008;display:flex;flex-direction:column;gap:4px;animation:v30pop .4s}
+.v30ad>button:first-child{position:absolute;right:6px;top:4px;background:none;border:0;font-size:18px;cursor:pointer}
+.v30ad .p{background:#d32f2f;color:#fff;border:0;border-radius:6px;padding:6px;cursor:pointer}
+@keyframes v30pop{from{transform:scale(.6);opacity:0}}
+.v30pwr{display:flex;gap:6px}
+.v30tabs{display:flex;gap:6px;flex-wrap:wrap}
+.v30tabs button{border-radius:20px;padding:6px 12px;background:#ffffff14;border:1px solid #ffffff22;color:inherit;cursor:pointer}
+.v30tabs button.on{background:var(--wa,#1a73e8);color:#fff;border-color:transparent}
+.v30bar{display:block;height:8px;border-radius:4px;background:#8882;overflow:hidden;margin:6px 0;flex:1}
+.v30bar>i{display:block;height:100%;border-radius:4px}
+.v30wr{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #8882;font-size:13px}
+.v30wr>span{flex:1.4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v30wr>em{font-style:normal;min-width:44px;text-align:right;opacity:.8}
+.v30chk{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.v30goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.v30goals button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px;border-radius:8px;background:#ffffff10;border:1px solid #ffffff22;color:inherit;cursor:pointer}
+.v30goals button.on{border-color:#3ccf8e;background:#3ccf8e22}
+.v30goals span{font-size:12px;opacity:.75}
+.v30shd{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;padding:14px;border-radius:12px}
+.v30shd.bad{background:linear-gradient(135deg,#c62828,#7f0000)}
+.v30shd i{font-size:30px;font-style:normal}.v30shd div{display:flex;flex-direction:column}.v30shd span{font-size:12px;opacity:.85}
+.v30thr{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid #ffffff10}.v30thr b{color:#ff8a8a}.v30thr span{font-size:12px;opacity:.75}
+.v30care .row,.v30sec .row{display:flex;gap:6px;flex-wrap:wrap}
