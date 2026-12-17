@@ -204,6 +204,18 @@ Webová hra na mobil v štýle PC Building Simulator, bez 3D grafiky. Začínaš
 - Panel úloh: teplota procesora, prehrávaná skladba, oznámenia a rýchle nastavenia (zvuk, tmavý režim, výkonový profil)
 - Reálnejšie teploty výkonných grafík
 
+## Verzia 28 – Impérium, investície, dane a veľká propagácia
+- Nová aplikácia Impérium (ikona korunky): prehľad čistého majetku a 7 oblastí investovania
+- Herné štúdio: kancelárie, zamestnanci (programátor, grafik, dizajnér, tester, producent) robia hry za teba, AAA hry, konzoly a mobil, pokračovania, DLC, marketing; vydavateľ – financuješ hry iných štúdií
+- Firmy: pobočky PC servisu (Michalovce až Bratislava), herňa a LAN centrum s turnajmi, vlastná značka Laborec PC, kúpa celých firiem (Komponenty.sk podľa ceny na Burze, Zemplín24, Bazár.sk, Optinet)
+- Nehnuteľnosti: kúpa vlastného bývania (bez nájmu), byty a domy na prenájom, hypotéky 4,5 % na 30 rokov, prázdne byty, údržba, rast cien
+- Technológie: dátové centrum (od serverovej skrine po AI dátové centrum), investície do startupov (väčšina skrachuje, občas obrovský zisk)
+- Šport: e-sportový tím s hráčmi a týždennými turnajmi; FK Petrovce nad Laborcom – sponzorstvo alebo kúpa klubu, mzdy, štadión, zápasy, tabuľka, postupy až do Niké ligy, môžeš hrať ľavé krídlo
+- Garáž: autá skracujú výjazdy, drahé prinášajú sledujúcich; charita a charitatívny stream
+- Dane a odvody: každý mesiac zdravotné a sociálne poistenie a daň z príjmu (15 / 19 / 25 %), skutočné alebo paušálne výdavky
+- Reálnejšie zárobky: hry – DPH 20 %, poplatok Parníka 30 %, vrátenia; VideoTub – nižšie RPM, 30 % z darov na streame
+- Kalkulačka propagácie: zadáš počet zhliadnutí, odberateľov alebo sledujúcich na Fotograme, vyberieš reklamu alebo botov a vidíš cenu; veľké kampane za tisíce eur, boti s rizikom odhalenia podľa množstva
+
 ## Verzia 27 – tvorca obsahu, nové aplikácie a reálne náklady
 - Oprava: pri preskakovaní dní sa už nepripisujú peniaze zadarmo – nájom, energie a internet sa strhávajú každý deň (aj pri preskočení týždňa), e-shop zarába len keď v ňom máš tovar
 - Vyšší nájom (od 380 €/mes., rastie s rokmi), energie a voda, elektrina podľa hrania a streamovania; súhrn nákladov v ranom prehľade

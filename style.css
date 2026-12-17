@@ -1741,3 +1741,18 @@ button.g{background:linear-gradient(180deg,#4bd99a,#2fbf7f)}
 .v7reh,.v7bzh,.v7maph,.v7aih,.v7pah{flex-wrap:wrap}
 .win .bd .v7ty span,.win .bd .v7opt span{color:#5c6878}.win .bd .v7ty.dis span{color:#d32f2f}
 .win .bd .v7ty b,.win .bd .v7opt b{color:#16202e}
+/* ================= Verzia 28 ================= */
+.v8imh{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}.v8imh b{font-family:'Chakra Petch';font-size:22px;color:#a0740a}.v8imh span{font-size:12px;color:#5c6878}
+.v8nav{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}.v8nav::-webkit-scrollbar{display:none}
+.win .bd .v8nav button{flex:0 0 auto;min-height:32px;padding:4px 10px;font-size:12px;background:#eef1f5;color:#16202e;margin:0}.win .bd .v8nav button.on{background:#a0740a;color:#fff}
+.v7bal.v8gold{background:linear-gradient(135deg,#c99a1d,#7a5506)}
+.v8tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.win .bd .v8tiles button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;color:#16202e;border:1px solid #dde3ea;margin:0;padding:10px;gap:2px}
+.v8tiles i{font-style:normal;font-size:22px}.v8tiles span{font-weight:400;font-size:12px;color:#5c6878}
+.v8pm{display:flex;align-items:center;gap:8px}.win .bd .v8pm button{min-height:30px;min-width:34px;padding:0;margin:0;background:#eef1f5;color:#16202e;font-size:18px}
+.v7tbl>div>button.ghost{min-height:28px;padding:2px 8px;font-size:12px;margin:0}
+.v8inp{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:13px}
+.v8inp input{padding:10px;border:1px solid #cfd6df;border-radius:10px;font:600 18px Inter,sans-serif;width:100%;box-sizing:border-box}
+.v8price{font-size:16px;margin:6px 0}.v8price b{color:#d32f2f}
+.v8calc .seg{display:flex;margin:6px 0}.v8calc .seg button{flex:1;font-size:12px}
+.win .bd .seg.wrap button{flex:1 1 auto}
