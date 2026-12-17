@@ -4330,7 +4330,7 @@ function dieDisk30(pc, d){ d.b = 1; const lost = Object.keys(d.games||{}).length
 // --- noc ---
 function v30NightA(L){ const V = v30(), pc = myPc(); if (!pc) return; const d = osDisk(pc);
   if (pc.paste) pc.pq = Math.max(0, pq30(pc) - 0.27); if (pc.fan==='turbo') pc.dust = Math.min(100, (pc.dust||0) + 0.08);
-  if (pc.paste && pq30(pc) <= 0){ pc.paste = 0; L.push('Pasta na procesore úplne vyschla – vymeň ju v Údržbe PC.'); }
+  if (pc.paste && pq30(pc) < 10 && !pc.pqW){ pc.pqW = 1; L.push('Pasta na procesore je vyschnutá – procesor sa prehrieva. Vymeň ju v Údržbe PC.'); }
   if (!d) return; const ub = updBehind(pc, d);
   if (ub >= 3 && Math.random() < 0.006*ub){ const t = infect30('bezpečnostná diera (neaktualizovaný systém)'); if (t) L.push('Tvoj PC niečo chytil cez neopravenú dieru v systéme. Skontroluj ho v Ochrancovi.'); }
   const T = thr30(d);
@@ -4381,7 +4381,7 @@ const V30A = {
   v30adc(){ U.v30adT = S.min + 30; if (Math.random() < 0.6) infect30('kliknutie na reklamu'); toast('Otvorila sa podozrivá stránka… a hneď zavrela.'); render(); },
   v30c(x){ U.v30c = x; render(); },
   v30clean(){ if (!useTool('vzduch')) return toast('Potrebuješ stlačený vzduch (E-shop → Náradie).'); const pc = myPc(); runTask({title:'Čistím PC od prachu', min:20, line:p=>'Prach: '+Math.round((pc.dust||0)*(1-p))+' %', done:()=>{ pc.dust = 0; log30('Vyčistený prach'); toast('PC je čistý – teploty klesli.'); }}); },
-  v30paste(){ const pc = myPc(); if (!useTool('pasta')) return toast('Potrebuješ teplovodivú pastu (E-shop → Náradie).'); runTask({title:'Výmena pasty na procesore', min:25, line:p=>p<0.4?'Dávam dole chladič, čistím starú pastu…':p<0.7?'Nanášam novú pastu…':'Montujem chladič späť…', done:()=>{ pc.paste = 1; pc.pq = 100; log30('Vymenená pasta'); toast('Nová pasta – procesor je chladnejší.'); }}); },
+  v30paste(){ const pc = myPc(); if (!useTool('pasta')) return toast('Potrebuješ teplovodivú pastu (E-shop → Náradie).'); runTask({title:'Výmena pasty na procesore', min:25, line:p=>p<0.4?'Dávam dole chladič, čistím starú pastu…':p<0.7?'Nanášam novú pastu…':'Montujem chladič späť…', done:()=>{ pc.paste = 1; pc.pq = 100; pc.pqW = 0; log30('Vymenená pasta'); toast('Nová pasta – procesor je chladnejší.'); }}); },
   v30upd(){ U.setp = 'upd'; openWin('set'); render(); },
   v30diag(){ const pc = myPc(); runTask({title:'Diagnostika hardvéru', min:20, line:p=>['Test procesora','Test pamäte RAM (MemTest)','Test disku (SMART)','Test zdroja pod záťažou','Test grafiky'][Math.min(4,Math.floor(p*5))]+'…', done:()=>{
       const r = wParts(pc).map(([k,p])=>[WKN[k]+' – '+dd(p).n, p.b?'CHYBA – vymeniť':hpOf(p)<25?'dosluhuje ('+Math.round(hpOf(p))+' %)':'OK ('+Math.round(hpOf(p))+' %)', p.b||hpOf(p)<25]);
