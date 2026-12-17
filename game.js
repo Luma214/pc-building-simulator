@@ -4407,5 +4407,155 @@ for (const k in V30A){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k]
 { const _tb = A.tab; A.tab = function(v){ if (v!=='moj'){ clearTimeout(U.v30t); if (U.v30p==='post'||U.v30p==='logo') U.v30p = null; } _tb(v); }; }
 ACH.push(['v30clean','Čistý stroj (vyčistený prach)',()=>!!(S.v30 && S.v30.log.some(l=>/prach/.test(l.t)))],['v30bk','Zálohovač',()=>!!(S.v30 && S.v30.bk)]);
 
+
+// ===================== VERZIA 30 – časť B: siete a videá =====================
+function v30s(){ const V = v30(); V.tub = V.tub || {sub:{}, like:{}, vh:[], dm:0, strikes:0, watched:0, sh:0}; V.ig2 = V.ig2 || {like:{}, ver:0, verAsk:-1, block:{}, rep:0, story:{}}; return V; }
+// tvorcovia: 'f' = fotka z Gemini, číslo = tvár z img/faces, nič = profil bez fotky (iniciály)
+const CR30 = [['Kubo Hrá','game',42000,0.5,'f'],['TechTomáš','tech',8000,0.35],['GamerkaLenka','game',3000,0.6,2],['PCčkár Miro','tech',1500,0.5,6],['Herné Novinky SK','news',20000,0.25],['Smiešny Paťo','fun',12000,0.4],['FIFA Kráľ','sport',5000,0.45],['Retro Hry CZ','retro',2500,0.3],['Budget Builds','tech',900,0.7],['Košický Streamer','game',600,0.8,4],
+  ['Hardvérový Doktor','tech',31000,0.3],['Tichý Setup','tech',6400,0.5],['Ninja Kubo','game',88000,0.35],['Lucia Plays','game',27000,0.45,5],['Pretaktuj.sk','tech',15000,0.4],['Zemplínske Kraťasy','fun',9000,0.6],['Šachy s Mišom','game',4000,0.4,3],['Závodník Rišo','game',11000,0.5],
+  ['AI a Technológie','news',52000,0.5],['Lacný Gaming','tech',19000,0.55],['MineCraft Majster','game',64000,0.4],['Vlogy z Prešova','fun',7000,0.45,7],['Opravár Laco','tech',3300,0.6,6],['Esport Slovensko','news',23000,0.35],['Speedrun Samo','game',2100,0.7],['Kuchár pri PC','fun',14000,0.3,8],
+  ['Recenzie za babku','tech',5600,0.5],['Horor Noc','game',33000,0.45],['Kódime s Petrom','tech',12000,0.5],['Mobilné Hry SK','game',8800,0.4,2],['Dron a Kamera','fun',4700,0.4],['Simulátory CZ','game',16000,0.45],['Starý Hardvér','retro',9400,0.35],['FC Ultimate','sport',41000,0.4],['Tatranský Vlog','fun',6100,0.35,5],['Bezpečne na nete','news',3900,0.6]];
+const cr30S = c => Math.round(c[2]*Math.pow(1+c[3], S.day/365));
+const ava30 = (n, cls) => { const c = CR30.find(x=>x[0]===n), f = c ? c[4] : undefined;
+  if (f==='f') return '<i class="ava'+(cls?' '+cls:'')+'"><img src="img/v30/face1.webp?v=1" alt=""></i>';
+  if (typeof f==='number') return '<i class="ava'+(cls?' '+cls:'')+'"><img src="img/faces/f'+f+'.webp?v=1" alt=""></i>';
+  return '<i class="ava firm'+(cls?' '+cls:'')+'" style="background:hsl('+(hashS(n)%360)+',45%,42%)">'+esc(ini(n))+'</i>'; };
+const TH30 = {tech:[1,2,3,8,10,11], game:[5,9,12,8], news:[3,7,1], fun:[6,4,2,12], sport:[5,9], retro:[6,4,7]};
+const TT30 = {tech:['Skladám PC za {p} € – oplatí sa?','Najlepšia grafika do {p} € v roku {y}','Vyčistil som NAJŠPINAVŠÍ počítač','{gpu} – test v 10 hrách','Toto NIKDY nedávajte do PC!','SSD vs HDD – rozdiel ťa šokuje','Upgrade starého PC za {p} €','Kúpil som PC z bazára za {p} €'], game:['{g} – prvé dojmy','{g} na maximálnych detailoch','Hrám {g} celú noc','{g} #{n}','Najvtipnejšie momenty v {g}','Prešiel som {g} bez smrti?!'], news:['Herné novinky týždňa','Čo sa deje s cenami grafík?','Najočakávanejšie hry roka {y}','Nové procesory – všetko, čo vieme'], fun:['Prank na kamaráta','24 hodín v dielni','Skúšam najhoršie hry','Odpovedám na vaše otázky','Môj nový setup za {p} €'], sport:['{f} – otváram balíčky','Tím z lacných hráčov','{f} – divízie #{n}'], retro:['Hry z roku {oy}, ktoré si pamätáš','Spustím {g} na 15-ročnom PC?','Retro PC z bazára']};
+function vids30(c, n, salt){ const rn = srand(hashS(c[0]) + Math.floor(S.day/2)*7 + (salt||0)), G = recentGames(), y = date().getFullYear(), s = cr30S(c), T = TT30[c[1]]||TT30.fun, TH = TH30[c[1]]||[1];
+  const gpus = DB.gpu.filter(d=>d.y>=y-1 && d.y<=y), sp = GM.filter(g=>gk(g)==='sport' && g.y<=y).sort((a,b)=>b.y-a.y)[0]; const out = [];
+  for (let i=0;i<n;i++){ const g = pick2(rn, G) || {n:'Hra'}; const t = pick2(rn, T).replace('{g}', g.n).replace('{p}', pick2(rn,[300,500,800,1000,1500])).replace('{y}', y).replace('{gpu}', (pick2(rn, gpus)||{n:'Nová grafika'}).n).replace('{n}', 1+Math.floor(rn()*60)).replace('{f}', sp?sp.n:'Futbal').replace('{oy}', y-12);
+    const ag = Math.floor(rn()*14)+i, v = Math.round(s*(0.05 + rn()*0.6)/(1+i*0.15)*(rn()<0.08?8:1));
+    out.push({id:hashS(c[0]+t+ag), c:c[0], t, th:TH[Math.floor(rn()*TH.length)], v, ag, len:rn()<0.2?'s':rn()<0.25?'l':'n', lk:Math.round(v*(0.02+rn()*0.05))}); }
+  return out; }
+const vdur30 = v => v.len==='s' ? '0:'+(30+v.id%29) : v.len==='l' ? (30+v.id%30)+':'+String(v.id%60).padStart(2,'0') : (6+v.id%12)+':'+String(v.id%60).padStart(2,'0');
+const vcard30 = v => '<button class="v30vc" data-a="v30w" data-x="'+esc(v.c)+'|'+v.id+'"><div class="v30th" style="background-image:url(img/v30/thumb'+v.th+'.webp?v=1)"><em>'+vdur30(v)+'</em></div><div class="v30vi">'+ava30(v.c)+'<div><b>'+esc(v.t)+'</b><span>'+esc(v.c)+'</span><span>'+fmt30(v.v)+' zhliadnutí · '+(v.ag?'pred '+dni(v.ag):'dnes')+'</span></div></div></button>';
+const fmt30 = n => n >= 1e6 ? (n/1e6).toFixed(1).replace('.',',')+' mil.' : n >= 1e3 ? (n/1e3).toFixed(n>=1e4?0:1).replace('.',',')+' tis.' : String(Math.round(n));
+function feed30(kind){ const T = v30s().tub, L = [];
+  CR30.forEach((c,i)=>{ const subd = T.sub[c[0]], n = kind==='home' ? (subd ? 3 : 1) : 2; vids30(c, n).forEach(v=>L.push(v)); });
+  if (kind==='trend') return L.filter(v=>v.ag<=3).sort((a,b)=>b.v-a.v).slice(0,20);
+  if (kind==='subs') return L.filter(v=>T.sub[v.c]).sort((a,b)=>a.ag-b.ag).slice(0,24);
+  const rn = srand(S.day*11 + S.min); return L.sort(()=>rn()-0.5).slice(0,24); }
+function tub30H(tab){ const T = v30s().tub, y = yt();
+  if (tab==='home' || tab==='trend' || tab==='subs'){ const L = feed30(tab);
+    return (tab==='trend'?'<h4>🔥 Trendy na Slovensku</h4>':'')+(tab==='subs' && !L.length ? '<p class="vte">Zatiaľ nikoho neodoberáš. Otvor video a ťukni na Odoberať.</p>' : '<div class="v30vg">'+L.map(vcard30).join('')+'</div>'); }
+  if (tab==='shorts'){ const L = []; CR30.forEach(c=>vids30(c, 1, 99).forEach(v=>{ v.len = 's'; L.push(v); })); const rn = srand(S.day+5);
+    return '<div class="v30sh">'+L.sort(()=>rn()-0.5).slice(0,12).map((v,i)=>'<button class="v30shc" data-a="v30w" data-x="'+esc(v.c)+'|'+v.id+'" style="background-image:url(img/v30/'+(i%2?'post'+(1+v.id%10):'thumb'+v.th)+'.webp?v=1)"><b>'+esc(v.t)+'</b><span>'+ava30(v.c)+esc(v.c)+' · ♥ '+fmt30(v.lk*3)+'</span></button>').join('')+'</div>'; }
+  if (tab==='ana'){ const H = T.vh.slice(-30), mx = Math.max(10, ...H.map(h=>h.v)), w = 300, hh = 110;
+    const pts = H.map((h,i)=>[(i/(Math.max(1,H.length-1)))*w, hh - h.v/mx*(hh-10)]);
+    const svg = H.length > 1 ? '<svg class="v30ch" viewBox="0 0 '+w+' '+(hh+4)+'" preserveAspectRatio="none"><path d="M0 '+hh+' '+pts.map(p=>'L'+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+' L'+w+' '+hh+'Z" fill="#e5393533"/><path d="M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')+'" fill="none" stroke="#e53935" stroke-width="2"/></svg>' : '<p class="mute">Graf sa ukáže po pár dňoch s videami.</p>';
+    const top = y.vids.slice().sort((a,b)=>b.v-a.v).slice(0,5), last = H.slice(-7).reduce((a,h)=>a+h.v,0), inc = H.slice(-7).reduce((a,h)=>a+(h.e||0),0);
+    return '<div class="v29card"><h4>Zhliadnutia za posledných 30 dní</h4>'+svg+'<div class="v29kpi"><div><b>'+fmt30(last)+'</b><span>Za 7 dní</span></div><div><b>'+eur(inc)+'</b><span>Príjem 7 dní</span></div><div><b>'+fmt30(y.subs)+'</b><span>Odberatelia</span></div><div><b>'+T.strikes+' / 3</b><span>Strike</span></div></div></div>'
+      + '<div class="v29card"><h4>Najlepšie videá</h4>'+(top.length?top.map(v=>'<div class="v30wr"><span>'+esc(v.n)+(v.dm?' · <em class="neg">demonetizované</em>':'')+'</span><em>'+fmt30(v.v)+'</em></div>').join(''):'<p class="mute">Zatiaľ žiadne videá.</p>')+'</div>'
+      + '<div class="v29card"><h4>Autorské práva</h4><p class="mute">'+(T.strikes?'Máš '+T.strikes+' strike. Pri 3 ti VideoTub na 90 dní vypne speňaženie. Strike vyprší po 90 dňoch.':'Žiadne porušenia ✓')+' Hudbu používaj z knižnice bez autorských práv.</p></div>'; }
+  return ''; }
+function watch30(cn, id){ const c = CR30.find(x=>x[0]===cn); if (!c) return; let v = null; for (const s of [0, 99]) { v = vids30(c, 4, s).find(x=>x.id==id) || v; } v = v || vids30(c,1)[0];
+  const T = v30s().tub, sub = !!T.sub[cn], lk = !!T.like[v.id], rn = srand(v.id), C = (VCOM7.game||[]).concat(VCOM||[]).concat(['Super video 👌','Konečne niekto, kto to vysvetlí normálne','Prvý! 😂','Tento kanál je podceňovaný','Najlepší tvorca na SK']);
+  U.v30wv = {cn, id:v.id};
+  sheet('<div class="v30wv"><div class="v30th big" style="background-image:url(img/v30/thumb'+v.th+'.webp?v=1)"><i>▶</i><em>'+vdur30(v)+'</em></div><h3>'+esc(v.t)+'</h3><p class="mute">'+fmt30(v.v)+' zhliadnutí · '+(v.ag?'pred '+dni(v.ag):'dnes')+'</p>'
+    + '<div class="v30cr">'+ava30(cn)+'<div><b>'+esc(cn)+'</b><span>'+fmt30(cr30S(c))+' odberateľov</span></div><button class="'+(sub?'':'p')+'" data-a="v30sub" data-x="'+esc(cn)+'">'+(sub?'Odoberáš ✓':'Odoberať')+'</button></div>'
+    + '<div class="row"><button class="'+(lk?'on':'')+'" data-a="v30lk" data-x="'+v.id+'">👍 '+fmt30(v.lk+(lk?1:0))+'</button><button data-a="v30watch">▶ Pozrieť celé ('+(v.len==='s'?'1':v.len==='l'?'40':'12')+' min)</button></div>'
+    + '<h4>Komentáre</h4>'+Array.from({length:5},()=>{ const n = pick2(rn, NAMES); return '<div class="vcm">'+ava(n)+'<div><b>'+esc(n)+'</b><p>'+esc(pick2(rn, C))+'</p></div></div>'; }).join('')+'<button data-a="close">Zavrieť</button></div>'); }
+
+{ const _tb = tubH; tubH = function(){ U.tt = U.tt || 'home'; let h = _tb(); const nav = '<nav class="vtn v7nav v30nav">'+[['home','Domov'],['trend','Trendy'],['shorts','Shorts'],['subs','Odbery'],['ana','Analytika']].map(t=>'<button class="'+(U.tt===t[0]?'on':'')+'" data-a="tt" data-x="'+t[0]+'">'+t[1]+'</button>').join('')+'</nav>';
+  h = h.replace('<nav class="vtn v7nav">', nav+'<nav class="vtn v7nav">');
+  if (['home','trend','shorts','subs','ana'].includes(U.tt)){ const i = h.indexOf('</nav>', h.indexOf('<nav class="vtn v7nav">')) + 6; return h.slice(0, i) + tub30H(U.tt) + '</div>'; }
+  return h; }; }
+// videá ďalších tvorcov aj v Objavuj
+{ const _d = v7discH; v7discH = function(){ return _d() + '<h4>Ďalší tvorcovia</h4><div class="v7crl">'+CR30.slice(10).sort((a,b)=>cr30S(b)-cr30S(a)).map(c=>'<button class="v7cr" data-a="v30w" data-x="'+esc(c[0])+'|'+vids30(c,1)[0].id+'">'+ava30(c[0])+'<div><b>'+esc(c[0])+'</b><span>'+fmt30(cr30S(c))+' odberateľov · '+esc(vids30(c,1)[0].t)+'</span></div></button>').join('')+'</div>'; }; }
+
+// --- strih, hudba, export a miniatúry z Gemini ---
+const RES30 = [['720','720p',0.92,0.6],['1080','1080p',1,1],['1440','1440p',1.06,1.7],['2160','4K',1.12,3]];
+const MU30 = [['none','Bez hudby','tichšie video, menej divákov'],['free','Knižnica bez autorských práv','bezpečné'],['pop','Populárna pieseň z rádia','viac divákov, ale hrozí nárok či strike']];
+const FX30 = [['basic','Základný strih',1,1],['pro','Efekty, titulky, prechody',1.08,1.6]];
+const exp30 = o => { const pc = myPc(), r = RES30.find(x=>x[0]===(o.res||'1080')), f = FX30.find(x=>x[0]===(o.fx||'basic')), len = {s:1, n:10, l:35}[o.len||'n'];
+  const pw = Math.max(0.3, (cpuScore(pc)/120 + gpuScore(pc)/160)) * (dd(osDisk(pc)).spd > 2 ? 1.15 : 1); return Math.max(3, Math.round(len*r[3]*f[3]*6/pw)); };
+{ const _mk = v7makeH; v7makeH = function(){ let h = _mk(); const o = U.v7v; if (!o || !o.t || h.indexOf('v7go') < 0) return h;
+  o.res = o.res || '1080'; o.mu = o.mu || 'free'; o.fx = o.fx || 'basic';
+  const g30 = Array.from({length:12},(_,i)=>'<button class="'+(o.th==='g30:'+(i+1)?'on':'')+'" data-a="v7vo" data-x="th" data-y="g30:'+(i+1)+'"><div class="vthumb v7th" style="background-image:url(img/v30/thumb'+(i+1)+'.webp?v=1)"><i>▶</i></div><span>Fotka '+(i+1)+'</span></button>').join('');
+  h = h.replace(/(<div class="v7ths">[\s\S]*?)(<\/div><p class="mute">Vlastnú)/, '$1'+g30+'$2');
+  const sec = '<h4>Strih</h4><div class="v7opt">'+FX30.map(f=>'<button class="'+(o.fx===f[0]?'on':'')+'" data-a="v30vo" data-x="fx" data-y="'+f[0]+'"><b>'+f[1]+'</b><span>'+(f[0]==='pro'?'+8 % kvalita, dlhší export':'rýchly')+'</span></button>').join('')+'</div>'
+    + '<h4>Hudba</h4><div class="v7opt">'+MU30.map(m=>'<button class="'+(o.mu===m[0]?'on':'')+'" data-a="v30vo" data-x="mu" data-y="'+m[0]+'"><b>'+m[1]+'</b><span>'+m[2]+'</span></button>').join('')+'</div>'
+    + '<h4>Export</h4><div class="v7opt v30res">'+RES30.map(r=>{ const ok = r[0]!=='2160' || S.tools.kamera4k || (myPc().gpu && dd(myPc().gpu).vram >= 6); return '<button class="'+(o.res===r[0]?'on':'')+'" '+(ok?'':'disabled')+' data-a="v30vo" data-x="res" data-y="'+r[0]+'"><b>'+r[1]+'</b><span>'+(ok?'export ~'+exp30(Object.assign({}, o, {res:r[0]}))+' min':'slabá grafika')+'</span></button>'; }).join('')+'</div><p class="mute">Čas exportu závisí od procesora, grafiky a disku tvojho PC.</p>';
+  return h.replace('<button class="p v7go"', sec+'<button class="p v7go"'); }; }
+{ const _vt = vThumb; vThumb = function(v, big){ if (/^g30:/.test(v.th||'')) return '<div class="vthumb v7th'+(big?' big':'')+'" style="background-image:url(img/v30/thumb'+v.th.slice(4)+'.webp?v=1)"><i>▶</i>'+(v.vx&&v.virS?'<b class="v7vir">🔥</b>':'')+'</div>'; return _vt(v, big); }; }
+{ const _q = v7q; v7q = function(o){ let q = _q(o); if (!o) return q; const r = RES30.find(x=>x[0]===(o.res||'1080')), f = FX30.find(x=>x[0]===(o.fx||'basic'));
+  q *= r[2]*f[2]*(o.mu==='pop'?1.1:o.mu==='none'?0.95:1)*(/^g30:/.test(o.th||'')?1.08:1); return Math.round(q*100)/100; }; }
+{ const _p = v7pub; v7pub = function(o, extra){ const y = yt(), n0 = y.vids.length; const r = _p(o, extra); const v = y.vids[y.vids.length-1]; if (!v || y.vids.length===n0 || !o) return r;
+  v.res = o.res||'1080'; v.mu = o.mu||'free'; const T = v30s().tub;
+  if (o.mu==='pop'){ const x = Math.random();
+    if (x < 0.12){ T.strikes++; T.stD = S.day; y.strike = Math.max(y.strike||0, S.day + (T.strikes>=3?90:30)); v.dm = 1; mail('VideoTub – autorské práva','Strike za porušenie autorských práv','Ahoj,\n\ntvoje video „'+v.n+'“ obsahuje pieseň, na ktorú nemáš licenciu. Dostal si strike ('+T.strikes+'/3). Speňaženie je pozastavené na '+(T.strikes>=3?90:30)+' dní.\n\nPoužívaj hudbu z knižnice bez autorských práv.\n\nTím VideoTub'); }
+    else if (x < 0.6){ v.dm = 1; mail('VideoTub – autorské práva','Nárok na obsah: „'+v.n+'“','Ahoj,\n\nvydavateľ hudby uplatnil nárok na tvoje video. Video ostáva online, ale zárobok z reklám pôjde vlastníkovi piesne (video je demonetizované).\n\nTím VideoTub'); } }
+  return r; }; }
+{ const _vv = v7vids; v7vids = function(L, y){ const T = v30s().tub, pre = y.vids.map(v=>v.v), m0 = S.money; _vv(L, y); let dmInc = 0;
+  if (isMon(y)) y.vids.forEach((v,i)=>{ if (v.dm){ const n = v.v - (pre[i]||0); dmInc += n/1000*LV[v.len||'n'][2]; } });
+  dmInc = Math.round(dmInc); if (dmInc > 0){ S.money -= dmInc; y.earned -= dmInc; S.stats.earned -= dmInc; }
+  const vv = y.vids.reduce((a,v,i)=>a + v.v - (pre[i]||0), 0); T.vh.push({d:S.day, v:Math.round(vv), e:Math.round(S.money - m0)}); T.vh = T.vh.slice(-60);
+  if (T.strikes && T.stD != null && S.day - T.stD > 90){ T.strikes--; T.stD = S.day; } }; }
+
+// --- Fotogram: feed, príbehy, hashtagy, filtre, fanúšikovia a hejteri, overenie ---
+const IGU30 = [['zuzka.fotky',5],['marek_gaming',null],['lucia.travel',7],['pizza_michalovce',8],['peto.pc',6],['kika_art',null],['tatry_vylety',null],['futbal.petrovce',null],['dominik.cars',4],['nina.cooks',2],['oliver_tech',null],['ema.daily',5]];
+const IGPH30 = [['post1','Kávička pri práci ☕','#rano #kava #pracujemzdomu'],['post2','Večer nad dedinou 🌅','#zapadslnka #zemplin #slovensko'],['post3','Dnešný zápas ⚽','#futbal #petrovce #tretialiga'],['post4','Konečne pizza 🍕','#pizza #gamingnight #jedlo'],['post5','Nový setup hotový 💜','#pcsetup #rgb #gaming'],['post6','Lenivá nedeľa 🐶','#pes #nedela #pohoda'],['post7','Mesto po zotmení','#michalovce #noc #fotografia'],['post8','Dielňa plná práce 🔧','#pcservis #oprava #hardware'],['post9','Kooperačka s bratom 🎮','#gaming #ps5 #splitscreen'],['post10','Na hrebeni ⛰','#tatry #hory #turistika']];
+const TAG30 = [['','Bez hashtagov',1],['#gaming #pc #setup','#gaming #pc #setup',1.18],['#pcservis #oprava #hardware','#pcservis #oprava',1.12],['#slovensko #michalovce #zemplin','#slovensko #zemplin',1.1],['#fyp #viral #trend','#fyp #viral (spam)',0.92]];
+const FL30 = [['','Bez filtra',''],['v','Teplý','sepia(.25) saturate(1.3)'],['c','Chladný','hue-rotate(-12deg) saturate(1.1) brightness(1.05)'],['bw','Čiernobiely','grayscale(1) contrast(1.1)'],['vi','Výrazný','saturate(1.7) contrast(1.15)']];
+for (let i=1;i<=10;i++) IGP['v30p'+i] = [IGPH30[i-1][1].replace(/ [^ ]*$/,''), 'img/v30/post'+i+'.webp'];
+function ig30Feed(){ const G = v30s().ig2, rn = srand(S.day*7+3), P = IGU30.map((u,i)=>{ const ph = IGPH30[(i + S.day) % IGPH30.length]; return {u:u[0], f:u[1], ph, id:hashS(u[0]+S.day), l:R(20,900)}; }).sort(()=>rn()-0.5).slice(0,8);
+  const avU = u => u.f ? '<i class="ava"><img src="img/faces/f'+u.f+'.webp?v=1" alt=""></i>' : '<i class="ava firm" style="background:hsl('+(hashS(u.u)%360)+',45%,45%)">'+esc(u.u[0].toUpperCase())+'</i>';
+  const st = '<div class="v30st">'+IGU30.slice(0,9).map((u,i)=>'<button class="'+(G.story[u[0]]===S.day?'seen':'')+'" data-a="v30story" data-x="'+i+'">'+avU({u:u[0], f:u[1]})+'<span>'+esc(u[0].split(/[._]/)[0])+'</span></button>').join('')+'</div>';
+  return st + P.map(p=>{ const lk = G.like[p.id]; return '<div class="v30igp"><div class="v30igh">'+avU(p)+'<b>'+esc(p.u)+'</b></div><div class="v30igi" style="background-image:url(img/v30/'+p.ph[0]+'.webp?v=1)"></div><div class="row"><button class="v30hb'+(lk?' on':'')+'" data-a="v30igl" data-x="'+p.id+'">'+(lk?'♥':'♡')+' '+(p.l+(lk?1:0))+'</button><span class="mute">💬 '+(p.l%37)+'</span></div><p><b>'+esc(p.u)+'</b> '+esc(p.ph[1])+' <span class="v30tag">'+esc(p.ph[2])+'</span></p></div>'; }).join(''); }
+function ig30Com(){ const G = v7().ig, I = v30s().ig2, my = G.posts.slice(-6).reverse(); if (!my.length) return '<p class="vte">Komentáre prídu pod tvoje príspevky.</p>';
+  const FAN = ['Super fotka! 🔥','Kedy ďalšie video?','Opravil si mi PC, ide skvele 👌','Najlepší servis v okolí 💪','Wow, ten setup!'], HATE = ['Nuda…','Zase reklama na seba 🙄','Toto vie každý','Predražený servis','Unfollow'];
+  let h = '<p class="mute">Fanúšikom odpovedz – pribudnú sledujúci. Hejterov môžeš ignorovať, zmazať alebo zablokovať.</p>';
+  my.forEach(p=>{ const rn = srand(p.id*13); for (let i=0;i<Math.min(3, 1+Math.floor(p.l/80));i++){ const hate = rn() < 0.28, n = pick2(rn, NAMES), cid = p.id*10+i; if (I.block[n] || I.rep===cid) continue;
+    h += '<div class="vcm'+(hate?' v30hate':'')+'">'+ava(n)+'<div><b>'+esc(n)+(hate?' <em class="neg">hejter</em>':'')+'</b><p>'+esc(pick2(rn, hate?HATE:FAN))+'</p><div class="row">'+(hate?'<button data-a="v30igb" data-x="'+esc(n)+'">Zablokovať</button><button data-a="v30igr" data-x="'+cid+'" data-y="0">Zmazať</button>':'<button data-a="v30igr" data-x="'+cid+'" data-y="1">❤ Odpovedať</button>')+'</div></div></div>'; } });
+  return h; }
+{ const _ih = igH; igH = function(){ const t = U.igt || 'home'; U.igt = t; const I = v30s().ig2, G = v7().ig;
+  let h = _ih(); h = h.replace('<nav>', '<nav><button class="'+(t==='home'?'on':'')+'" data-a="v7igt" data-x="home">Domov</button><button class="'+(t==='kom'?'on':'')+'" data-a="v7igt" data-x="kom">Komentáre</button>');
+  if (I.ver) h = h.replace('<b>michal.pcservis</b>', '<b>michal.pcservis <i class="v30ver" title="Overený účet">✔</i></b>');
+  if (t==='home' || t==='kom'){ const i = h.indexOf('</nav></div>') + 12; return h.slice(0, i) + (t==='home' ? ig30Feed() : ig30Com()) + '</div>'; }
+  if (t==='feed') h = h.replace('<div class="row"><button class="p"', '<div class="v29card v30vercard">'+(I.ver ? '<b>✔ Overený účet</b><span class="mute">Máš modrý odznak – viac dôvery a dosahu.</span>' : G.fol >= 10000 ? (I.verAsk >= 0 ? '<span class="mute">Žiadosť o overenie sa posudzuje…</span>' : '<button data-a="v30igver">Požiadať o overený odznak ✔</button>') : '<span class="mute">Overený odznak ✔ môžeš získať od 10 000 sledujúcich (máš '+fmt30(G.fol)+').</span>')+'</div><div class="row"><button class="p"');
+  return h; }; }
+{ const _ps = igPostSheet; igPostSheet = function(){ _ps(); const o = U.igo; o.tg = o.tg || 0; o.fl = o.fl || ''; const s = document.querySelector('#sheet .in'), b = s && s.querySelector('[data-a="v7igpub"]'); if (!b) return;
+  const fl = (FL30.find(f=>f[0]===o.fl)||FL30[0])[2]; s.querySelectorAll('.v7igi.on').forEach(e=>e.style.filter = fl);
+  const d = document.createElement('div'); d.innerHTML = '<h4>Filter</h4><div class="v7opt v30fl">'+FL30.map(f=>'<button class="'+(o.fl===f[0]?'on':'')+'" data-a="v30igo" data-x="fl" data-y="'+f[0]+'"><b>'+f[1]+'</b></button>').join('')+'</div><h4>Hashtagy</h4><div class="v7opt">'+TAG30.map((t,i)=>'<button class="'+(o.tg===i?'on':'')+'" data-a="v30igo" data-x="tg" data-y="'+i+'"><b>'+esc(t[1])+'</b><span>'+(t[2]>1?'+'+Math.round((t[2]-1)*100)+' % dosah':t[2]<1?'Fotogram to berie ako spam':'')+'</span></button>').join('')+'</div>';
+  b.parentNode.insertBefore(d, b); const lab = s.querySelector('.v4chk'); if (lab) lab.remove(); }; }
+{ const _ip = igPub; igPub = function(reel){ const G = v7().ig, n0 = G.posts.length, f0 = G.fol, o = U.igo || {}; if (!reel) o.h = 0; _ip(reel); if (G.posts.length === n0) return;
+  const p = G.posts[G.posts.length-1], f = (reel ? 1 : (TAG30[o.tg||0]||TAG30[0])[2]) * (o.fl && !reel ? 1.05 : 1) * (v30s().ig2.ver ? 1.15 : 1);
+  if (f !== 1){ p.l = Math.round(p.l*f); G.fol = Math.max(0, G.fol + (G.fol - f0)*(f-1)); } p.fl = reel ? '' : o.fl||''; }; }
+
+// --- Kamoši, StreamBox, TikTak: viac obsahu a rebríčky ---
+function soc30(){ const rn = srand(S.day*5+1), L = IGU30.slice().sort(()=>rn()-0.5).slice(0,4);
+  return '<div class="v29card"><h4>Ľudia z okolia</h4>'+L.map((u,i)=>{ const ph = IGPH30[(i*3+S.day)%IGPH30.length]; return '<div class="v30kp">'+ava(NAMES[(hashS(u[0]))%NAMES.length])+'<div><b>'+esc(NAMES[(hashS(u[0]))%NAMES.length])+'</b><p>'+esc(ph[1])+'</p><div class="v30kpi" style="background-image:url(img/v30/'+ph[0]+'.webp?v=1)"></div><span class="mute">👍 '+(10+hashS(u[0]+S.day)%140)+' · 💬 '+(hashS(u[0])%20)+'</span></div></div>'; }).join('')+'</div>'; }
+function stream30(){ const st = v29().st, rn = srand(S.day*3+S.min), live = CR30.filter(c=>c[1]!=='news').sort(()=>rn()-0.5).slice(0,8);
+  const R = CR30.map(c=>[c[0], Math.round(cr30S(c)*0.3)]).concat([['Ty (michal_pcservis)', st.fol||0]]).sort((a,b)=>b[1]-a[1]);
+  return '<div class="v29card"><h4>🔴 Práve vysielajú</h4><div class="v30lv">'+live.map(c=>'<div class="v30lvc"><div class="v30th" style="background-image:url(img/v30/thumb'+(1+hashS(c[0])%12)+'.webp?v=1)"><em class="live">LIVE · '+fmt30(Math.round(cr30S(c)*0.004*(0.5+rn())))+'</em></div>'+ava30(c[0])+'<b>'+esc(c[0])+'</b><span>'+({game:'Hry',tech:'Technológie',fun:'Pokec',sport:'Šport',retro:'Retro'}[c[1]]||'Pokec')+'</span></div>').join('')+'</div></div>'
+    + '<div class="v29card"><h4>🏆 Rebríček streamerov (sledujúci)</h4>'+R.slice(0,12).map((r,i)=>'<div class="v30wr'+(/^Ty/.test(r[0])?' v30me':'')+'"><span>'+(i+1)+'. '+esc(r[0])+'</span><em>'+fmt30(r[1])+'</em></div>').join('')+(R.findIndex(r=>/^Ty/.test(r[0]))>=12?'<div class="v30wr v30me"><span>'+(R.findIndex(r=>/^Ty/.test(r[0]))+1)+'. Ty</span><em>'+fmt30(st.fol||0)+'</em></div>':'')+'</div>'; }
+function tt30(){ const t = v29().tt, rn = srand(S.day*9), L = []; CR30.forEach(c=>vids30(c,1,7).forEach(v=>L.push(v)));
+  const R = CR30.map(c=>[c[0], Math.round(cr30S(c)*1.8)]).concat([['Ty', t.fol||0]]).sort((a,b)=>b[1]-a[1]), me = R.findIndex(r=>r[0]==='Ty');
+  return '<div class="v29card"><h4>Pre teba</h4><div class="v30sh">'+L.sort(()=>rn()-0.5).slice(0,8).map((v,i)=>'<button class="v30shc" data-a="v30w" data-x="'+esc(v.c)+'|'+v.id+'" style="background-image:url(img/v30/'+(i%2?'thumb'+v.th:'post'+(1+v.id%10))+'.webp?v=1)"><b>'+esc(v.t)+'</b><span>'+ava30(v.c)+'@'+esc(v.c.replace(/\s+/g,'').toLowerCase())+' · ♥ '+fmt30(v.lk*5)+'</span></button>').join('')+'</div></div>'
+    + '<div class="v29card"><h4>🏆 Rebríček TikTak (sledujúci)</h4>'+R.slice(0,10).map((r,i)=>'<div class="v30wr'+(r[0]==='Ty'?' v30me':'')+'"><span>'+(i+1)+'. '+esc(r[0])+'</span><em>'+fmt30(r[1])+'</em></div>').join('')+(me>=10?'<div class="v30wr v30me"><span>'+(me+1)+'. Ty</span><em>'+fmt30(t.fol||0)+'</em></div>':'')+'</div>'; }
+{ const _a = appH0; appH0 = function(app, pc, mine){ const h = _a(app, pc, mine); if (!mine) return h;
+  if (app==='social' && av29('social')) return h + soc30(); if (app==='stream' && av29('stream')) return h + stream30(); if (app==='tiktak' && av29('tiktak')) return h + tt30(); return h; }; }
+
+function v30NightB(L){ const I = v30s().ig2, G = v7().ig;
+  if (I.verAsk >= 0 && S.day - I.verAsk >= 7){ const ok = G.fol >= 10000 && Math.random() < 0.6; I.verAsk = -1; if (ok){ I.ver = 1; L.push('Fotogram: tvoj účet je overený ✔'); mail('Fotogram','Tvoj účet je overený ✔','Gratulujeme! Tvoj účet michal.pcservis dostal overený odznak.\n\nTím Fotogram'); } else mail('Fotogram','Žiadosť o overenie','Tvoju žiadosť sme tentoraz zamietli. Skús to znova o mesiac, keď budeš mať viac aktivity.\n\nTím Fotogram'); } }
+{ const _n = v7Night; v7Night = function(L){ _n(L); v30NightB(L); }; }
+
+const V30B = {
+  v30w(x){ const [c, id] = String(x).split('|'); watch30(c, id); },
+  v30sub(c){ const T = v30s().tub; if (T.sub[c]) delete T.sub[c]; else T.sub[c] = S.day; const w = U.v30wv; if (w) watch30(w.cn, w.id); render(); },
+  v30lk(id){ const T = v30s().tub; if (T.like[id]) delete T.like[id]; else T.like[id] = 1; const w = U.v30wv; if (w) watch30(w.cn, w.id); },
+  v30watch(){ const w = U.v30wv; closeSheet(); if (!w) return; runTask({title:'Pozeráš: '+w.cn, min:12, line:p=>'▶ '+Math.floor(p*100)+' %', done:()=>{ const T = v30s().tub; T.watched++; if (T.watched % 5 === 0){ toast('Inšpirácia! Tvoje ďalšie video bude o niečo lepšie.'); } }}); },
+  v30vo(k, v){ const o = U.v7v; if (!o) return; o[k] = v; render(); },
+  v30igo(k, v){ const o = U.igo; if (!o) return; o[k] = k==='tg' ? +v : v; igPostSheet(); },
+  v30igl(id){ const I = v30s().ig2; if (I.like[id]) delete I.like[id]; else I.like[id] = 1; render(); },
+  v30igb(n){ v30s().ig2.block[n] = 1; toast(n+' je zablokovaný.'); render(); },
+  v30igr(id, y){ const I = v30s().ig2; I.rep = +id; if (y==='1'){ v7().ig.fol += R(1,6); toast('Fanúšik sa potešil – pribudli sledujúci.'); } render(); },
+  v30igver(){ v30s().ig2.verAsk = S.day; toast('Žiadosť odoslaná – odpoveď príde do týždňa.'); render(); },
+  v30story(i){ const u = IGU30[+i], ph = IGPH30[(+i*2 + S.day) % IGPH30.length]; v30s().ig2.story[u[0]] = S.day;
+    sheet('<div class="v30sty"><i class="v30stb"><i></i></i><b>'+esc(u[0])+' · pred '+(1+hashS(u[0])%9)+' h</b><div class="v30sti" style="background-image:url(img/v30/'+ph[0]+'.webp?v=1)"><span>'+esc(ph[1])+'</span></div><button data-a="close">Zavrieť</button></div>'); render(); }
+};
+for (const k in V30B){ if (A[k]) throw new Error('Akcia už existuje: '+k); A[k] = V30B[k]; }
+
 load(); render();
 }
